@@ -80,7 +80,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-09-22",
-   "last_seen": "2026-12-02 17:02:44",
+   "last_seen": "2026-12-02 17:27:45",
    "priority": false,
    "reqs": "    - Strong hands-on programming skills in Golang .\n    - Deep, practical knowledge of identity protocols: OIDC/OAuth 2.0 and SAML 2.0 — including token/assertion internals, standard flows, and failure modes.\n    - Working knowledge of Active Directory .\n    - Applied cryptography/PKI experience: X.509, JWT/JWKS, key rotation, TLS .\n    - Strong security engineering discipline — comfortable reasoning about threat models and building software to protect mission-critical systems, not just make features work.\n    - Solid understanding of OS fundamentals, networking, and concurrency.\n    - Working knowledge of Linux; comfortable writing shell/bash scripts.\n    - Simple, effective written and verbal communication.\n    - Directory internals (schema, bind operations).\n    - HTTP internals and reverse proxying (TLS, header injection)."
   },
@@ -374,7 +374,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-11-17",
-   "last_seen": "2026-12-02 17:02:44",
+   "last_seen": "2026-12-02 17:27:45",
    "priority": false,
    "reqs": "    - Strong hands-on programming skills in Golang .\n    - Deep, practical knowledge of identity protocols: OIDC/OAuth 2.0 and SAML 2.0 — including token/assertion internals, standard flows, and failure modes.\n    - Working knowledge of Active Directory .\n    - Applied cryptography/PKI experience: X.509, JWT/JWKS, key rotation, TLS .\n    - Strong security engineering discipline — comfortable reasoning about threat models and building software to protect mission-critical systems, not just make features work.\n    - Solid understanding of OS fundamentals, networking, and concurrency.\n    - Working knowledge of Linux; comfortable writing shell/bash scripts.\n    - Simple, effective written and verbal communication.\n    - Directory internals (schema, bind operations).\n    - HTTP internals and reverse proxying (TLS, header injection)."
   },
@@ -402,7 +402,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-11-26",
-   "last_seen": "2026-12-02 17:02:44",
+   "last_seen": "2026-12-02 17:27:45",
    "priority": false,
    "reqs": "    - Currently pursuing a Bachelor’s or Master’s degree in Computer Science or a related field\n    - Strong foundation in Computer Science fundamentals, including data structures, algorithms, and software design principles\n    - Passionate about learning new technologies and tools, with a keen interest in front-end development and leveraging AI-assisted development workflows to ship high-quality code faster.\n    - Proficiency in developing and debugging in front-end technologies such as JavaScript, TypeScript, React, and GraphQL.\n    - Fluency in HTML, CSS, and related web technologies.\n    - Basic fluency in modern AI developer tools and prompt engineering, with an enthusiasm for integrating AI into day-to-day UI development.\n    - Minimum eligibility criteria\n    - 2027 graduates of Circuital branches only\n    - Available from January 2027 to May 2027 in Bangalore for the onsite inter"
   },
@@ -416,7 +416,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-02",
-   "last_seen": "2026-12-02 17:02:44",
+   "last_seen": "2026-12-02 17:27:45",
    "priority": true,
    "reqs": "    - (see posting link for full requirements)"
   },
@@ -430,10 +430,10 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-02",
-   "last_seen": "2026-12-02 17:02:44",
+   "last_seen": "2026-12-02 17:27:45",
    "priority": true,
    "reqs": "    - (see posting link for full requirements)"
   }
  ],
- "updated": "2026-12-02 17:02"
+ "updated": "2026-12-02 17:27"
 }
