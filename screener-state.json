@@ -9,7 +9,7 @@
   "title": "Software Engineer (CPD) - Winter Intern",
   "last": "2026-11-30"
  },
- "last_mail": "2026-12-01",
+ "last_mail": "2026-12-02",
  "gh:8256407": {
   "first": "2026-10-06",
   "title": "Software Engineer- SaaS O365",
@@ -24,7 +24,9 @@
   "gh:8258201": "2026-11-12",
   "ph:R-294428": "2026-11-17",
   "gh:8166523": "2026-11-20",
-  "gh:8413157": "2026-11-26"
+  "gh:8413157": "2026-11-26",
+  "ph:R-293578": "2026-12-02",
+  "ph:R-293577": "2026-12-02"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -49,6 +51,16 @@
  "gh:8413157": {
   "first": "2026-11-26",
   "title": "Software Engineer (UI) - Winter Intern",
-  "last": "2026-12-01"
+  "last": "2026-12-02"
+ },
+ "ph:R-293578": {
+  "first": "2026-12-02",
+  "title": "Software Engineer I",
+  "last": "2026-12-02"
+ },
+ "ph:R-293577": {
+  "first": "2026-12-02",
+  "title": "Software Engineer I",
+  "last": "2026-12-02"
  }
 }
