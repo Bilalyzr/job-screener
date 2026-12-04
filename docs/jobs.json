@@ -220,7 +220,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-11-17",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - Strong hands-on programming skills in Golang .\n    - Deep, practical knowledge of identity protocols: OIDC/OAuth 2.0 and SAML 2.0 — including token/assertion internals, standard flows, and failure modes.\n    - Working knowledge of Active Directory .\n    - Applied cryptography/PKI experience: X.509, JWT/JWKS, key rotation, TLS .\n    - Strong security engineering discipline — comfortable reasoning about threat models and building software to protect mission-critical systems, not just make features work.\n    - Solid understanding of OS fundamentals, networking, and concurrency.\n    - Working knowledge of Linux; comfortable writing shell/bash scripts.\n    - Simple, effective written and verbal communication.\n    - Directory internals (schema, bind operations).\n    - HTTP internals and reverse proxying (TLS, header injection)."
   },
@@ -248,7 +248,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - Experience: 0–1 year of experience in offensive security, specifically Red Teaming and penetration testing . Strong hands-on experience through internships, personal projects, CTFs, bug bounty programs, or independent security research is highly valued.\n    - Technical Expertise: Strong proficiency in at least one relevant scripting language (e.g., Python, Go, PowerShell ) and hands-on familiarity with industry-standard security tools (e.g., Burp Suite Pro, Metasploit, Nmap, specific cloud security tools).\n    - Offensive Certifications (Preferred): Offensive security certifications such as OSCP or equivalent .\n    - Domain Knowledge: Strong understanding of current threat intelligence, dark web monitoring trends, and how they inform offensive testing methodologies.\n    - Cloud/Mobile Exploitation: Knowledge and practical exposure to identifying and exploiting vulnerabilities in ma"
   },
@@ -262,65 +262,9 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - Currently pursuing a Bachelor’s or Master’s degree in Computer Science or a related field\n    - Strong foundation in Computer Science fundamentals, including data structures, algorithms, and software design principles\n    - Passionate about learning new technologies and tools, with a keen interest in front-end development and leveraging AI-assisted development workflows to ship high-quality code faster.\n    - Proficiency in developing and debugging in front-end technologies such as JavaScript, TypeScript, React, and GraphQL.\n    - Fluency in HTML, CSS, and related web technologies.\n    - Basic fluency in modern AI developer tools and prompt engineering, with an enthusiasm for integrating AI into day-to-day UI development.\n    - Minimum eligibility criteria\n    - 2027 graduates of Circuital branches only\n    - Available from January 2027 to May 2027 in Bangalore for the onsite inter"
-  },
-  {
-   "key": "ab:4994f7fc-b974-420f-9823-32d6c493f5c2",
-   "company": "AiPrise",
-   "title": "Software Engineer I, Frontend (Bangalore, India)",
-   "location": "Bengaluru",
-   "url": "https://jobs.ashbyhq.com/aiprise/4994f7fc-b974-420f-9823-32d6c493f5c2",
-   "posted": "2026-11-11",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
-   "priority": false,
-   "reqs": "    - WHAT WE'RE LOOKING FOR\n    - 0-2 years of building and shipping web products in production\n    - Strong JavaScript, TypeScript and React, including performance and state management\n    - Good HTML and CSS, with mobile-first, responsive layouts\n    - Good understanding of how browsers work on mobile, including camera access, permissions and cross-browser issues\n    - Solid problem-solving and DSA fundamentals\n    - You care about user experience and notice when a flow feels off\n    - Flutter or React Native experience\n    - Experience building an SDK or library that other developers use\n    - Experience with camera, video or document scanning features"
-  },
-  {
-   "key": "ab:41af4efa-a550-484e-afde-a9f5f3807eca",
-   "company": "AiPrise",
-   "title": "Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)",
-   "location": "Bengaluru",
-   "url": "https://jobs.ashbyhq.com/aiprise/41af4efa-a550-484e-afde-a9f5f3807eca",
-   "posted": "2026-11-11",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
-   "priority": false,
-   "reqs": "    - requirements → implementation → deployment → monitoring\n    - Build onboarding flows for KYC and KYB, including forms, document upload, ID capture, selfie and liveness\n    - Make these flows work well on all kinds of phones and browsers, and inside customer apps through our SDKs\n    - Build the backend APIs and data changes your features need\n    - DRIVE TECHNICAL EXCELLENCE\n    - Write clean, maintainable, well-tested code\n    - Keep the product fast and stable, including on low-end devices and slow networks\n    - Debug production issues with urgency; own them until they're fixed\n    - Participate in code reviews and help improve how we build and release\n    - Work cross-functionally with product, design, compliance and customer success teams"
-  },
-  {
-   "key": "ab:9f7caf0b-46ff-49ab-ae78-62deadec106e",
-   "company": "Certa",
-   "title": "Frontend Engineer - Internship",
-   "location": "India",
-   "url": "https://jobs.ashbyhq.com/certa/9f7caf0b-46ff-49ab-ae78-62deadec106e",
-   "posted": "2026-10-28",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
-   "priority": false,
-   "reqs": "    - JS/TS fundamentals: A solid grasp of JavaScript/TypeScript fundamentals: closures, async, and the event loop.\n    - React: Working knowledge of React: hooks, state management, and component lifecycle.\n    - Debugging & performance: You can look at a broken UI and fix it without being told where to start, and you've used browser DevTools to spot and fix a slow render.\n    - Quality & UX: You care about accessibility, responsiveness, and edge cases, not just happy paths, and you have opinions about UX that you're not afraid to voice.\n    - AI-assisted building: You use AI tools (Copilot, v0, or similar) to build faster, and know when a suggestion is right and when it's subtly wrong.\n    - INTERNSHIP DETAILS & WHAT YOU GET\n    - Duration: A paid 6-month internship, with the opportunity to transition to a full-time role at the end based on performance.\n    - Compensation: Competitive c"
-  },
-  {
-   "key": "ab:583140f4-b26c-47b4-a9be-c7a88dc3c0f5",
-   "company": "Secfix",
-   "title": "Backend Engineer – GTM Engineering (Fresh grad, India)",
-   "location": "Remote - India",
-   "url": "https://jobs.ashbyhq.com/secfix/583140f4-b26c-47b4-a9be-c7a88dc3c0f5",
-   "posted": "2026-11-06",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
-   "priority": false,
-   "reqs": "    - You’re a backend engineer who loves building things real people use every day, and curious about the business: why a customer buys, which signal means a company is ready. You build systems that run reliably at 10x volume, not one-off scripts.\n    - Recent graduate (0–2 years) in Computer Science or a related engineering field with a strong academic record.\n    - 1+ years of backend experience through your first full-time job or internships in a startup environment.\n    - Strong engineering fundamentals: solid Python (or another backend language), SQL and data modeling.\n    - Experience building and consuming REST APIs and working with webhooks.\n    - You know how to run code in production: Git, deployment, scheduling, testing, logging and debugging.\n    - You think in systems: you understand how components depend on each other and what breaks when you change one part.\n    - Hands-o"
   },
   {
    "key": "gh:8314336",
@@ -332,7 +276,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - Please see&nbsp; here &nbsp;for our Privacy Statement."
   },
@@ -346,7 +290,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n    - Founded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n    - CloudSEK’s Product Suite:\n    - CloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n    - A powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n    -"
   },
@@ -360,7 +304,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - requirements, and design the solution with senior engineers on hand for review and the trickier calls. You'll do it as part of an active, collaborative team that shares its standards, reviews each other's work, and owns the portfolio together.\n    - This is an AI-native, build-fast role: prototype to MVP in days, then the longer tail of work that takes an application from liked to loved. You'll also be Customer Zero for GitLab's own agentic development capabilities, feeding what you learn back to R&amp;D.\n    - Lead discovery for your projects. Work with business owners, functional partners, and other stakeholders to understand the real problem, agree the outcome, and confirm a custom application is the right answer.\n    - Scope it and close the gaps. Turn what you learn into clear requirements, and resolve gaps, contradictions, and unstated assumptions before they turn into rework"
   },
@@ -374,7 +318,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process.&nbsp;&nbsp;\n    - Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us.\n    - GitLab is proud to be an"
   },
@@ -388,7 +332,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process.&nbsp;&nbsp;\n    - Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us.\n    - GitLab is proud to be an"
   },
@@ -402,7 +346,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - As an ideal candidate, you will have&nbsp;\n    - Strong coding background. Mandatory Ruby or Go (willing to learn Ruby is a must). Proficiency with Ruby is a strong plus. Ruby on Rails knowledge is not mandatory\n    - Experience working on large-scale systems\n    - Experience optimizing Continuous Delivery and Continuous Deployment pipelines as well as the tooling and processes that go with them\n    - Interest in cloud platforms, containerization, and Infrastructure as Code tools\n    - Application and systems observability background\n    - Collaboration mindset, boundless curiosity and a demonstrable ability to learn\n    - A product development mindset when developing new components\n    - &nbsp;You share our values , and work in accordance with those values.\n    - Performance indicators"
   },
@@ -416,7 +360,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process.&nbsp;&nbsp;\n    - Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us.\n    - GitLab is proud to be an"
   },
@@ -430,24 +374,24 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
    "reqs": "    - requirements into technical improvements and drive seamless execution\n    - support platform configuration, access management, security requirements, and testing of platform and integration changes before release\n    - have hands-on experience supporting, administering, or improving dialer, telephony, or cloud-based contact-centre platforms\n    - possess a strong understanding of contact-centre operations and the technology workflows that enable agent productivity and customer interactions\n    - have experience evaluating and managing platform integrations, and coordinating technical requirements and changes with Engineering or Data teams\n    - bring a structured approach to troubleshooting, incident management, root-cause analysis, testing, and continuous improvement\n    - possess strong analytical, problem-solving, and prioritisation skills, with the ability to balance customer e"
   },
   {
-   "key": "ab:da4d5879-d94d-4f8c-ada4-24bd955520e3",
-   "company": "Certa",
-   "title": "AI Engineer",
-   "location": "India",
-   "url": "https://jobs.ashbyhq.com/certa/da4d5879-d94d-4f8c-ada4-24bd955520e3",
-   "posted": "2026-10-14",
+   "key": "ab:bf036b23-cd23-46d0-a02f-4b1483f4698a",
+   "company": "OpenAI",
+   "title": "Applied AI Engineer",
+   "location": "Delhi, India, Mumbai, India, Bangalore - Remote",
+   "url": "https://jobs.ashbyhq.com/openai/bf036b23-cd23-46d0-a02f-4b1483f4698a",
+   "posted": "2026-12-03",
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:35:22",
+   "last_seen": "2026-12-04 15:34:40",
    "priority": false,
-   "reqs": "    - Backend & system design: 3+ years building production backend systems with strong system design - you’ve designed and scaled services under real load, picked the data stores, modeled the data, and handled async processing, queues, caching, idempotency, and failure in production. Python preferred.\n    - Shipped an agent: You’ve shipped at least one LLM agent to real users and can explain its loop, its tools, its failure modes, and the numbers that showed it worked.\n    - Evals that change decisions: You’ve built evals that changed a decision - you killed, shipped, or reworked something because the eval said so.\n    - Context & tool design instincts: Strong instincts for context and tool design, able to say why an agent failed by reading its trace.\n    - Works with coding agents: You use coding agents (Claude Code, Codex, Cursor) as a core part of how you work, and have opinions abou"
+   "reqs": "    - requirements, multiple stakeholder groups, and organization-wide change. We turn lessons from these deployments into better products and reusable patterns for customers everywhere.\n    - This role can be based in Mumbai or Bangalore. We use a hybrid work model of 3 days in the office per week and offer relocation assistance to new employees\n    - In this role, you will:\n    - Partner directly with enterprise customers to identify high-value opportunities and translate them into technical architectures, implementation plans, evaluation strategies, and measurable success criteria.\n    - Design, build, and deploy AI systems that solve important customer problems and produce measurable business outcomes.\n    - Work hands-on in code to build prototypes, evaluation harnesses, reference implementations, integrations, and production accelerators.\n    - Make sound technical decisions across"
   }
  ],
- "updated": "2026-12-04 13:20"
+ "updated": "2026-12-04 15:34"
 }
