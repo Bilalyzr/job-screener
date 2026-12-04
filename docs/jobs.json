@@ -1,132 +1,6 @@
 {
  "jobs": [
   {
-   "key": "gh:8031833",
-   "company": "Stripe",
-   "title": "Software Engineer, Intern",
-   "location": "Bengaluru",
-   "url": "https://stripe.com/jobs/search?gh_jid=8031833",
-   "posted": "2026-07-10",
-   "track": "swe",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-11-25 09:03:18",
-   "priority": true,
-   "reqs": "    - A strong fundamental understanding of computer science through pursuit of a Bachelor’s or Master’s degree in computer science, math, or a related discipline.&nbsp;\n    - Experience and familiarity with programming, either through side projects or classwork. We work mostly in Ruby, Java, Javascript, Go, and Scala. We believe new programming languages can be learned if the fundamentals and general knowledge are present.\n    - Experience from previous internships or other multi-person projects, including open source contributions, that demonstrate evaluating and receiving feedback from mentors, peers, and stakeholders.\n    - Ability to learn unfamiliar systems and form an understanding of those systems, through independent research and working with a mentor or subject matter experts.&nbsp;\n    - Ability to leverage AI tools to accelerate development while applying rigorous critical th",
-   "tier": "fresher"
-  },
-  {
-   "key": "gh:8759686002",
-   "company": "ZoomInfo",
-   "title": "Software Engineer I - Salesforce",
-   "location": "Bengaluru, Karnataka, India",
-   "url": "https://www.zoominfo.com/careers?gh_jid=8759686002",
-   "posted": "2026-08-31",
-   "track": "swe",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-09-30",
-   "priority": false,
-   "reqs": "    - Experience: 0–2 years of experience in Business Analysis, Systems Analysis, Quality Assurance, or a related technology role.\n    - Salesforce &amp; Data Management: Basic experience with Salesforce platform configuration and familiarity with data loading tools (e.g., Salesforce Data Loader, Workbench, or Import Wizard).\n    - Technical Aptitude: Understanding of software delivery lifecycles, basic API testing concepts (e.g., Postman), database fundamentals, and data integrity verification.\n    - Problem-Solving: Analytical mindset with a passion for troubleshooting production issues and performing root-cause analysis.\n    - Communication &amp; Collaboration: Strong communication skills with an eagerness to learn from senior engineers and partner effectively across business and technical teams.\n    - ZoomInfo is committed to protecting your privacy when you apply for jobs with us. P",
-   "tier": "fresher"
-  },
-  {
-   "key": "gh:8759684002",
-   "company": "ZoomInfo",
-   "title": "Software Engineer I",
-   "location": "Bengaluru, Karnataka, India",
-   "url": "https://www.zoominfo.com/careers?gh_jid=8759684002",
-   "posted": "2026-09-08",
-   "track": "swe",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-10-01",
-   "priority": false,
-   "reqs": "    - 0–2 years of experience in Business Analysis, Systems Analysis, Quality Assurance, or a related technology role.\n    - Salesforce &amp; Data Management:\n    - Basic experience with Salesforce platform configuration and familiarity with data loading tools (e.g., Salesforce Data Loader, Workbench, or Import Wizard).\n    - Understanding of software delivery lifecycles, basic API testing concepts (e.g., Postman), database fundamentals, and data integrity verification.\n    - &nbsp;Analytical mindset with a passion for troubleshooting production issues and performing root-cause analysis.\n    - Communication &amp; Collaboration:\n    - &nbsp;Strong communication skills with an eagerness to learn from senior engineers and partner effectively across business and technical teams.\n    - Bachelor’s of Science in Computer Science/Electronics or similar engineering/technical disciplines from a go",
-   "tier": "fresher"
-  },
-  {
-   "key": "gh:8166537",
-   "company": "Rubrik",
-   "title": "Software Engineer (CPD) - Winter Intern",
-   "location": "Bangalore",
-   "url": "https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
-   "posted": "2026-09-06",
-   "track": "swe",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-11-25 09:03:18",
-   "priority": false,
-   "reqs": "    - Interns are self-starters, driven, and can manage themselves.&nbsp; Bottom line, if you have a limitless drive and like to win, we want to talk to you - come make history!&nbsp;\n    - Bachelor’s or Master’s degree, preferably in Computer Science\n    - Proficiency in one or more general-purpose object-oriented programming languages like Java, C/C++, Scala, Python\n    - Minimum eligibility criteria\n    - 2027 graduates of Circuital branches only\n    - Available from January 2027 to May 2027 in Pune for the onsite internship (No remote options)\n    - Join Us in Securing and Accelerating the World's AI Transformation\n    - Linkedin | X (formerly Twitter) | Instagram |&nbsp; Rubrik.com\n    - At Rubrik, we are dedicated to fostering a culture where people from all backgrounds are valued, feel they belong, and believe they can succeed. Our commitment to inclusion is at the heart of our mi",
-   "tier": "fresher"
-  },
-  {
-   "key": "gh:8166523",
-   "company": "Rubrik",
-   "title": "Software Engineer - Winter Intern",
-   "location": "Bangalore",
-   "url": "https://www.rubrik.com/company/careers/departments/job.8166523?gh_jid=8166523",
-   "posted": "2026-09-06",
-   "track": "swe",
-   "first_seen": "2026-11-20",
-   "last_seen": "2026-11-23",
-   "priority": false,
-   "reqs": "    - Rubrik Software Engineer - Interns are self-starters, driven, and can manage themselves.&nbsp; Bottom line, if you have a limitless drive and like to win, we want to talk to you - come make history!&nbsp;\n    - Bachelor’s or Master’s degree or equivalent in computer science or related field\n    - Proficiency in one or more general-purpose programming languages like Java, C/C++, Scala, Python\n    - Minimum eligibility criteria\n    - 2027 graduates of Circuital branches only\n    - Available from January 2027 to May 2027 in Bangalore for the onsite internship (No remote options)\n    - Join Us in Securing and Accelerating the World's AI Transformation\n    - Linkedin | X (formerly Twitter) | Instagram |&nbsp; Rubrik.com\n    - At Rubrik, we are dedicated to fostering a culture where people from all backgrounds are valued, feel they belong, and believe they can succeed. Our commitment to ",
-   "tier": "fresher"
-  },
-  {
-   "key": "gh:7956918",
-   "company": "Rubrik",
-   "title": "Software Engineer - IAM",
-   "location": "Pune",
-   "url": "https://www.rubrik.com/company/careers/departments/job.7956918?gh_jid=7956918",
-   "posted": "2026-08-31",
-   "track": "cyber",
-   "tier": "watch",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Strong hands-on programming skills in Golang .\n    - Deep, practical knowledge of identity protocols: OIDC/OAuth 2.0 and SAML 2.0 — including token/assertion internals, standard flows, and failure modes.\n    - Working knowledge of Active Directory .\n    - Applied cryptography/PKI experience: X.509, JWT/JWKS, key rotation, TLS .\n    - Strong security engineering discipline — comfortable reasoning about threat models and building software to protect mission-critical systems, not just make features work.\n    - Solid understanding of OS fundamentals, networking, and concurrency.\n    - Working knowledge of Linux; comfortable writing shell/bash scripts.\n    - Simple, effective written and verbal communication.\n    - Directory internals (schema, bind operations).\n    - HTTP internals and reverse proxying (TLS, header injection)."
-  },
-  {
-   "key": "ph:R-289581",
-   "company": "Mastercard",
-   "title": "Software Engineer - Java Spring Boot",
-   "location": "Pune, India",
-   "url": "https://careers.mastercard.com/us/en/job/R-289581/Software-Engineer-Java-Spring-Boot",
-   "posted": "2026-09-08",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-09-22",
-   "priority": true,
-   "reqs": "    - Build Java and Spring Boot microservices, REST APIs, and Kafka-based event-driven integrations.\n    - Apply object-oriented design, SOLID principles, reusable patterns, and secure coding practices.\n    - Create unit, component, integration, and regression tests and participate in peer reviews.\n    - Troubleshoot application, data, messaging, performance, and production issues.\n    - Contribute to CI/CD, observability, operational readiness, resiliency, and automation.\n    - Collaborate with product, architecture, testing, operations, and dependent engineering teams.\n    - Guide less-experienced team members and independently own complex work from analysis through production support.\n    - Hands-on Java and Spring Boot development experience.\n    - Experience with microservices, REST APIs, Kafka or similar messaging platforms, and event-driven architecture.\n    - Knowledge of SQL or"
-  },
-  {
-   "key": "ph:R-289525",
-   "company": "Mastercard",
-   "title": "Software Engineer",
-   "location": "Pune, India",
-   "url": "https://careers.mastercard.com/us/en/job/R-289525/Software-Engineer",
-   "posted": "2026-09-14",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-09-22",
-   "last_seen": "2026-09-23",
-   "priority": true,
-   "reqs": "    - requirements and user stories into effective automated test coverage.\n    - Integrate automated tests into CI/CD pipelines and release quality gates.\n    - Analyze failures, troubleshoot issues, and partner with software engineers to drive resolution.\n    - Manage test data, environments, and automation assets to support reliable and repeatable execution.\n    - Improve automation coverage, framework capabilities, and engineering efficiency.\n    - Strong programming skills in Java with experience developing automation frameworks and test utilities.\n    - Hands-on experience with Cucumber, Selenium, Karate, JUnit/TestNG, Rest Assured, or similar automation technologies.\n    - Experience testing REST APIs, microservices, web applications, and database-driven systems.\n    - Knowledge of Git, CI/CD pipelines, DevOps practices, and modern software development methodologies.\n    - Experie"
-  },
-  {
-   "key": "ph:R-289508",
-   "company": "Mastercard",
-   "title": "Software Engineer - Java Spring Boot",
-   "location": "Pune, India",
-   "url": "https://careers.mastercard.com/us/en/job/R-289508/Software-Engineer-Java-Spring-Boot",
-   "posted": "2026-09-23",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-09-24",
-   "last_seen": "2026-09-24",
-   "priority": true,
-   "reqs": "    - Build Java and Spring Boot microservices, REST APIs, and Kafka-based event-driven integrations.\n    - Apply object-oriented design, SOLID principles, reusable patterns, and secure coding practices.\n    - Create unit, component, integration, and regression tests and participate in peer reviews.\n    - Troubleshoot application, data, messaging, performance, and production issues.\n    - Contribute to CI/CD, observability, operational readiness, resiliency, and automation.\n    - Collaborate with product, architecture, testing, operations, and dependent engineering teams.\n    - Hands-on Java and Spring Boot development experience.\n    - Experience with microservices, REST APIs, Kafka or similar messaging platforms, and event-driven architecture.\n    - Knowledge of SQL or NoSQL databases, Git, automated testing, CI/CD, containers, and cloud-native platforms.\n    - Understanding of secure,"
-  },
-  {
    "key": "ph:R-290498",
    "company": "Mastercard",
    "title": "Software Engineer",
@@ -139,20 +13,6 @@
    "last_seen": "2026-10-08",
    "priority": true,
    "reqs": "    - We are looking for a technically strong and collaborative Software Engineer who thrives\n    - in a complex, enterprise-scale environment.\n    - Key requirements include:\n    - Experience with Java-based development\n    - Exposure to Spring-Boot framework\n    - Experience of TDD and BDD testing frameworks (JUnit, Selenium, Cucumber, etc.)\n    - Experience of frontend technologies such as Angular and JavaScript\n    - Familiarity with SQL scripting and data handling\n    - Familiar with Agile/Scrum methodologies, ideally within SAFe\n    - Strong problem-solving skills and ownership mindset"
-  },
-  {
-   "key": "gh:8237463",
-   "company": "Elastic",
-   "title": "Platform Engineer - Kubernetes",
-   "location": "Bangalore, India",
-   "url": "https://jobs.elastic.co/jobs?gh_jid=8237463&gh_jid=8237463",
-   "posted": "2026-09-29",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-09-29",
-   "last_seen": "2026-10-07",
-   "priority": false,
-   "reqs": "    - requirements for platform improvements. Provide technical support and guidance to internal users of the platform. Facilitate knowledge sharing sessions to educate team members on platform features and best practices.\n    - Bachelor's degree in Computer Science or equivalent experience\n    - 5+ years with infrastructure as code tools like Terraform or Crossplane\n    - 5+ years with cloud service providers like AWS, Azure, or Google Cloud\n    - Kubernetes and Cloud Native Associate or equivalent certification\n    - Knowledge of service mesh architectures such as Istio or Linkerd\n    - Hands-on experience with cloud security practices and tools\n    - Experience with cost management tools for cloud infrastructure\n    - Led cross-functional initiatives that improved platform usability and performance based on user feedback\n    - Experience with Elasticsearch is a plus"
   },
   {
    "key": "gh:8256407",
@@ -309,20 +169,6 @@
    "reqs": "    - A Bachelor’s or Master’s degree in computer science or a directly related field, obtained by summer 2027, or equivalent work experience; New grad candidates should have no more than 18 months of professional experience (excluding internship experience).\n    - Experience and familiarity with programming, either through side projects or classwork. We work mostly in Java, Ruby, JavaScript, Scala, and Go. We believe new programming languages can be learned if the fundamentals and general knowledge are present.\n    - Experience from either previous internships or working collaboratively on multi-person coding projects (in a university or professional setting).\n    - Ability to learn unfamiliar systems and form an understanding of those systems, through independent research and working with a mentor or subject matter experts.\n    - Clear written communication skills, with the ability to "
   },
   {
-   "key": "gh:8161018",
-   "company": "Rubrik",
-   "title": "Database Reliability Engineer/Database Engineer (Rubrik Security Cloud Platform)",
-   "location": "Bengaluru",
-   "url": "https://www.rubrik.com/company/careers/departments/job.8161018?gh_jid=8161018",
-   "posted": "2026-09-01",
-   "track": "cyber",
-   "tier": "watch",
-   "first_seen": "2026-10-30",
-   "last_seen": "2026-11-25 09:03:18",
-   "priority": false,
-   "reqs": "    - skills and qualifications\n    - Hands-on administration and performance tuning of ClickHouse (cluster topologies, ZooKeeper/Keeper coordination, MergeTree engine family, mutations, and compaction).\n    - Experience with change data capture (CDC) pipelines (e.g., Debezium, Kafka) feeding transactional updates into ClickHouse/Iceberg.\n    - Experience managing lakehouse storage patterns using Apache Iceberg (metadata management, snapshot expiration, file compaction/orphan cleanup).\n    - Experience with automated schema migration tools (e.g., gh-ost, Liquibase, Bytebase).\n    - Familiarity with distributed consensus engines ( ClickHouse Keeper,Raft, Paxos).\n    - Join Us in Securing and Accelerating the World's AI Transformation\n    - Linkedin | X (formerly Twitter) | Instagram |&nbsp; Rubrik.com\n    - At Rubrik, we are dedicated to fostering a culture where people from all backgroun"
-  },
-  {
    "key": "gh:8258201",
    "company": "Rubrik",
    "title": "Software Engineer - Cloud: Azure",
@@ -407,34 +253,6 @@
    "reqs": "    - Experience: 0–1 year of experience in offensive security, specifically Red Teaming and penetration testing . Strong hands-on experience through internships, personal projects, CTFs, bug bounty programs, or independent security research is highly valued.\n    - Technical Expertise: Strong proficiency in at least one relevant scripting language (e.g., Python, Go, PowerShell ) and hands-on familiarity with industry-standard security tools (e.g., Burp Suite Pro, Metasploit, Nmap, specific cloud security tools).\n    - Offensive Certifications (Preferred): Offensive security certifications such as OSCP or equivalent .\n    - Domain Knowledge: Strong understanding of current threat intelligence, dark web monitoring trends, and how they inform offensive testing methodologies.\n    - Cloud/Mobile Exploitation: Knowledge and practical exposure to identifying and exploiting vulnerabilities in ma"
   },
   {
-   "key": "gh:6200261004",
-   "company": "CloudSEK",
-   "title": "SDE Intern - Frontend   ",
-   "location": "Bengaluru, Karnataka, India",
-   "url": "https://job-boards.greenhouse.io/cloudsek/jobs/6200261004",
-   "posted": "2026-09-18",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n    - Founded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n    - CloudSEK’s Product Suite:\n    - CloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n    - A powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n    -"
-  },
-  {
-   "key": "gh:6115382004",
-   "company": "CloudSEK",
-   "title": "Security Consultant Intern",
-   "location": "Bengaluru, Karnataka, India",
-   "url": "https://job-boards.greenhouse.io/cloudsek/jobs/6115382004",
-   "posted": "2026-07-14",
-   "track": "cyber",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - What We're Looking For\n    - Strong interest in cybersecurity, threat intelligence, or security research\n    - Working knowledge of VAPT methodology across at least two of: web, API, mobile, cloud\n    - Familiarity with core concepts: CVEs, IOCs, TTPs, exposed credentials, attack surface management, OSINT, HUMINT\n    - Comfortable reading technical documentation (APIs, specs, security reports) and writing clearly about what it means\n    - Strong written and verbal communication; comfortable presenting findings on live prospect/client calls\n    - Currently pursuing or recently completed a degree in Computer Science, Information Security, or related field\n    - Prior CTF, bug bounty, or independent security research experience\n    - Experience with dark web/underground forum monitoring, C2 infrastructure mapping, or threat actor tracking\n    - Exposure to digital risk protection or s"
-  },
-  {
    "key": "gh:8413157",
    "company": "Rubrik",
    "title": "Software Engineer (UI) - Winter Intern",
@@ -447,62 +265,6 @@
    "last_seen": "2026-12-04 12:35:22",
    "priority": false,
    "reqs": "    - Currently pursuing a Bachelor’s or Master’s degree in Computer Science or a related field\n    - Strong foundation in Computer Science fundamentals, including data structures, algorithms, and software design principles\n    - Passionate about learning new technologies and tools, with a keen interest in front-end development and leveraging AI-assisted development workflows to ship high-quality code faster.\n    - Proficiency in developing and debugging in front-end technologies such as JavaScript, TypeScript, React, and GraphQL.\n    - Fluency in HTML, CSS, and related web technologies.\n    - Basic fluency in modern AI developer tools and prompt engineering, with an enthusiasm for integrating AI into day-to-day UI development.\n    - Minimum eligibility criteria\n    - 2027 graduates of Circuital branches only\n    - Available from January 2027 to May 2027 in Bangalore for the onsite inter"
-  },
-  {
-   "key": "gh:8229735",
-   "company": "HackerRank",
-   "title": "Software Development Engineer Intern",
-   "location": "Onsite in Bangalore",
-   "url": "https://job-boards.greenhouse.io/hackerrank/jobs/8229735",
-   "posted": "2026-10-01",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - HackerRank helps companies like NVIDIA, Amazon, and Microsoft hire and upskill the next generation of developers based on skills, not pedigree. Our platform is trusted by over 2,500 of the world’s most innovative companies to build strong engineering teams ready for what’s next.\n    - Software has entered an era where humans and AI build side by side. As this shift accelerates, the definition of strong technical talent is changing. We give companies better ways to identify and invest in next-generation skills.\n    - People at HackerRank care deeply about the impact of their work and sweat the small details so our customers can be wildly successful with products they genuinely love to use. We move with urgency and believe great outcomes come from high standards.\n    - This is a 6-month full-time onsite internship (Jan - June 2027).\n    - Please apply only if you're available full-ti"
-  },
-  {
-   "key": "gh:7847134003",
-   "company": "Enterpret",
-   "title": "[Backend, Onsite] Software Engineering Intern",
-   "location": "Bengaluru, Onsite",
-   "url": "https://job-boards.greenhouse.io/enterpret/jobs/7847134003",
-   "posted": "2026-08-10",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - We love working with folks who are resourceful, curious, and take ownership of their work. Our internship program isn't about side projects, it's a launchpad. You'll take on meaningful problems, learn quickly, and directly impact the systems our customers rely on every day.\n    - Our engineering culture is built around leveraging and contributing to open-source tools. We aim to build upon and improve state-of-the-art systems in our field of work.\n    - Read more about our team, core values, and operating principles - here .\n    - And when something breaks (it happens to all of us), you'll dig in with the team to make it faster and more resilient than before.\n    - Join our system design discussions : sit in on internal design and implementation conversations and contribute your ideas.\n    - Take ideas from concept to production : build real solutions with guidance, not just closing"
-  },
-  {
-   "key": "gh:7723230003",
-   "company": "Enterpret",
-   "title": "Machine Learning Intern",
-   "location": "Bengaluru",
-   "url": "https://job-boards.greenhouse.io/enterpret/jobs/7723230003",
-   "posted": "2026-05-04",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Enterpret is redefining how businesses understand and act on customer feedback. We are building an AI-native platform that centralises feedback from every source surveys, reviews, support tickets, communities and turns it into clear, actionable insights that drive business growth.\n    - At Enterpret, our internship program isn’t about side projects, it’s a launchpad for future team members. You’ll work on problems as deep and complex as you can handle, directly impacting the systems our customers rely on.&nbsp;\n    - As a Machine Learning Intern, you will:\n    - &nbsp;Build and prototype LLM-backed features alongside senior engineers — retrieval pipelines, agents, evaluation harnesses, or hybrid patterns — and ship a meaningful slice of one into production by the end of the internship.\n    - Contribute to eval rubrics, test plans, and quality dashboards that make AI feature quality"
-  },
-  {
-   "key": "ab:3763c791-a387-4078-9ca4-00cbfbf9b1a6",
-   "company": "AiPrise",
-   "title": "Software Engineer I (Bangalore, India)",
-   "location": "Bengaluru",
-   "url": "https://jobs.ashbyhq.com/aiprise/3763c791-a387-4078-9ca4-00cbfbf9b1a6",
-   "posted": "2026-08-24",
-   "track": "swe",
-   "tier": "fresher",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - requirements gathering → implementation → deployment → monitoring\n    - Build scalable REST APIs and microservices that orchestrate checks across 80+ compliance vendors (identity verification, sanctions screening, document analysis)\n    - Develop case management workflows and business logic for KYB/AML compliance processes\n    - Create data pipelines for ingesting, transforming, and routing compliance data at scale\n    - Integrate with third-party identity/compliance APIs and handle complex vendor response mapping\n    - DRIVE TECHNICAL EXCELLENCE\n    - Write clean, maintainable, well-tested code with comprehensive documentation\n    - Participate in code reviews and contribute to engineering best practices\n    - Debug production issues with urgency; own incident resolution end-to-end\n    - Optimize system performance, reliability, and cost-efficiency"
   },
   {
    "key": "ab:4994f7fc-b974-420f-9823-32d6c493f5c2",
@@ -589,20 +351,6 @@
    "reqs": "    - We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n    - Founded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n    - CloudSEK’s Product Suite:\n    - CloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n    - A powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n    -"
   },
   {
-   "key": "gh:7580532003",
-   "company": "Enterpret",
-   "title": "Applied AI Research Engineer",
-   "location": "Bengaluru",
-   "url": "https://job-boards.greenhouse.io/enterpret/jobs/7580532003",
-   "posted": "2026-01-07",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Enterpret is redefining how businesses understand and act on customer feedback. We are building an AI-native platform that centralises feedback from every source surveys, reviews, support tickets, communities and turns it into clear, actionable insights that drive business growth.\n    - You will design, build &amp; ship AI-backed features that are reliable in production\n    - Define the quality bar: design eval rubrics, test plans, and rollout criteria. Make sure they’re measurable and enforced.\n    - Build with real-world constraints: write and extend production code, set up monitoring, and add tests that catch regressions before users do.\n    - Own features end to end from problem framing to modeling, from system design to rollout and iteration.\n    - Debug failures across the stack including data, infra, model, prompt logic and harden the system with what you learn.\n    - Design"
-  },
-  {
    "key": "gh:8940982002",
    "company": "GitLab",
    "title": "Enterprise Applications Developer, Enterprise AI",
@@ -615,20 +363,6 @@
    "last_seen": "2026-12-04 12:35:22",
    "priority": false,
    "reqs": "    - requirements, and design the solution with senior engineers on hand for review and the trickier calls. You'll do it as part of an active, collaborative team that shares its standards, reviews each other's work, and owns the portfolio together.\n    - This is an AI-native, build-fast role: prototype to MVP in days, then the longer tail of work that takes an application from liked to loved. You'll also be Customer Zero for GitLab's own agentic development capabilities, feeding what you learn back to R&amp;D.\n    - Lead discovery for your projects. Work with business owners, functional partners, and other stakeholders to understand the real problem, agree the outcome, and confirm a custom application is the right answer.\n    - Scope it and close the gaps. Turn what you learn into clear requirements, and resolve gaps, contradictions, and unstated assumptions before they turn into rework"
-  },
-  {
-   "key": "gh:8775507002",
-   "company": "GitLab",
-   "title": "Intermediate Backend Engineer, India",
-   "location": "Bangalore, India",
-   "url": "https://job-boards.greenhouse.io/gitlab/jobs/8775507002",
-   "posted": "2026-09-02",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - requirements through delivery and follow-up; your code will run on a platform used by millions of users.\n    - Learning and Growth : You’ll work alongside your engineering team, who treat code review and design review as a learning loop rather than a gate — one of the fastest ways to grow your engineering judgment.\n    - Innovative Culture: You’ll use AI as a genuine part of daily engineering work, developing the judgment to know when to trust it and when not to.\n    - Autonomy: You’ll thrive in our remote-first, asynchronous organization, where clear written communication and self-direction are the pillars of success.\n    - User-Centric Collaboration: You’ll partner closely with PMs and designers to shape requirements, so you understand why you’re building something, not just what.\n    - Own and Ship Features: Design, implement, test, and ship backend features and improvements wit"
   },
   {
    "key": "gh:8890971002",
@@ -701,48 +435,6 @@
    "reqs": "    - requirements into technical improvements and drive seamless execution\n    - support platform configuration, access management, security requirements, and testing of platform and integration changes before release\n    - have hands-on experience supporting, administering, or improving dialer, telephony, or cloud-based contact-centre platforms\n    - possess a strong understanding of contact-centre operations and the technology workflows that enable agent productivity and customer interactions\n    - have experience evaluating and managing platform integrations, and coordinating technical requirements and changes with Engineering or Data teams\n    - bring a structured approach to troubleshooting, incident management, root-cause analysis, testing, and continuous improvement\n    - possess strong analytical, problem-solving, and prioritisation skills, with the ability to balance customer e"
   },
   {
-   "key": "ab:770171cb-9407-4903-b87a-99f39b620710",
-   "company": "CynLr",
-   "title": "Software Engineering Roles",
-   "location": "Bengaluru",
-   "url": "https://jobs.ashbyhq.com/cynlr/770171cb-9407-4903-b87a-99f39b620710",
-   "posted": "2026-09-02",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Explore the detailed JD here: Careers at CynLr | Robotics & Deep-Tech Jobs https://www.cynlr.com/careers/in/sde/sw-eng"
-  },
-  {
-   "key": "ab:38454e0c-4c0a-470d-8c21-f452517850be",
-   "company": "CynLr",
-   "title": "Embedded Systems Engineering - Product Design / FPGA",
-   "location": "Bengaluru",
-   "url": "https://jobs.ashbyhq.com/cynlr/38454e0c-4c0a-470d-8c21-f452517850be",
-   "posted": "2026-08-27",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Explore detailed JD here: Careers at CynLr | Robotics & Deep-Tech Jobs https://www.cynlr.com/careers/in/design/fpga"
-  },
-  {
-   "key": "ab:d0eeff10-6a1b-4be3-a4f1-eddb39511575",
-   "company": "CynLr",
-   "title": "Web Developer",
-   "location": "Bengaluru",
-   "url": "https://jobs.ashbyhq.com/cynlr/d0eeff10-6a1b-4be3-a4f1-eddb39511575",
-   "posted": "2026-08-27",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Explore the detailed JD here: https://www.cynlr.com/careers/in/branding-marketing/web-dev"
-  },
-  {
    "key": "ab:da4d5879-d94d-4f8c-ada4-24bd955520e3",
    "company": "Certa",
    "title": "AI Engineer",
@@ -755,21 +447,7 @@
    "last_seen": "2026-12-04 12:35:22",
    "priority": false,
    "reqs": "    - Backend & system design: 3+ years building production backend systems with strong system design - you’ve designed and scaled services under real load, picked the data stores, modeled the data, and handled async processing, queues, caching, idempotency, and failure in production. Python preferred.\n    - Shipped an agent: You’ve shipped at least one LLM agent to real users and can explain its loop, its tools, its failure modes, and the numbers that showed it worked.\n    - Evals that change decisions: You’ve built evals that changed a decision - you killed, shipped, or reworked something because the eval said so.\n    - Context & tool design instincts: Strong instincts for context and tool design, able to say why an agent failed by reading its trace.\n    - Works with coding agents: You use coding agents (Claude Code, Codex, Cursor) as a core part of how you work, and have opinions abou"
-  },
-  {
-   "key": "ab:b11ff3f4-b175-426a-a05a-f1b687cd5eda",
-   "company": "Certa",
-   "title": "Software Development Engineer in Test - SDET",
-   "location": "India",
-   "url": "https://jobs.ashbyhq.com/certa/b11ff3f4-b175-426a-a05a-f1b687cd5eda",
-   "posted": "2026-09-02",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 12:27:53",
-   "priority": false,
-   "reqs": "    - Infrastructure & DevOps: Hands-on AWS (EC2 configuration, CloudWatch log analysis, debugging cloud environments), Docker (containerization, docker-compose, image management), CI/CD debugging and optimization, with Terraform a plus.\n    - Version control: Expert-level Git, GitHub, and distributed version control workflows.\n    - Reporting & tooling: Advanced reporting (Allure, Playwright HTML reports, custom solutions), test infrastructure and framework architecture, performance optimization at scale, and npm ecosystem/package management.\n    - COMPENSATION AND BENEFITS\n    - Compensation: Top of market salary + bonuses and equity\n    - Time off: 49 days paid time off\n    - Benefits: PTO, full benefits, retirement and wellness plans.\n    - Growth: Professional development support, remote workspace setup bonus.\n    - Team building: Annual company offsites in exciting locations around"
   }
  ],
- "updated": "2026-12-04 12:35"
+ "updated": "2026-12-04 13:20"
 }
