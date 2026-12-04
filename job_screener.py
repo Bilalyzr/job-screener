@@ -62,6 +62,9 @@ ASHBY_SITES = {
     "snowflake": "Snowflake",
     "notion": "Notion",
 }
+SMARTRECRUITERS_SITES = {
+    "Freshworks": "Freshworks",
+}
 # top product-based targets: their roles sort first in mail + UI
 PRIORITY_COMPANIES = {"mastercard", "stripe", "visa", "paypal"}
 DOCS = ROOT / "docs"
@@ -122,7 +125,7 @@ EXCLUDE = re.compile(r"(account executive|\bsales\b|business development|\bmarke
                      r"pre.?sales|partner )", re.I)
 INTERN = re.compile(r"\bintern(ship|s)?\b", re.I)
 
-SKILL_RADAR = ["python", "java", "javascript", "typescript", "go/golang", "sql",
+SKILL_RADAR = ["python", "java", "javascript", "typescript", "golang", "sql",
                "aws", "azure", "gcp", "kubernetes", "docker", "terraform",
                "git", "ci/cd", "linux", "rest api", "react", "spring",
                "selenium", "pytest", "data structures", "algorithms",
@@ -138,7 +141,7 @@ def fetch(url, rng=None, timeout=25, retries=2):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     if rng:
         req.add_header("Range", f"bytes=0-{rng}")
-    last = None
+    last: Exception = RuntimeError(f"failed to fetch {url}")
     for _ in range(retries + 1):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -179,7 +182,7 @@ def fetch_greenhouse(board, company):
             "key": f"gh:{j['id']}",
             "company": company,
             "title": j.get("title", ""),
-            "location": j.get("location", {}).get("name", ""),
+            "location": (j.get("location") or {}).get("name", ""),
             "url": j.get("absolute_url", ""),
             "posted": (j.get("first_published") or "")[:10],
             "desc": "",
@@ -248,12 +251,57 @@ def fetch_ashby(site, company):
     return out
 
 
+# ------------------------------------------------------- smartrecruiters ----
+def fetch_smartrecruiters(site, company):
+    """SmartRecruiters public postings API (paginated)."""
+    out, offset = [], 0
+    while True:
+        data = json.loads(fetch(
+            f"https://api.smartrecruiters.com/v1/companies/{site}/postings"
+            f"?limit=100&offset={offset}"))
+        items = data.get("content") or []
+        for p in items:
+            loc_obj = p.get("location") or {}
+            loc = loc_obj.get("fullLocation") or ", ".join(
+                x for x in (loc_obj.get("city"), loc_obj.get("country")) if x)
+            out.append({
+                "key": f"sr:{p['id']}",
+                "company": company,
+                "title": p.get("name", ""),
+                "location": loc,
+                "url": f"https://jobs.smartrecruiters.com/{site}/{p['id']}",
+                "posted": (p.get("releasedDate") or "")[:10],
+                "desc": "",
+            })
+        offset += len(items)
+        if not items or offset >= (data.get("totalFound") or 0):
+            break
+    return out
+
+
+def smartrecruiters_detail(site, job):
+    """Fetch full JD content and canonical URL for a SmartRecruiters posting."""
+    pid = job["key"].split(":", 1)[1]
+    try:
+        data = json.loads(fetch(
+            f"https://api.smartrecruiters.com/v1/companies/{site}/postings/{pid}"))
+        if data.get("postingUrl"):
+            job["url"] = data["postingUrl"]
+        secs = (data.get("jobAd") or {}).get("sections") or {}
+        parts = [strip_html((secs.get(k) or {}).get("text", ""))
+                 for k in ("qualifications", "jobDescription", "additionalInformation")]
+        job["desc"] = "\n".join(x for x in parts if x)
+    except Exception:
+        job["desc"] = ""
+    return job
+
+
 # ------------------------------------------------------------ phenom -------
 def fetch_phenom(site_name, base):
     jobs = []
     idx = fetch(f"{base}/sitemap_index.xml").decode("utf-8", "replace")
     maps = re.findall(r"<loc>([^<]+sitemap\d+\.xml)</loc>", idx)
-    urls = []
+    urls = re.findall(r"<loc>([^<]+/job/[^<]+)</loc>", idx) if not maps else []
     for sm in maps:
         xml = fetch(sm).decode("utf-8", "replace")
         urls += re.findall(r"<loc>([^<]+/job/[^<]+)</loc>", xml)
@@ -720,7 +768,7 @@ def load_db():
     return {"jobs": []}
 
 
-def update_db(db, matched, watch, today, state=None):
+def update_db(db, matched, watch, today, state=None, active_companies=None):
     by_key = {j["key"]: j for j in db["jobs"]}
     # one timestamp per run: a role's last_seen is the scan that saw it, so the
     # UI's "Latest jobs" is exactly the latest scan
@@ -739,6 +787,8 @@ def update_db(db, matched, watch, today, state=None):
                 rec.update(last_seen=stamp, title=j["title"], location=j["location"],
                            url=j["url"], posted=j["posted"], track=j["track"],
                            priority=pri, tier=tier)
+                if j.get("desc") and not rec.get("reqs"):
+                    rec["reqs"] = extract_requirements(j["desc"])
             else:
                 by_key[j["key"]] = {
                     "key": j["key"], "company": j["company"], "title": j["title"],
@@ -758,8 +808,13 @@ def update_db(db, matched, watch, today, state=None):
         except ValueError:
             return True
     allowed = set(monitored_companies())
-    db["jobs"] = [r for r in by_key.values()
-                  if _recent(r) and r.get("company") in allowed]
+    db["jobs"] = [
+        r for r in by_key.values()
+        if _recent(r) and r.get("company") in allowed
+        and (active_companies is None
+             or r.get("company") not in active_companies
+             or r.get("last_seen") == stamp)
+    ]
     db["updated"] = stamp[:16]
     return db
 
@@ -769,6 +824,7 @@ def monitored_companies():
     names |= {n.title() for n in PHENOM_SITES}
     names |= set(LEVER_SITES.values())
     names |= set(ASHBY_SITES.values())
+    names |= set(SMARTRECRUITERS_SITES.values())
     names.add("PwC")
     return sorted(names)
 
@@ -901,7 +957,7 @@ def is_match(job):
 def main():
     today = date.today().isoformat()
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    all_jobs, errors = [], []
+    all_jobs, errors, failed_companies = [], [], set()
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_greenhouse, b, c): (b, c)
@@ -912,6 +968,7 @@ def main():
                 all_jobs += fu.result()
             except Exception as e:
                 errors.append(f"greenhouse/{b}: {e}")
+                failed_companies.add(c)
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_lever, site, c): (site, c)
@@ -922,6 +979,7 @@ def main():
                 all_jobs += fu.result()
             except Exception as e:
                 errors.append(f"lever/{site}: {e}")
+                failed_companies.add(c)
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_ashby, site, c): (site, c)
@@ -932,29 +990,47 @@ def main():
                 all_jobs += fu.result()
             except Exception as e:
                 errors.append(f"ashby/{site}: {e}")
+                failed_companies.add(c)
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(fetch_smartrecruiters, site, c): (site, c)
+                for site, c in SMARTRECRUITERS_SITES.items()}
+        for fu in as_completed(futs):
+            site, c = futs[fu]
+            try:
+                all_jobs += fu.result()
+            except Exception as e:
+                errors.append(f"smartrecruiters/{site}: {e}")
+                failed_companies.add(c)
 
     for name, base in PHENOM_SITES.items():
         try:
             all_jobs += fetch_phenom(name, base)
         except Exception as e:
             errors.append(f"phenom/{name}: {e}")
+            failed_companies.add(name.title())
 
     try:
         all_jobs += fetch_pwc()
     except Exception as e:
         errors.append(f"pwc: {e}")
+        failed_companies.add("PwC")
 
     matched = [j for j in all_jobs if j.get("title") and is_match(j)]
 
-    # enrich greenhouse matches with full JD text
-    gh_detail_futs = []
+    # enrich greenhouse and smartrecruiters matches with full JD text
+    detail_futs = []
     with ThreadPoolExecutor(max_workers=6) as ex:
         for j in matched:
             if j["key"].startswith("gh:"):
                 board = [b for b, c in GREENHOUSE_BOARDS.items()
                          if c == j["company"]][0]
-                gh_detail_futs.append(ex.submit(greenhouse_detail, board, j))
-        for fu in as_completed(gh_detail_futs):
+                detail_futs.append(ex.submit(greenhouse_detail, board, j))
+            elif j["key"].startswith("sr:"):
+                site = [s for s, c in SMARTRECRUITERS_SITES.items()
+                        if c == j["company"]][0]
+                detail_futs.append(ex.submit(smartrecruiters_detail, site, j))
+        for fu in as_completed(detail_futs):
             fu.result()
 
     # drop roles whose full JD turns out to ask for more than MAX_YEARS
@@ -968,10 +1044,16 @@ def main():
              if j.get("title") and base_match(j) and not is_fresher(j)
              and j["key"] not in {m["key"] for m in matched}]
     with ThreadPoolExecutor(max_workers=6) as ex:
-        futs = [ex.submit(greenhouse_detail,
-                          next(b for b, c in GREENHOUSE_BOARDS.items()
-                               if c == j["company"]), j)
-                for j in watch[:60] if j["key"].startswith("gh:")]
+        futs = []
+        for j in watch[:60]:
+            if j["key"].startswith("gh:"):
+                board = next(b for b, c in GREENHOUSE_BOARDS.items()
+                             if c == j["company"])
+                futs.append(ex.submit(greenhouse_detail, board, j))
+            elif j["key"].startswith("sr:"):
+                site = next(s for s, c in SMARTRECRUITERS_SITES.items()
+                            if c == j["company"])
+                futs.append(ex.submit(smartrecruiters_detail, site, j))
         for f in as_completed(futs):
             f.result()
     promoted, kept = [], []
@@ -1009,7 +1091,7 @@ def main():
 
     # skill radar over matched JD text
     corpus = " ".join(j.get("desc", "") + " " + j["title"] for j in matched).lower()
-    radar = sorted(((s, len(re.findall(re.escape(s), corpus))) for s in SKILL_RADAR),
+    radar = sorted(((s, len(re.findall(rf"\b{re.escape(s)}\b", corpus))) for s in SKILL_RADAR),
                    key=lambda x: -x[1])
     radar = [(s, c) for s, c in radar if c > 0][:12]
 
@@ -1035,11 +1117,11 @@ def main():
     open_cyber = [j for j in matched if j["track"] == "cyber" and not j["is_new"]]
     open_swe = [j for j in matched if j["track"] == "swe" and not j["is_new"]]
 
-    rep = [f"# 🎯 Fresher SWE & Cyber Security Jobs — Daily Report",
+    rep = ["# 🎯 Fresher SWE & Cyber Security Jobs — Daily Report",
            f"**Date:** {today}   |  **Generated:** {now}",
            f"**Sources:** {len(GREENHOUSE_BOARDS)} Greenhouse boards + "
            f"{len(PHENOM_SITES)} Phenom sites + {len(LEVER_SITES)} Lever boards + "
-           f"{len(ASHBY_SITES)} Ashby boards  |  "
+           f"{len(ASHBY_SITES)} Ashby boards + {len(SMARTRECRUITERS_SITES)} SmartRecruiters boards  |  "
            f"**Total postings scanned:** {len(all_jobs)}  |  "
            f"**India fresher-tech matches:** {len(matched)} "
            f"({len(new_cyber)+len(new_swe)+len(new_other)} new)\n"]
@@ -1068,10 +1150,20 @@ def main():
     out = REPORTS / f"{today}.md"
     out.write_text("\n".join(rep), encoding="utf-8")
     (REPORTS / "latest.md").write_text("\n".join(rep), encoding="utf-8")
+    today_d = date.fromisoformat(today)
+    for md in REPORTS.glob("*.md"):
+        if md.name == "latest.md":
+            continue
+        try:
+            if (today_d - date.fromisoformat(md.stem)).days > MAX_POST_AGE_DAYS:
+                md.unlink()
+        except ValueError:
+            pass
 
     # ---- UI: cumulative job log (docs/index.html) — every mailed job lands here
     try:
-        db = update_db(load_db(), matched, watch, today, state)
+        active = set(monitored_companies()) - failed_companies
+        db = update_db(load_db(), matched, watch, today, state, active)
         idx = write_site(db, today)
         print(f"[screener] ui: {idx} (fresher={len(matched)} watch={len(watch)})")
     except Exception as e:

@@ -8,7 +8,7 @@ extracts the key requirements from each posting, and emails you a daily report.
 
 `job_screener.py` (Python 3, **stdlib only — no pip installs**):
 
-1. **Scans 41 sources in parallel**
+1. **Scans 42 sources in parallel**
    - 33 Greenhouse job boards: Stripe, Cloudflare, Elastic, Twilio, Dropbox,
      Discord, Netskope, Okta, PagerDuty, Zscaler, Datadog, ZoomInfo, Rubrik,
      CloudSEK, HackerRank, Groww, Databricks, MongoDB, GitLab, Airbnb, Coinbase,
@@ -17,6 +17,7 @@ extracts the key requirements from each posting, and emails you a daily report.
    - Mastercard's Phenom careers site (via sitemap + JSON-LD `JobPosting` blocks)
    - 4 Lever boards (Palantir, Paytm, Meesho, CRED)
    - 3 Ashby boards (OpenAI, Snowflake, Notion)
+   - 1 SmartRecruiters board (Freshworks)
    - PwC global careers (recent-jobs RSS feed with full descriptions)
 2. **Filters strictly to 0–1-year roles** — a job qualifies only if its title
    carries an explicit marker (intern / graduate / trainee / campus / new grad /
