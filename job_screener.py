@@ -38,12 +38,28 @@ GREENHOUSE_BOARDS = {
     "netskope": "Netskope", "okta": "Okta", "pagerduty": "PagerDuty",
     "zscaler": "Zscaler", "datadog": "Datadog", "zoominfo": "ZoomInfo",
     "rubrik": "Rubrik",
+    # verified product & cybersecurity boards with India hiring
+    "cloudsek": "CloudSEK", "hackerrank": "HackerRank", "enterpret": "Enterpret",
+    "groww": "Groww", "databricks": "Databricks", "mongodb": "MongoDB",
+    "gitlab": "GitLab", "airbnb": "Airbnb", "coinbase": "Coinbase",
+    "druva": "Druva", "recordedfuture": "Recorded Future", "figma": "Figma",
+    "grafanalabs": "Grafana Labs", "anthropic": "Anthropic",
 }
 PHENOM_SITES = {
     "mastercard": "https://careers.mastercard.com/us/en",
 }
 LEVER_SITES = {
     "palantir": "Palantir",
+    "paytm": "Paytm",
+    "meesho": "Meesho",
+    "cred": "CRED",
+}
+ASHBY_SITES = {
+    "aiprise": "AiPrise",
+    "cynlr": "CynLr",
+    "certa": "Certa",
+    "secfix": "Secfix",
+    "notion": "Notion",
 }
 # top product-based targets: their roles sort first in mail + UI
 PRIORITY_COMPANIES = {"mastercard", "stripe", "visa", "paypal"}
@@ -53,18 +69,24 @@ PWC_RSS = "https://careers.pwc.com/sitemap-index.xml"
 
 # ------------------------------------------------------------- filters -----
 INDIA = re.compile(r"(india|bangalore|bengaluru|hyderabad|chennai|pune|mumbai|"
-                   r"gurugram|gurgaon|noida|mohali|ahmedabad|kolkata)", re.I)
+                   r"gurugram|gurgaon|noida|mohali|ahmedabad|kolkata|delhi|"
+                   r"kochi|trivandrum|thiruvananthapuram|coimbatore|jaipur|indore)", re.I)
 FRESHER_TITLE = re.compile(
-    r"(intern|graduate|trainee|campus|fresher|new grad|university|"
-    r"entry[ -]level|apprentice|"
-    r"(engineer|developer|analyst|scientist)\s*[- ]?(i|1)\b|"
-    r"associate\s+(analyst|engineer|developer|consultant))", re.I)
+    r"(\bintern(ship|s)?\b|graduate|trainee|campus|fresher|new grad|university|"
+    r"entry[ -]level|apprentice|\bjunior\b|\bjr\.?\b|early\s+career|\bco-?op\b|"
+    r"(sde|swe|sdet|engineer|developer|analyst|scientist)\s*[- ]?(i|1)\b|"
+    r"associate\s+(?:software\s+|security\s+|cyber\s+|qa\s+|cloud\s+|systems?\s+|"
+    r"data\s+|platform\s+|backend\s+|frontend\s+|full.?stack\s+)?"
+    r"(analyst|engineer|developer|consultant))", re.I)
 ENTRY_DESC = re.compile(
     r"(entry[ -]level|fresher|recent graduate|new graduate|"
     r"0\s*[-\u2013to]+\s*[12]\s+years?|currently\s+(pursuing|enrolled)|"
-    r"final year|penultimate)", re.I)
+    r"final year|penultimate|graduat(?:e|ing)\s+(?:in\s+)?202[5-8]|"
+    r"class\s+of\s+202[5-8]|no\s+prior\s+experience)", re.I)
 # strict 0-1: a role asking for more than this many years of experience is out
 MAX_YEARS = 1
+# only include roles posted within the last 0-2 months (60 days)
+MAX_POST_AGE_DAYS = 60
 _NUM = (r"(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|"
         r"eleven|twelve)")
 _NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
@@ -79,19 +101,25 @@ NOT_A_REQUIREMENT = re.compile(
     r"(?:\b(?:last|past|previous|recent)\s+|\bless\s+than\s+|\bunder\s+)$", re.I)
 TECH = re.compile(r"(software|sde|swe|backend|frontend|full.?stack|developer|platform|"
                   r"devops|site reliability|sre|data engineer|qa|sdet|test automation|"
+                  r"machine learning|\bml\b|\bai\b|data scien|android|ios|mobile|"
+                  r"embedded|firmware|cloud engineer|network engineer|systems? engineer|"
                   r"security|cyber|\bsoc\b|appsec|devsecops|grc|vulnerab|threat|"
-                  r"penetration|identity|infosec)", re.I)
+                  r"penetration|identity|infosec|red team|blue team|incident response|"
+                  r"malware|\biam\b)", re.I)
 CYBER = re.compile(r"(security|cyber|\bsoc\b|appsec|devsecops|grc|vulnerab|threat|"
-                   r"penetration|identity|infosec)", re.I)
+                   r"penetration|identity|infosec|red team|blue team|incident response|"
+                   r"malware|\biam\b)", re.I)
 SWE = re.compile(r"(software|sde|swe|backend|frontend|full.?stack|developer|platform|"
-                 r"devops|site reliability|sre|data engineer|qa|sdet|test automation)", re.I)
+                 r"devops|site reliability|sre|data engineer|qa|sdet|test automation|"
+                 r"machine learning|\bml\b|\bai\b|data scien|android|ios|mobile|"
+                 r"embedded|firmware|cloud engineer|network engineer|systems? engineer)", re.I)
 SENIOR = re.compile(r"(senior|\bsr\b|staff|principal|manager|director|\blead\b|"
                     r"architect|head of|\bvp\b|president|"
                     r"\b(ii|iii|iv|v|vi)\b|\bl\s?[2-9]\b)", re.I)
 EXCLUDE = re.compile(r"(account executive|\bsales\b|business development|\bmarketing\b|"
                      r"recruit(er|ing)|customer success|solutions? architect|"
                      r"pre.?sales|partner )", re.I)
-INTERN = re.compile(r"intern", re.I)
+INTERN = re.compile(r"\bintern(ship|s)?\b", re.I)
 
 SKILL_RADAR = ["python", "java", "javascript", "typescript", "go/golang", "sql",
                "aws", "azure", "gcp", "kubernetes", "docker", "terraform",
@@ -191,6 +219,30 @@ def fetch_lever(site, company):
             "posted": (datetime.fromtimestamp(created / 1000).date().isoformat()
                        if isinstance(created, (int, float)) else ""),
             "desc": "\n".join(x for x in parts if x),
+        })
+    return out
+
+
+# --------------------------------------------------------------- ashby -------
+def fetch_ashby(site, company):
+    """Ashby public job-board API: one request, full JD text included."""
+    data = json.loads(fetch(f"https://api.ashbyhq.com/posting-api/job-board/{site}"))
+    out = []
+    for p in data.get("jobs", []):
+        locs = [p.get("location") or ""]
+        for sec in p.get("secondaryLocations") or []:
+            if sec.get("location"):
+                locs.append(sec["location"])
+        loc = ", ".join(x for x in locs if x)
+        desc = p.get("descriptionPlain") or strip_html(p.get("descriptionHtml", ""))
+        out.append({
+            "key": f"ab:{p['id']}",
+            "company": company,
+            "title": p.get("title", ""),
+            "location": loc,
+            "url": p.get("jobUrl", ""),
+            "posted": (p.get("publishedAt") or "")[:10],
+            "desc": desc,
         })
     return out
 
@@ -409,6 +461,7 @@ footer a{color:var(--primary)}
   <select id="cmp" aria-label="Filter by company"><option value="">All companies</option></select>
   <label class="check"><input type="checkbox" id="newonly"> New today only</label>
   <label class="check" title="Only roles the latest daily scan still found, newest first"><input type="checkbox" id="latest"> Latest jobs</label>
+  <label class="check"><input type="checkbox" id="intern"> Internships only</label>
   <label class="check"><input type="checkbox" id="pri" checked> ⭐ Priority first</label>
 </form>
 <p class="result-line" id="count"></p>
@@ -437,7 +490,7 @@ function stats(){
            fres:JOBS.filter(j=>j.tier!=="watch").length,
            watch:JOBS.filter(j=>j.tier==="watch").length,
            cyber:JOBS.filter(j=>j.track==="cyber").length,
-           intern:JOBS.filter(j=>/intern/i.test(j.title)).length};
+           intern:JOBS.filter(j=>/\bintern(ship|s)?\b/i.test(j.title)).length};
   $("stats").innerHTML=[["Tracked",n.total],["New today",n.new,"hl"],["Fresher",n.fres],
                         ["Watch",n.watch],["Cyber",n.cyber],["Internships",n.intern]]
     .map(([k,v,hl])=>`<div class="stat ${hl||""}"><b>${v}</b><span>${k}</span></div>`).join("");
@@ -445,10 +498,12 @@ function stats(){
 const LAST_SCAN=JOBS.reduce((m,j)=>(j.last_seen||"")>m?j.last_seen:m,"");
 function render(){
   const q=$("q").value.toLowerCase(),trk=$("trk").value,cmp=$("cmp").value,
-        no=$("newonly").checked,tier=$("tier").value,lat=$("latest").checked;
+        no=$("newonly").checked,tier=$("tier").value,lat=$("latest").checked,
+        intOnly=$("intern").checked;
   let js=JOBS.filter(j=>(!trk||j.track===trk)&&(!cmp||j.company===cmp)&&
         (!tier||j.tier===tier)&&(!no||j.first_seen===TODAY)&&
         (!lat||j.last_seen===LAST_SCAN)&&
+        (!intOnly||/\bintern(ship|s)?\b/i.test(j.title))&&
         (!q||(j.title+j.company+j.location).toLowerCase().includes(q)));
   js.sort((a,b)=>{
     if(lat&&(b.first_seen||"")!==(a.first_seen||""))
@@ -464,7 +519,7 @@ function render(){
       ${j.first_seen===TODAY?'<span class="badge new">NEW</span>':""}
       ${j.priority?'<span class="badge pri">⭐ PRIORITY</span>':""}
       ${j.tier==="watch"?'<span class="badge watch">VERIFY LEVEL</span>':""}
-      ${/intern/i.test(j.title)?'<span class="badge intern">INTERNSHIP</span>':""}
+      ${/\bintern(ship|s)?\b/i.test(j.title)?'<span class="badge intern">INTERNSHIP</span>':""}
       <span class="chip ${j.track}">${j.track==="cyber"?"CYBER":j.track==="swe"?"SWE":"TECH"}</span>
       <span class="who">${esc(j.company)} · first seen ${j.first_seen}</span>
     </div>
@@ -478,12 +533,12 @@ function render(){
      <button class="btn ghost" id="reset" type="button">Reset filters</button></div>`;
   const r=$("reset");
   if(r)r.onclick=()=>{$("q").value="";$("trk").value="";$("tier").value="";
-    $("cmp").value="";$("newonly").checked=$("latest").checked=false;render();};
+    $("cmp").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;render();};
   stats();
   sources();
   const ctx=[cmp?`company: ${cmp}`:"",trk?`track: ${trk}`:"",
              tier?`level: ${tier}`:"",no?"new today only":"",
-             lat?"latest scan":""]
+             lat?"latest scan":"",intOnly?"internships only":""]
     .filter(Boolean).join(" · ");
   buildRadar(js,ctx);
 }
@@ -525,7 +580,7 @@ function buildRadar(js,ctx){
   });
   $("radar").innerHTML=h;
 }
-["q","trk","tier","cmp","newonly","latest","pri"].forEach(id=>$(id).addEventListener("input",render));
+["q","trk","tier","cmp","newonly","latest","intern","pri"].forEach(id=>$(id).addEventListener("input",render));
 $("srcs").addEventListener("click",e=>{
   const b=e.target.closest(".src");if(!b)return;
   $("cmp").value=$("cmp").value===b.dataset.c?"":b.dataset.c;
@@ -584,6 +639,7 @@ def monitored_companies():
     names = set(GREENHOUSE_BOARDS.values())
     names |= {n.title() for n in PHENOM_SITES}
     names |= set(LEVER_SITES.values())
+    names |= set(ASHBY_SITES.values())
     names.add("PwC")
     return sorted(names)
 
@@ -688,9 +744,21 @@ def wants_experience(job):
     return False
 
 
+def is_recent(job):
+    """True when the role was posted within MAX_POST_AGE_DAYS (0-2 months)."""
+    posted = (job.get("posted") or "")[:10]
+    if not posted:
+        return True
+    try:
+        return (date.today() - date.fromisoformat(posted)).days <= MAX_POST_AGE_DAYS
+    except ValueError:
+        return True
+
+
 def base_match(job):
     t = job.get("title") or ""
     return (len(t) > 3
+            and is_recent(job)
             and INDIA.search(job.get("location") or "")
             and TECH.search(t)
             and not SENIOR.search(t)
@@ -725,6 +793,16 @@ def main():
                 all_jobs += fu.result()
             except Exception as e:
                 errors.append(f"lever/{site}: {e}")
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(fetch_ashby, site, c): (site, c)
+                for site, c in ASHBY_SITES.items()}
+        for fu in as_completed(futs):
+            site, c = futs[fu]
+            try:
+                all_jobs += fu.result()
+            except Exception as e:
+                errors.append(f"ashby/{site}: {e}")
 
     for name, base in PHENOM_SITES.items():
         try:
@@ -831,7 +909,8 @@ def main():
     rep = [f"# 🎯 Fresher SWE & Cyber Security Jobs — Daily Report",
            f"**Date:** {today}   |  **Generated:** {now}",
            f"**Sources:** {len(GREENHOUSE_BOARDS)} Greenhouse boards + "
-           f"{len(PHENOM_SITES)} Phenom sites + {len(LEVER_SITES)} Lever boards  |  "
+           f"{len(PHENOM_SITES)} Phenom sites + {len(LEVER_SITES)} Lever boards + "
+           f"{len(ASHBY_SITES)} Ashby boards  |  "
            f"**Total postings scanned:** {len(all_jobs)}  |  "
            f"**India fresher-tech matches:** {len(matched)} "
            f"({len(new_cyber)+len(new_swe)+len(new_other)} new)\n"]
@@ -942,10 +1021,13 @@ def main():
             print("[screener]", send_telegram(body))
         except Exception as e:
             print(f"[screener] telegram failed: {e}")
-    try:
-        print("[screener]", push_site(today))
-    except Exception as e:
-        print(f"[screener] site push failed: {e}")
+    if "--no-push" in sys.argv:
+        print("[screener] site push skipped (--no-push)")
+    else:
+        try:
+            print("[screener]", push_site(today))
+        except Exception as e:
+            print(f"[screener] site push failed: {e}")
 
     print(f"[screener] scanned={len(all_jobs)} matched={len(matched)} "
           f"new={len(new_cyber)+len(new_swe)+len(new_other)} "
