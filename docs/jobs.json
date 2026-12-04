@@ -220,7 +220,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-11-17",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - Strong hands-on programming skills in Golang .\n    - Deep, practical knowledge of identity protocols: OIDC/OAuth 2.0 and SAML 2.0 — including token/assertion internals, standard flows, and failure modes.\n    - Working knowledge of Active Directory .\n    - Applied cryptography/PKI experience: X.509, JWT/JWKS, key rotation, TLS .\n    - Strong security engineering discipline — comfortable reasoning about threat models and building software to protect mission-critical systems, not just make features work.\n    - Solid understanding of OS fundamentals, networking, and concurrency.\n    - Working knowledge of Linux; comfortable writing shell/bash scripts.\n    - Simple, effective written and verbal communication.\n    - Directory internals (schema, bind operations).\n    - HTTP internals and reverse proxying (TLS, header injection)."
   },
@@ -248,7 +248,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - Experience: 0–1 year of experience in offensive security, specifically Red Teaming and penetration testing . Strong hands-on experience through internships, personal projects, CTFs, bug bounty programs, or independent security research is highly valued.\n    - Technical Expertise: Strong proficiency in at least one relevant scripting language (e.g., Python, Go, PowerShell ) and hands-on familiarity with industry-standard security tools (e.g., Burp Suite Pro, Metasploit, Nmap, specific cloud security tools).\n    - Offensive Certifications (Preferred): Offensive security certifications such as OSCP or equivalent .\n    - Domain Knowledge: Strong understanding of current threat intelligence, dark web monitoring trends, and how they inform offensive testing methodologies.\n    - Cloud/Mobile Exploitation: Knowledge and practical exposure to identifying and exploiting vulnerabilities in ma"
   },
@@ -262,7 +262,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - Currently pursuing a Bachelor’s or Master’s degree in Computer Science or a related field\n    - Strong foundation in Computer Science fundamentals, including data structures, algorithms, and software design principles\n    - Passionate about learning new technologies and tools, with a keen interest in front-end development and leveraging AI-assisted development workflows to ship high-quality code faster.\n    - Proficiency in developing and debugging in front-end technologies such as JavaScript, TypeScript, React, and GraphQL.\n    - Fluency in HTML, CSS, and related web technologies.\n    - Basic fluency in modern AI developer tools and prompt engineering, with an enthusiasm for integrating AI into day-to-day UI development.\n    - Minimum eligibility criteria\n    - 2027 graduates of Circuital branches only\n    - Available from January 2027 to May 2027 in Bangalore for the onsite inter"
   },
@@ -276,7 +276,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - Please see&nbsp; here &nbsp;for our Privacy Statement."
   },
@@ -290,7 +290,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n    - Founded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n    - CloudSEK’s Product Suite:\n    - CloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n    - A powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n    -"
   },
@@ -304,7 +304,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - requirements, and design the solution with senior engineers on hand for review and the trickier calls. You'll do it as part of an active, collaborative team that shares its standards, reviews each other's work, and owns the portfolio together.\n    - This is an AI-native, build-fast role: prototype to MVP in days, then the longer tail of work that takes an application from liked to loved. You'll also be Customer Zero for GitLab's own agentic development capabilities, feeding what you learn back to R&amp;D.\n    - Lead discovery for your projects. Work with business owners, functional partners, and other stakeholders to understand the real problem, agree the outcome, and confirm a custom application is the right answer.\n    - Scope it and close the gaps. Turn what you learn into clear requirements, and resolve gaps, contradictions, and unstated assumptions before they turn into rework"
   },
@@ -318,7 +318,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process.&nbsp;&nbsp;\n    - Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us.\n    - GitLab is proud to be an"
   },
@@ -332,7 +332,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process.&nbsp;&nbsp;\n    - Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us.\n    - GitLab is proud to be an"
   },
@@ -346,7 +346,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - As an ideal candidate, you will have&nbsp;\n    - Strong coding background. Mandatory Ruby or Go (willing to learn Ruby is a must). Proficiency with Ruby is a strong plus. Ruby on Rails knowledge is not mandatory\n    - Experience working on large-scale systems\n    - Experience optimizing Continuous Delivery and Continuous Deployment pipelines as well as the tooling and processes that go with them\n    - Interest in cloud platforms, containerization, and Infrastructure as Code tools\n    - Application and systems observability background\n    - Collaboration mindset, boundless curiosity and a demonstrable ability to learn\n    - A product development mindset when developing new components\n    - &nbsp;You share our values , and work in accordance with those values.\n    - Performance indicators"
   },
@@ -360,7 +360,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - requirements. Our Talent Acquisition team can help answer any questions about location after starting the recruiting process.&nbsp;&nbsp;\n    - Privacy Policy: Please review our Recruitment Privacy Policy. Your privacy is important to us.\n    - GitLab is proud to be an"
   },
@@ -374,7 +374,7 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - requirements into technical improvements and drive seamless execution\n    - support platform configuration, access management, security requirements, and testing of platform and integration changes before release\n    - have hands-on experience supporting, administering, or improving dialer, telephony, or cloud-based contact-centre platforms\n    - possess a strong understanding of contact-centre operations and the technology workflows that enable agent productivity and customer interactions\n    - have experience evaluating and managing platform integrations, and coordinating technical requirements and changes with Engineering or Data teams\n    - bring a structured approach to troubleshooting, incident management, root-cause analysis, testing, and continuous improvement\n    - possess strong analytical, problem-solving, and prioritisation skills, with the ability to balance customer e"
   },
@@ -388,10 +388,10 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-04 11:17:08",
+   "last_seen": "2026-12-04 11:31:23",
    "priority": false,
    "reqs": "    - requirements, multiple stakeholder groups, and organization-wide change. We turn lessons from these deployments into better products and reusable patterns for customers everywhere.\n    - This role can be based in Mumbai or Bangalore. We use a hybrid work model of 3 days in the office per week and offer relocation assistance to new employees\n    - In this role, you will:\n    - Partner directly with enterprise customers to identify high-value opportunities and translate them into technical architectures, implementation plans, evaluation strategies, and measurable success criteria.\n    - Design, build, and deploy AI systems that solve important customer problems and produce measurable business outcomes.\n    - Work hands-on in code to build prototypes, evaluation harnesses, reference implementations, integrations, and production accelerators.\n    - Make sound technical decisions across"
   }
  ],
- "updated": "2026-12-04 11:17"
+ "updated": "2026-12-04 11:31"
 }
