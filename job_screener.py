@@ -768,8 +768,29 @@ def load_db():
     return {"jobs": []}
 
 
+def _role_sig(company, title, location=""):
+    return re.sub(r"\s+", " ", f"{company}|{title}|{location}".lower()).strip()
+
+
+def _dedupe_jobs(jobs, seen_sigs=None):
+    seen_keys = set()
+    sigs = set(seen_sigs or ())
+    out = []
+    for j in jobs:
+        sig = _role_sig(j["company"], j["title"], j.get("location", ""))
+        if j["key"] in seen_keys or sig in sigs:
+            continue
+        seen_keys.add(j["key"])
+        sigs.add(sig)
+        out.append(j)
+    return out
+
+
 def update_db(db, matched, watch, today, state=None, active_companies=None):
-    by_key = {j["key"]: j for j in db["jobs"]}
+    prev_jobs = db.get("jobs", [])
+    by_key = {j["key"]: dict(j) for j in prev_jobs}
+    by_sig = {_role_sig(r["company"], r["title"], r.get("location", "")): r
+              for r in by_key.values()}
     # one timestamp per run: a role's last_seen is the scan that saw it, so the
     # UI's "Latest jobs" is exactly the latest scan
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -782,7 +803,8 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
     for tier, jobs in (("fresher", matched), ("watch", watch)):
         for j in jobs:
             pri = j["company"].lower() in PRIORITY_COMPANIES
-            rec = by_key.get(j["key"])
+            sig = _role_sig(j["company"], j["title"], j.get("location", ""))
+            rec = by_key.get(j["key"]) or by_sig.get(sig)
             if rec:
                 rec.update(last_seen=stamp, title=j["title"], location=j["location"],
                            url=j["url"], posted=j["posted"], track=j["track"],
@@ -790,7 +812,7 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
                 if j.get("desc") and not rec.get("reqs"):
                     rec["reqs"] = extract_requirements(j["desc"])
             else:
-                by_key[j["key"]] = {
+                rec = {
                     "key": j["key"], "company": j["company"], "title": j["title"],
                     "location": j["location"], "url": j["url"], "posted": j["posted"],
                     "track": j["track"], "tier": tier,
@@ -798,6 +820,8 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
                     "priority": pri,
                     "reqs": extract_requirements(j.get("desc", "")) if j.get("desc") else "",
                 }
+                by_key[j["key"]] = rec
+                by_sig[sig] = rec
     today_d = date.fromisoformat(today)
     def _recent(rec):
         ref = (rec.get("posted") or rec.get("first_seen") or "")[:10]
@@ -808,15 +832,20 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
         except ValueError:
             return True
     allowed = set(monitored_companies())
-    db["jobs"] = [
+    new_jobs = [
         r for r in by_key.values()
         if _recent(r) and r.get("company") in allowed
         and (active_companies is None
              or r.get("company") not in active_companies
              or r.get("last_seen") == stamp)
     ]
+    def _snap(items):
+        return {r["key"]: {k: v for k, v in r.items() if k != "last_seen"} for r in items}
+    if _snap(new_jobs) == _snap(prev_jobs):
+        return db, False
+    db["jobs"] = new_jobs
     db["updated"] = stamp[:16]
-    return db
+    return db, True
 
 
 def monitored_companies():
@@ -1061,8 +1090,9 @@ def main():
         if wants_experience(j):
             continue
         (promoted if is_fresher(j) else kept).append(j)
-    matched += promoted
-    watch = kept
+    matched = _dedupe_jobs(matched + promoted)
+    watch = _dedupe_jobs(kept, {_role_sig(j["company"], j["title"], j.get("location", ""))
+                               for j in matched})
     near_miss = watch[:6]
 
     for j in matched + watch:
@@ -1161,22 +1191,29 @@ def main():
             pass
 
     # ---- UI: cumulative job log (docs/index.html) — every mailed job lands here
+    db = load_db()
     try:
         active = set(monitored_companies()) - failed_companies
-        db = update_db(load_db(), matched, watch, today, state, active)
-        idx = write_site(db, today)
-        print(f"[screener] ui: {idx} (fresher={len(matched)} watch={len(watch)})")
+        db, db_changed = update_db(db, matched, watch, today, state, active)
+        if db_changed or not (DOCS / "index.html").exists():
+            idx = write_site(db, today)
+            print(f"[screener] ui: {idx} (fresher={len(matched)} watch={len(watch)})")
+        else:
+            print(f"[screener] ui: unchanged (fresher={len(matched)} watch={len(watch)})")
     except Exception as e:
         print(f"[screener] ui failed: {e}")
 
     # ---- deliver: NEW jobs only; explicit "no new jobs" mail otherwise
     mailed = state.get("mailed") if isinstance(state.get("mailed"), dict) else {}
-    # mail-worthy = never mailed AND first seen within 3 days — catches jobs
-    # that appeared after an earlier same-day mail already went out
+    mailed_sigs = state.get("mailed_sigs") if isinstance(state.get("mailed_sigs"), dict) else {}
+    db_mailed_sigs = {_role_sig(r["company"], r["title"], r.get("location", ""))
+                      for r in db.get("jobs", []) if r.get("key") in mailed}
+    # mail-worthy = never mailed (by key or role signature) AND first seen within 3 days
     _recent = date.today().toordinal() - 3
 
     def _mailworthy(j):
-        if j["key"] in mailed:
+        sig = _role_sig(j["company"], j["title"], j.get("location", ""))
+        if j["key"] in mailed or sig in mailed_sigs or sig in db_mailed_sigs:
             return False
         st = state.get(j["key"])
         first = st.get("first") if isinstance(st, dict) else None
@@ -1232,8 +1269,12 @@ def main():
                 horizon = date.today().toordinal() - 30
                 state["mailed"] = {k: v for k, v in mailed.items()
                                    if date.fromisoformat(v).toordinal() >= horizon}
+                sig_horizon = date.today().toordinal() - MAX_POST_AGE_DAYS
+                state["mailed_sigs"] = {k: v for k, v in mailed_sigs.items()
+                                        if date.fromisoformat(v).toordinal() >= sig_horizon}
                 for j in new_jobs:
                     state["mailed"][j["key"]] = today
+                    state["mailed_sigs"][_role_sig(j["company"], j["title"], j.get("location", ""))] = today
                 STATE_FILE.write_text(json.dumps(state, indent=1),
                                       encoding="utf-8")
         except Exception as e:
