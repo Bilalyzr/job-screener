@@ -9,12 +9,7 @@
   "title": "Software Engineer (CPD) - Winter Intern",
   "last": "2026-11-25"
  },
- "last_mail": "2026-12-05",
- "gh:8258200": {
-  "first": "2026-10-07",
-  "title": "Software Engineer - Cloud: Azure",
-  "last": "2026-11-05"
- },
+ "last_mail": "2026-12-06",
  "mailed": {
   "gh:8258201": "2026-11-12",
   "ph:R-294428": "2026-11-17",
@@ -49,7 +44,7 @@
  "gh:6272366004": {
   "first": "2026-12-04",
   "title": "Customer Threat Advisor - Intern (Offensive)",
-  "last": "2026-12-05"
+  "last": "2026-12-06"
  },
  "gh:6200261004": {
   "first": "2026-12-04",
@@ -64,7 +59,7 @@
  "gh:8413157": {
   "first": "2026-12-04",
   "title": "Software Engineer (UI) - Winter Intern",
-  "last": "2026-12-05"
+  "last": "2026-12-06"
  },
  "gh:8229735": {
   "first": "2026-12-04",
@@ -105,5 +100,6 @@
   "first": "2026-12-04",
   "title": "Backend Engineer \u2013 GTM Engineering (Fresh grad, India)",
   "last": "2026-12-04"
- }
+ },
+ "mailed_sigs": {}
 }
