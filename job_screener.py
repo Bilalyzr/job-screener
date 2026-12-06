@@ -21,15 +21,19 @@ import sys
 import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
+from email.utils import parsedate_to_datetime
+from http.cookiejar import CookieJar
 from pathlib import Path
+import urllib.parse
 
 ROOT = Path(__file__).resolve().parent
 REPORTS = ROOT / "daily-reports"
 STATE_FILE = ROOT / "screener-state.json"
 REPORTS.mkdir(exist_ok=True)
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) JobScreener/1.0"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
 # ---------------------------------------------------------------- config ----
 GREENHOUSE_BOARDS = {
@@ -74,11 +78,13 @@ PWC_RSS = "https://careers.pwc.com/sitemap-index.xml"
 # ------------------------------------------------------------- filters -----
 INDIA = re.compile(r"(india|bangalore|bengaluru|hyderabad|chennai|pune|mumbai|"
                    r"gurugram|gurgaon|noida|mohali|ahmedabad|kolkata|delhi|"
-                   r"kochi|trivandrum|thiruvananthapuram|coimbatore|jaipur|indore)", re.I)
+                   r"kochi|trivandrum|thiruvananthapuram|coimbatore|jaipur|indore|"
+                   r"nagpur|bhubanesh?war|mysor?e|mysuru|chandigarh|mangalor?e|"
+                   r"mangaluru|visakhapatnam|vadodara)", re.I)
 FRESHER_TITLE = re.compile(
     r"(\bintern(ship|s)?\b|graduate|trainee|campus|fresher|new grad|university|"
     r"entry[ -]level|apprentice|\bjunior\b|\bjr\.?\b|early\s+career|\bco-?op\b|"
-    r"(sde|swe|sdet|engineer|developer|analyst|scientist)\s*[- ]?(i|1)\b|"
+    r"(sde|swe|sdet|engineer|developer|analyst|scientist)\s*[- ]?(i|1|l1)\b|"
     r"associate\s+(?:software\s+|security\s+|cyber\s+|qa\s+|cloud\s+|systems?\s+|"
     r"data\s+|platform\s+|backend\s+|frontend\s+|full.?stack\s+)?"
     r"(analyst|engineer|developer|consultant))", re.I)
@@ -89,8 +95,8 @@ ENTRY_DESC = re.compile(
     r"class\s+of\s+202[5-8]|no\s+prior\s+experience)", re.I)
 # strict 0-1: a role asking for more than this many years of experience is out
 MAX_YEARS = 1
-# only include roles posted within the last 0-2 months (60 days)
-MAX_POST_AGE_DAYS = 60
+# only include roles posted within the last 15 days
+MAX_POST_AGE_DAYS = 15
 _NUM = (r"(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|"
         r"eleven|twelve)")
 _NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
@@ -103,26 +109,28 @@ YEARS_SPAN = re.compile(
 # "within the last 2 years", "less than 2 years": a time window, not a requirement
 NOT_A_REQUIREMENT = re.compile(
     r"(?:\b(?:last|past|previous|recent)\s+|\bless\s+than\s+|\bunder\s+)$", re.I)
-TECH = re.compile(r"(software|sde|swe|backend|frontend|full.?stack|developer|platform|"
-                  r"devops|site reliability|sre|data engineer|qa|sdet|test automation|"
-                  r"machine learning|\bml\b|\bai\b|data scien|android|ios|mobile|"
-                  r"embedded|firmware|cloud engineer|network engineer|systems? engineer|"
-                  r"security|cyber|\bsoc\b|appsec|devsecops|grc|vulnerab|threat|"
-                  r"penetration|identity|infosec|red team|blue team|incident response|"
-                  r"malware|\biam\b)", re.I)
 CYBER = re.compile(r"(security|cyber|\bsoc\b|appsec|devsecops|grc|vulnerab|threat|"
                    r"penetration|identity|infosec|red team|blue team|incident response|"
                    r"malware|\biam\b)", re.I)
-SWE = re.compile(r"(software|sde|swe|backend|frontend|full.?stack|developer|platform|"
-                 r"devops|site reliability|sre|data engineer|qa|sdet|test automation|"
-                 r"machine learning|\bml\b|\bai\b|data scien|android|ios|mobile|"
-                 r"embedded|firmware|cloud engineer|network engineer|systems? engineer)", re.I)
+SWE = re.compile(r"(software|sde|swe|backend|frontend|full.?stack|developer|"
+                 r"programmer|application developer|android|ios|mobile|react\s+native|"
+                 r"embedded|firmware|platform\s+engineer|systems?\s+engineer|"
+                 r"devops|site reliability|\bsre\b|"
+                 r"(?:ai|ml|machine\s+learning)\s+engineer)", re.I)
+TECH = re.compile(rf"(?:{SWE.pattern}|{CYBER.pattern})", re.I)
 SENIOR = re.compile(r"(senior|\bsr\b|staff|principal|manager|director|\blead\b|"
                     r"architect|head of|\bvp\b|president|"
                     r"\b(ii|iii|iv|v|vi)\b|\bl\s?[2-9]\b)", re.I)
 EXCLUDE = re.compile(r"(account executive|\bsales\b|business development|\bmarketing\b|"
                      r"recruit(er|ing)|customer success|solutions? architect|"
-                     r"pre.?sales|partner )", re.I)
+                     r"pre.?sales|partner |executive assistant|secretary|"
+                     r"data\s+center\s+security|physical\s+security|"
+                     r"power\s*bi|power\s+platform|pega|mulesoft|creatio|"
+                     r"sfdc|salesforce|\bsap\b|workday|servicenow|"
+                     r"computerized\s+system\s+validation|contact\s+cent(?:re|er)|"
+                     r"compliance\s+specialist|finance\s+transformation|"
+                     r"supply\s+chain\s+analytics|data\s+science\s+consultant|"
+                     r"consultant\s+data\s+science)", re.I)
 INTERN = re.compile(r"\bintern(ship|s)?\b", re.I)
 
 SKILL_RADAR = ["python", "java", "javascript", "typescript", "golang", "sql",
@@ -137,18 +145,44 @@ SECTION_MARKERS = re.compile(
     r"requirements|what you.{0,20}need|skills? and|must have|essential skills)", re.I)
 
 # ------------------------------------------------------------- http --------
-def fetch(url, rng=None, timeout=25, retries=2):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def fetch(url, rng=None, timeout=25, retries=2, data=None, headers=None, opener=None):
+    hdrs = {"User-Agent": UA}
+    if headers:
+        hdrs.update(headers)
     if rng:
-        req.add_header("Range", f"bytes=0-{rng}")
+        hdrs["Range"] = f"bytes=0-{rng}"
+    req = urllib.request.Request(url, data=data, headers=hdrs)
     last: Exception = RuntimeError(f"failed to fetch {url}")
     for _ in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            open_fn = opener.open if opener else urllib.request.urlopen
+            with open_fn(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001 - one bad source must not kill run
             last = e
     raise last
+
+
+def _cookie_opener():
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+
+
+def _extract_jsonld_job(raw_html):
+    """Return the first schema.org JobPosting dict found in an HTML document."""
+    for b in re.findall(
+            r'<script[^>]+type="application/ld(?:\+|&#x2[Bb];|&#43;)json"[^>]*>(.*?)</script>',
+            raw_html, re.S | re.I):
+        try:
+            d = json.loads(b)
+        except Exception:
+            continue
+        if isinstance(d, dict) and d.get("@type") == "JobPosting":
+            return d
+        if isinstance(d, list):
+            for item in d:
+                if isinstance(item, dict) and item.get("@type") == "JobPosting":
+                    return item
+    return None
 
 
 def strip_html(text):
@@ -400,7 +434,7 @@ INDEX_TMPL = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fresher Job Radar</title>
+<title>HirePulse</title>
 <style>
 :root{
   --bg:#070b14; --surface:#0f172a; --surface2:#0a101d; --surface-hi:#162238;
@@ -476,24 +510,78 @@ header{
 .stat span{display:block;margin-top:4px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
 .stat.hl{border-color:rgba(52,211,153,.35);background:linear-gradient(180deg,rgba(52,211,153,.1),transparent),var(--surface)}
 .stat.hl b{color:var(--ok)}
-.srcs-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:var(--sp-2)}
-.sources{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp-5)}
+.srcs-panel{
+  background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0)),var(--surface);
+  border:1px solid var(--line);border-radius:var(--rad);padding:var(--sp-4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);margin-bottom:var(--sp-5);
+}
+.srcs-head{
+  display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);
+  flex-wrap:wrap;margin-bottom:var(--sp-3);
+}
+.srcs-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srcs-label{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.07em}
+.srcs-meta{
+  font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;
+  background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;
+}
+.srcs-active-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;color:#dbeafe;background:var(--primary-soft);
+  border:1px solid rgba(96,165,250,.45);border-radius:999px;padding:3px 10px;
+  cursor:pointer;transition:all .15s ease;
+}
+.srcs-active-pill:hover{background:rgba(96,165,250,.24);border-color:var(--primary)}
+.srcs-active-pill[hidden]{display:none}
+.srcs-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srcs-controls .srcs-search{
+  min-height:32px;min-width:0;flex:0 0 185px;width:185px;padding:0 10px;font-size:var(--fs-12);
+  background:var(--surface2);border:1px solid var(--line);border-radius:var(--rad-s);color:var(--text);
+}
+.srcs-seg{
+  display:inline-flex;background:var(--surface2);border:1px solid var(--line);
+  border-radius:var(--rad-s);padding:2px;gap:2px;
+}
+.srcs-tab{
+  min-height:28px;padding:0 10px;border:0;border-radius:7px;cursor:pointer;
+  background:transparent;color:var(--muted);font-size:var(--fs-12);font-weight:600;
+  transition:all .15s ease;font-variant-numeric:tabular-nums;
+}
+.srcs-tab:hover{color:var(--text)}
+.srcs-tab.on{background:var(--surface-hi);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sources{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;
+  max-height:260px;overflow-y:auto;padding-right:2px;
+}
 .src{
-  display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:36px;padding:6px 10px;text-align:left;
   font-size:var(--fs-13);font-weight:500;color:var(--text);
-  background:var(--surface);border:1px solid var(--line);border-radius:999px;
-  cursor:pointer;transition:all .18s cubic-bezier(.16,1,.3,1);
+  background:var(--surface2);border:1px solid var(--line);border-radius:var(--rad-s);
+  cursor:pointer;transition:all .16s cubic-bezier(.16,1,.3,1);
 }
+.src-name{
+  display:inline-flex;align-items:center;gap:6px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.src-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--dim);opacity:.5}
+.src.live .src-dot{background:var(--ok);opacity:1;box-shadow:0 0 6px rgba(52,211,153,.55)}
+.src.pri-c{border-color:rgba(245,183,59,.25)}
 .src:hover{border-color:var(--line-hi);background:var(--surface-hi);transform:translateY(-1px)}
-.src:active{transform:scale(.97)}
+.src:active{transform:scale(.98)}
 .src .n{
-  color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;
-  background:rgba(148,163,184,.12);padding:1px 6px;border-radius:999px;
+  flex-shrink:0;color:var(--muted);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+  background:rgba(148,163,184,.12);padding:2px 7px;border-radius:999px;
 }
-.src.dim{color:var(--dim);opacity:.65}
-.src.dim:hover{opacity:1}
-.src.on{border-color:var(--primary);background:var(--primary-soft);color:#dbeafe;box-shadow:0 0 14px rgba(96,165,250,.18)}
-.src.on .n{background:rgba(96,165,250,.28);color:#eff6ff}
+.src.live .n{color:#a7f3d0;background:rgba(52,211,153,.14)}
+.src.dim{color:var(--dim);opacity:.62}
+.src.dim:hover{opacity:1;color:var(--muted)}
+.src.on{
+  border-color:var(--primary);background:var(--primary-soft);color:#eff6ff;
+  box-shadow:0 0 14px rgba(96,165,250,.18);opacity:1;
+}
+.src.on .n{background:rgba(96,165,250,.32);color:#fff}
+.srcs-empty{grid-column:1/-1;padding:14px;text-align:center;color:var(--muted);font-size:var(--fs-13)}
 .toolbar{
   display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;
   background:rgba(15,23,42,.82);backdrop-filter:blur(12px);
@@ -591,7 +679,8 @@ footer a{color:var(--primary);text-decoration:none}
 footer a:hover{text-decoration:underline}
 @media (max-width:680px){
   .toolbar{display:grid}
-  input[type="search"],select,.check,.act,.btn{width:100%}
+  input[type="search"],select,.check,.act,.btn,.srcs-controls .srcs-search{width:100%;flex:1 1 auto}
+  .sources{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
   .job{padding:var(--sp-4)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;transform:none!important}}
@@ -601,19 +690,34 @@ footer a:hover{text-decoration:underline}
 <div class="wrap">
 <header>
   <div class="brand">
-    <h1>🎯 Fresher Job <em>Radar</em></h1>
-    <p class="tagline">Strict 0–1 yr Software Engineering &amp; Cyber Security · India · Posted within 60 days</p>
+    <h1>🎯 Hire<em>Pulse</em></h1>
+    <p class="tagline">Strict 0–1 yr Software Development &amp; Cyber Security · India · Posted within 15 days</p>
   </div>
   <div class="updated">Updated __UPDATED__</div>
 </header>
 <section class="stats" id="stats" aria-label="Summary statistics"></section>
-<p class="srcs-label">Monitored companies — click to filter</p>
-<div class="sources" id="srcs" role="group" aria-label="All monitored companies"></div>
+<section class="srcs-panel" aria-label="Monitored companies">
+  <div class="srcs-head">
+    <div class="srcs-title-wrap">
+      <span class="srcs-label">Monitored companies</span>
+      <span class="srcs-meta" id="srcs-meta"></span>
+      <button type="button" class="srcs-active-pill" id="srcs-clear" hidden title="Clear company filter"></button>
+    </div>
+    <div class="srcs-controls">
+      <input id="srcq" class="srcs-search" type="search" aria-label="Find a monitored company" placeholder="Filter companies…">
+      <div class="srcs-seg" role="tablist" aria-label="Company view mode">
+        <button type="button" class="srcs-tab on" data-mode="active" role="tab" aria-selected="true">With roles</button>
+        <button type="button" class="srcs-tab" data-mode="all" role="tab" aria-selected="false">All</button>
+      </div>
+    </div>
+  </div>
+  <div class="sources" id="srcs" role="group" aria-label="All monitored companies"></div>
+</section>
 <form class="toolbar" role="search" onsubmit="return false">
   <input id="q" type="search" aria-label="Search by title, company, or location" placeholder="Search title, company, location…">
   <select id="trk" aria-label="Filter by job track">
-    <option value="">All tracks</option><option value="swe">Software Eng</option>
-    <option value="cyber">Cyber Security</option><option value="other">Other tech</option>
+    <option value="">All tracks</option><option value="swe">Software Dev</option>
+    <option value="cyber">Cyber Security</option>
   </select>
   <select id="tier" aria-label="Filter by experience level">
     <option value="">All levels</option><option value="fresher">Fresher (mailed)</option>
@@ -632,20 +736,51 @@ footer a:hover{text-decoration:underline}
 <a href="https://github.com/Bilalyzr/job-screener">Bilalyzr/job-screener</a></footer>
 </div>
 <script>
-const CUTOFF=Date.now()-60*864e5;
+const CUTOFF=Date.now()-15*864e5;
 const JOBS=__DATA__.filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=__SOURCES__,TODAY="__TODAY__";
 const $=id=>document.getElementById(id);
 const PRIORITY=["mastercard","stripe","visa","paypal"];
-[...new Set(JOBS.map(j=>j.company))].sort().forEach(c=>{const o=document.createElement("option");o.textContent=c;$("cmp").appendChild(o);});
+[...new Set([...SOURCES,...JOBS.map(j=>j.company)])].sort().forEach(c=>{const o=document.createElement("option");o.textContent=c;$("cmp").appendChild(o);});
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let srcMode="active";
 function sources(){
   const counts={};JOBS.forEach(j=>counts[j.company]=(counts[j.company]||0)+1);
+  const all=[...new Set([...SOURCES,...Object.keys(counts)])];
+  const activeCount=all.filter(c=>counts[c]>0).length;
   const sel=$("cmp").value;
-  $("srcs").innerHTML=SOURCES.map(c=>{
+  const sq=($("srcq").value||"").trim().toLowerCase();
+  const effectiveMode=sq?"all":srcMode;
+  $("srcs-meta").textContent=`${activeCount} with openings · ${all.length} tracked`;
+  const clr=$("srcs-clear");
+  if(sel){clr.hidden=false;clr.textContent=`Filtering: ${sel} ×`;}
+  else{clr.hidden=true;}
+  document.querySelectorAll(".srcs-tab").forEach(t=>{
+    const m=t.dataset.mode;
+    const on=m===effectiveMode;
+    t.classList.toggle("on",on);
+    t.setAttribute("aria-selected",on?"true":"false");
+    if(m==="active")t.textContent=`With roles (${activeCount})`;
+    else t.textContent=`All (${all.length})`;
+  });
+  let list=all.filter(c=>{
+    if(sq&&!c.toLowerCase().includes(sq))return false;
+    if(effectiveMode==="active"&&!counts[c]&&c!==sel)return false;
+    return true;
+  });
+  list.sort((a,b)=>{
+    const ca=counts[a]||0,cb=counts[b]||0;
+    if((cb>0)!==(ca>0))return cb>0?1:-1;
+    const pa=PRIORITY.includes(a.toLowerCase()),pb=PRIORITY.includes(b.toLowerCase());
+    if(pa!==pb)return pa?-1:1;
+    if(cb!==ca)return cb-ca;
+    return a.localeCompare(b);
+  });
+  $("srcs").innerHTML=list.length?list.map(c=>{
     const n=counts[c]||0;
-    const star=PRIORITY.includes(c.toLowerCase())?"⭐ ":"";
-    return `<button type="button" class="src ${n?"":"dim"} ${sel===c?"on":""}" data-c="${esc(c)}" title="${n} tracked role${n===1?"":"s"}">${star}${esc(c)} <span class="n">${n}</span></button>`;
-  }).join("");
+    const pri=PRIORITY.includes(c.toLowerCase());
+    const star=pri?"⭐ ":"";
+    return `<button type="button" class="src ${n?"live":"dim"} ${pri?"pri-c":""} ${sel===c?"on":""}" data-c="${esc(c)}" title="${n} tracked role${n===1?"":"s"}"><span class="src-name"><i class="src-dot" aria-hidden="true"></i>${star}${esc(c)}</span><span class="n">${n}</span></button>`;
+  }).join(""):`<div class="srcs-empty">No monitored companies match "${esc($("srcq").value)}".</div>`;
 }
 function stats(){
   const n={total:JOBS.length,new:JOBS.filter(j=>j.first_seen===TODAY).length,
@@ -698,7 +833,7 @@ function render(){
      <p>Try a different keyword — or reset the filters to see every tracked role.</p>
      <button class="btn ghost" id="reset" type="button">Reset filters</button></div>`;
   const r=$("reset");
-  if(r)r.onclick=()=>{$("q").value="";$("trk").value="";$("tier").value="";
+  if(r)r.onclick=()=>{$("q").value="";$("srcq").value="";$("trk").value="";$("tier").value="";
     $("cmp").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;render();};
   stats();
   sources();
@@ -747,6 +882,13 @@ function buildRadar(js,ctx){
   $("radar").innerHTML=h;
 }
 ["q","trk","tier","cmp","newonly","latest","intern","pri"].forEach(id=>$(id).addEventListener("input",render));
+$("srcq").addEventListener("input",sources);
+$("srcs-clear").addEventListener("click",()=>{$("cmp").value="";render();});
+document.querySelectorAll(".srcs-tab").forEach(t=>t.addEventListener("click",()=>{
+  srcMode=t.dataset.mode;
+  if(srcMode==="active")$("srcq").value="";
+  sources();
+}));
 $("srcs").addEventListener("click",e=>{
   const b=e.target.closest(".src");if(!b)return;
   $("cmp").value=$("cmp").value===b.dataset.c?"":b.dataset.c;
@@ -835,6 +977,7 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
     new_jobs = [
         r for r in by_key.values()
         if _recent(r) and r.get("company") in allowed
+        and TECH.search(r.get("title", "")) and not EXCLUDE.search(r.get("title", ""))
         and (active_companies is None
              or r.get("company") not in active_companies
              or r.get("last_seen") == stamp)
@@ -854,6 +997,7 @@ def monitored_companies():
     names |= set(LEVER_SITES.values())
     names |= set(ASHBY_SITES.values())
     names |= set(SMARTRECRUITERS_SITES.values())
+    names |= set(CUSTOM_FETCHERS)
     names.add("PwC")
     return sorted(names)
 
@@ -916,6 +1060,787 @@ def fetch_pwc():
     return jobs
 
 
+# ----------------------------------------------------------- custom boards --
+def _parse_date(val):
+    """Best-effort YYYY-MM-DD normalization for RSS/meta/Workday date strings."""
+    s = re.sub(r"\s+", " ", (val or "").strip())
+    if not s:
+        return ""
+    if re.match(r"^\d{4}-\d{2}-\d{2}", s):
+        return s[:10]
+    low = s.lower()
+    if "today" in low:
+        return date.today().isoformat()
+    if "yesterday" in low:
+        return (date.today() - timedelta(days=1)).isoformat()
+    m = re.search(r"(\d+)\+?\s+days?\s+ago", low)
+    if m:
+        return (date.today() - timedelta(days=int(m.group(1)))).isoformat()
+    for fmt in ("%B %d, %Y", "%b %d, %Y", "%d-%b-%Y", "%m/%d/%Y", "%m/%d/%y"):
+        try:
+            return datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return parsedate_to_datetime(s).date().isoformat()
+    except Exception:
+        return ""
+
+
+def _jsonld_locations(d):
+    jl = d.get("jobLocation") or []
+    jl = jl if isinstance(jl, list) else [jl]
+    locs = []
+    for l in jl:
+        if not isinstance(l, dict):
+            continue
+        addr = l.get("address") or {}
+        if isinstance(addr, dict):
+            part = ", ".join(x for x in (
+                addr.get("addressLocality"), addr.get("addressRegion"),
+                addr.get("addressCountry")) if isinstance(x, str) and x)
+            if part or l.get("name"):
+                locs.append(part or l["name"])
+        elif l.get("name"):
+            locs.append(l["name"])
+    return "; ".join(dict.fromkeys(locs))
+
+
+def fetch_google():
+    """Google Careers India early-career & internship listings (embedded ds:1)."""
+    queries = [
+        "location=India&target_level=EARLY&target_level=INTERN_AND_APPRENTICE",
+        "location=India&q=software+intern",
+        "location=India&q=security+intern",
+    ]
+    seen, out = set(), []
+    for qs in queries:
+        max_pages = 5 if "target_level" in qs else 1
+        for page in range(1, max_pages + 1):
+            raw = fetch(
+                f"https://www.google.com/about/careers/applications/jobs/results/?{qs}&page={page}"
+            ).decode("utf-8", "replace")
+            m = re.search(
+                r"AF_initDataCallback\(\{key:\s*'ds:1',\s*hash:[^,]+,\s*data:(.*?),\s*sideChannel:",
+                raw, re.S)
+            if not m:
+                break
+            rows = (json.loads(m.group(1)) or [[]])[0] or []
+            for it in rows:
+                if not isinstance(it, list) or len(it) < 10:
+                    continue
+                jid = str(it[0])
+                if jid in seen:
+                    continue
+                seen.add(jid)
+                locs = "; ".join(
+                    x[0] for x in (it[9] or [])
+                    if isinstance(x, list) and x and isinstance(x[0], str))
+                ts = it[12][0] if len(it) > 12 and isinstance(it[12], list) and it[12] else None
+                parts = [it[i][1] for i in (3, 4, 10)
+                         if len(it) > i and isinstance(it[i], list) and len(it[i]) > 1 and it[i][1]]
+                out.append({
+                    "key": f"goog:{jid}",
+                    "company": "Google",
+                    "title": it[1] or "",
+                    "location": locs,
+                    "url": f"https://www.google.com/about/careers/applications/jobs/results/{jid}",
+                    "posted": (datetime.fromtimestamp(ts).date().isoformat()
+                               if isinstance(ts, (int, float)) else ""),
+                    "desc": strip_html("\n".join(parts)),
+                })
+            if len(rows) < 20:
+                break
+    return out
+
+
+def _ms_opener():
+    op = _cookie_opener()
+    fetch("https://apply.careers.microsoft.com/careers?location=India", opener=op)
+    return op
+
+
+def fetch_microsoft():
+    """Microsoft Careers India via Eightfold PCSX search API."""
+    op = _ms_opener()
+    out, start, total = [], 0, None
+    while total is None or start < min(total, 300):
+        raw = fetch(
+            f"https://apply.careers.microsoft.com/api/pcsx/search"
+            f"?domain=microsoft.com&query=&location=India&start={start}",
+            headers={"Accept": "application/json"}, opener=op)
+        data = (json.loads(raw) or {}).get("data") or {}
+        if total is None:
+            total = data.get("count") or 0
+        positions = data.get("positions") or []
+        if not positions:
+            break
+        for p in positions:
+            ts = p.get("postedTs")
+            out.append({
+                "key": f"ms:{p['id']}",
+                "company": "Microsoft",
+                "title": p.get("name", ""),
+                "location": "; ".join(p.get("locations") or []),
+                "url": f"https://apply.careers.microsoft.com{p.get('positionUrl', '')}",
+                "posted": (datetime.fromtimestamp(ts).date().isoformat()
+                           if isinstance(ts, (int, float)) else ""),
+                "desc": "",
+            })
+        start += len(positions)
+    return out
+
+
+def microsoft_detail(job, opener):
+    pid = job["key"].split(":", 1)[1]
+    try:
+        raw = fetch(
+            f"https://apply.careers.microsoft.com/api/pcsx/position_details"
+            f"?position_id={pid}&domain=microsoft.com",
+            headers={"Accept": "application/json"}, opener=opener)
+        d = (json.loads(raw) or {}).get("data") or {}
+        job["desc"] = strip_html(d.get("jobDescription", ""))
+    except Exception:
+        job["desc"] = ""
+    return job
+
+
+def fetch_amazon():
+    """Amazon Jobs India: tech categories + internships sorted by recency."""
+    queries = [
+        ("is_intern[]=1", 200),
+        ("category[]=software-development", 300),
+        ("category[]=systems-quality-security-engineering", 200),
+        ("category[]=machine-learning-science", 200),
+        ("category[]=data-science", 100),
+        ("category[]=operations-it-support-engineering", 100),
+    ]
+    seen, out = set(), []
+    cutoff = date.today().toordinal() - MAX_POST_AGE_DAYS
+    for q, cap in queries:
+        for offset in range(0, cap, 100):
+            raw = fetch(
+                f"https://www.amazon.jobs/en/search.json?normalized_country_code[]=IND"
+                f"&{q}&sort=recent&result_limit=100&offset={offset}",
+                headers={"Accept": "application/json"})
+            items = (json.loads(raw) or {}).get("jobs") or []
+            if not items:
+                break
+            old_page = True
+            for j in items:
+                jid = str(j.get("id_icims") or j.get("id") or "")
+                if not jid or jid in seen:
+                    continue
+                seen.add(jid)
+                posted = _parse_date(j.get("posted_date", ""))
+                if not posted or date.fromisoformat(posted).toordinal() >= cutoff:
+                    old_page = False
+                parts = [strip_html(j.get(k, "")) for k in (
+                    "basic_qualifications", "preferred_qualifications", "description")]
+                out.append({
+                    "key": f"amz:{jid}",
+                    "company": "Amazon",
+                    "title": j.get("title", ""),
+                    "location": j.get("normalized_location") or j.get("location") or "",
+                    "url": f"https://www.amazon.jobs{j.get('job_path', '')}",
+                    "posted": posted,
+                    "desc": "\n".join(x for x in parts if x),
+                })
+            if len(items) < 100 or old_page:
+                break
+    return out
+
+
+def fetch_atlassian():
+    """Atlassian Careers public listings JSON."""
+    items = json.loads(fetch(
+        "https://www.atlassian.com/endpoint/careers/listings",
+        headers={"Accept": "application/json"}))
+    out = []
+    for j in items:
+        pjp = j.get("portalJobPost") or {}
+        parts = [strip_html(j.get(k, "")) for k in (
+            "qualifications", "responsibilities", "overview")]
+        out.append({
+            "key": f"atl:{j['id']}",
+            "company": "Atlassian",
+            "title": j.get("title", ""),
+            "location": "; ".join(j.get("locations") or []),
+            "url": j.get("applyUrl") or pjp.get("portalUrl", ""),
+            "posted": (pjp.get("updatedDate") or "")[:10],
+            "desc": "\n".join(x for x in parts if x),
+        })
+    return out
+
+
+def fetch_deshaw():
+    """D. E. Shaw & Co. India + global internships (from Next.js __NEXT_DATA__)."""
+    seen, out = set(), []
+    for base_url, is_india_site in (
+        ("https://www.deshawindia.com/careers", True),
+        ("https://www.deshaw.com/careers", False),
+    ):
+        raw = fetch(base_url).decode("utf-8", "replace")
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', raw, re.S)
+        if not m:
+            continue
+        pp = (json.loads(m.group(1)).get("props") or {}).get("pageProps") or {}
+        for bucket in ("regularJobs", "internships"):
+            for item in pp.get(bucket) or []:
+                d = item.get("data") if isinstance(item, dict) else None
+                if not isinstance(d, dict) or not d.get("id"):
+                    continue
+                jid = str(d["id"])
+                if jid in seen:
+                    continue
+                title = d.get("displayName", "")
+                desc = strip_html((d.get("jobDescription") or {}).get("websiteDescription", ""))
+                loc = "India" if is_india_site else ""
+                if not is_india_site and not INDIA.search(f"{title} {desc[:800]}"):
+                    continue
+                if is_india_site:
+                    cities = sorted(set(INDIA.findall(f"{title} {desc[:800]}")))
+                    if cities:
+                        loc = ", ".join(dict.fromkeys(c.title() for c in cities))
+                        if "india" not in loc.lower():
+                            loc += ", India"
+                seen.add(jid)
+                out.append({
+                    "key": f"des:{jid}",
+                    "company": "DE Shaw & Co",
+                    "title": title,
+                    "location": loc,
+                    "url": f"{base_url}/{d.get('jobUrl', '')}",
+                    "posted": "",
+                    "desc": desc,
+                })
+    return out
+
+
+def fetch_uber():
+    """Uber Careers India across major Indian engineering hubs."""
+    cities = ("Bengaluru", "Hyderabad", "Gurugram", "Mumbai", "Pune", "Chennai", "Delhi", "Noida")
+    seen, out = set(), []
+
+    def fetch_city(city):
+        items = []
+        for page in range(1, 5):
+            raw = fetch(
+                f"https://jobs.uber.com/api/jobs/search/?location={urllib.parse.quote(city)}"
+                f"&page={page}&pageSize=50",
+                headers={"Accept": "application/json"})
+            data = json.loads(raw)
+            jobs = data.get("jobs") or []
+            if not jobs:
+                break
+            items.extend((city, j) for j in jobs)
+            if page >= (data.get("totalPages") or 1):
+                break
+        return items
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for batch in ex.map(fetch_city, cities):
+            for city, j in batch:
+                jid = str(j.get("Id") or "")
+                if not jid or jid in seen:
+                    continue
+                seen.add(jid)
+                locs = "; ".join(
+                    l.get("Address") or l.get("City") or ""
+                    for l in (j.get("Locations") or []) if isinstance(l, dict))
+                urls = j.get("Urls") or []
+                path = urls[0].get("Url") if urls and isinstance(urls[0], dict) else f"/en/jobs/{jid}/"
+                out.append({
+                    "key": f"ubr:{jid}",
+                    "company": "Uber",
+                    "title": j.get("Title", ""),
+                    "location": locs or f"{city}, India",
+                    "url": f"https://jobs.uber.com{path}",
+                    "posted": (j.get("DisplayDate") or "")[:10],
+                    "desc": strip_html(j.get("Description", "")),
+                })
+    return out
+
+
+def fetch_capgemini():
+    """Capgemini India public jobs JSON API."""
+    seen, out = set(), []
+    for page in range(1, 6):
+        data = json.loads(fetch(
+            f"https://www.capgemini.com/wp-json/macs/v1/jobs?country=en-in&size=200&page={page}",
+            headers={"Accept": "application/json"}))
+        items = data.get("data") or []
+        if not items:
+            break
+        for j in items:
+            jid = str(j.get("id") or "")
+            if not jid or jid in seen:
+                continue
+            seen.add(jid)
+            exp_lvl = j.get("experience_level") or ""
+            desc = j.get("description_stripped") or strip_html(j.get("description", ""))
+            if exp_lvl and "experienced" in exp_lvl.lower() and not FRESHER_TITLE.search(j.get("title", "")):
+                continue
+            out.append({
+                "key": f"cap:{jid}",
+                "company": "Capgemini",
+                "title": j.get("title", ""),
+                "location": j.get("location") or "India",
+                "url": j.get("apply_job_url") or j.get("wp_url") or "",
+                "posted": (j.get("indexed_at") or j.get("updated_at") or "")[:10],
+                "desc": desc,
+            })
+        if len(seen) >= (data.get("count") or 0) or len(items) < 200:
+            break
+    return out
+
+
+def fetch_zoho():
+    """Zoho Corp public Recruit Job_Openings API."""
+    data = json.loads(fetch(
+        "https://careers.zohocorp.com/recruit/v2/public/Job_Openings?pagename=Careers",
+        headers={"Accept": "application/json"}))
+    out = []
+    for j in data.get("data") or []:
+        loc = ", ".join(x for x in (j.get("City"), j.get("State"), j.get("Country1")) if x)
+        out.append({
+            "key": f"zoh:{j['id']}",
+            "company": "Zoho",
+            "title": j.get("Posting_Title") or j.get("Job_Opening_Name") or "",
+            "location": loc,
+            "url": j.get("$url", ""),
+            "posted": (j.get("Date_Opened") or "")[:10],
+            "desc": strip_html(j.get("Job_Description", "")),
+        })
+    return out
+
+
+def fetch_zs():
+    """ZS Associates India jobs API."""
+    seen, out = set(), []
+    for page in range(1, 6):
+        data = json.loads(fetch(
+            f"https://jobs.zs.com/api/jobs?page={page}&location=India&limit=100",
+            headers={"Accept": "application/json"}))
+        items = data.get("jobs") or []
+        if not items:
+            break
+        for item in items:
+            d = item.get("data") or {}
+            jid = str(d.get("req_id") or d.get("slug") or "")
+            if not jid or jid in seen:
+                continue
+            seen.add(jid)
+            parts = [strip_html(d.get(k, "")) for k in (
+                "qualifications", "responsibilities", "description")]
+            out.append({
+                "key": f"zs:{jid}",
+                "company": "ZS",
+                "title": d.get("title", ""),
+                "location": d.get("full_location") or d.get("location_name") or d.get("country") or "",
+                "url": f"https://jobs.zs.com/jobs/{d.get('slug', jid)}?lang=en-us",
+                "posted": (d.get("posted_date") or "")[:10],
+                "desc": "\n".join(x for x in parts if x),
+            })
+        if len(items) < 100:
+            break
+    return out
+
+
+def fetch_publicis_sapient():
+    """Publicis Sapient India jobs via AEM Solr search endpoint."""
+    seen, out, start = set(), [], 0
+    while True:
+        raw = fetch(
+            f"https://careers.publicissapient.com/bin/ps-redesign/careersJobsearch"
+            f"?searchType=%2Fsearch&lang=en&q=&start={start}&rows=100&country=India",
+            headers={"Accept": "application/json",
+                     "Referer": "https://careers.publicissapient.com/job-search"})
+        resp = (json.loads(raw) or {}).get("response") or {}
+        docs = resp.get("docs") or []
+        if not docs:
+            break
+        for j in docs:
+            jid = str(j.get("id") or j.get("jobId") or "")
+            if not jid or jid in seen:
+                continue
+            seen.add(jid)
+            exp = (j.get("experienceLevel") or "").lower()
+            if any(w in exp for w in ("senior", "director", "executive")):
+                continue
+            loc = j.get("displayLocation") or ", ".join(
+                x for x in (j.get("city"), j.get("region"), j.get("countryName")) if x)
+            out.append({
+                "key": f"ps:{jid}",
+                "company": "Publicis Sapient",
+                "title": j.get("name", ""),
+                "location": loc,
+                "url": f"https://careers.publicissapient.com{j.get('jobDetailUrl', '')}",
+                "posted": (j.get("releasedDate") or "")[:10],
+                "desc": "",
+            })
+        start += len(docs)
+        if start >= (resp.get("numFound") or 0) or len(docs) < 100:
+            break
+    return out
+
+
+def publicis_sapient_detail(job):
+    try:
+        raw = fetch(job["url"]).decode("utf-8", "replace")
+        d = _extract_jsonld_job(raw)
+        if d:
+            job["desc"] = strip_html(d.get("description", ""))
+    except Exception:
+        job["desc"] = ""
+    return job
+
+
+def _tcs_session():
+    op = _cookie_opener()
+    fetch("https://ibegin.tcsapps.com/candidate/next/", opener=op)
+    req = urllib.request.Request(
+        "https://ibegin.tcsapps.com/candidate/next/api/candidate",
+        headers={"User-Agent": UA, "Accept": "application/json",
+                 "Referer": "https://ibegin.tcsapps.com/candidate/next/"})
+    with op.open(req, timeout=20) as r:
+        tok = r.headers.get("X-NEXT-XSRF-TOKEN") or ""
+        r.read()
+    return op, tok
+
+
+def fetch_tcs():
+    """TCS iBegin India entry-level jobs."""
+    op, tok = _tcs_session()
+    out, page, total_pages = [], 1, 1
+    hdrs = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "NEXT-XSRF-TOKEN": tok,
+        "Origin": "https://ibegin.tcsapps.com",
+        "Referer": "https://ibegin.tcsapps.com/candidate/next/en-IN/jobs/search",
+    }
+    while page <= min(total_pages, 15):
+        payload = json.dumps({
+            "includeRegularJob": True, "includeWalkIn": False,
+            "searchTerms": [], "jobLocationFilters": [], "jobDomainFilters": [],
+            "experienceLevelFilters": ["entry_level"], "skillFilters": [],
+            "relevancySortOrder": "desc", "recentSortOrder": None,
+            "lastDateToApplySortOrder": None, "page": page, "resultsPerPage": 50,
+        }).encode()
+        raw = fetch("https://ibegin.tcsapps.com/candidate/next/api/en-IN/search/jobs",
+                    data=payload, headers=hdrs, opener=op)
+        pl = (json.loads(raw) or {}).get("payload") or {}
+        total_pages = pl.get("totalPages") or 1
+        items = pl.get("content") or []
+        if not items:
+            break
+        for j in items:
+            min_exp = j.get("minimumExperienceInYears")
+            if isinstance(min_exp, (int, float)) and min_exp > MAX_YEARS:
+                continue
+            title = j.get("title", "")
+            if not (TECH.search(title) and not SENIOR.search(title)):
+                continue
+            loc = j.get("location") or "India"
+            if "india" not in loc.lower():
+                loc = f"{loc}, India"
+            jid = str(j["id"])
+            out.append({
+                "key": f"tcs:{jid}",
+                "company": "TCS",
+                "title": title,
+                "location": loc,
+                "url": f"https://ibegin.tcsapps.com/candidate/next/en-IN/jobs/{jid}",
+                "posted": "",
+                "desc": ", ".join(j.get("skills") or []),
+            })
+        page += 1
+    return out
+
+
+def tcs_detail(job, opener):
+    jid = job["key"].split(":", 1)[1].rstrip("JWjw")
+    try:
+        raw = fetch(
+            f"https://ibegin.tcsapps.com/candidate/next/api/en-IN/job/desc/{jid}",
+            headers={"Accept": "application/json",
+                     "Referer": "https://ibegin.tcsapps.com/candidate/next/"},
+            opener=opener)
+        pl = (json.loads(raw) or {}).get("payload") or {}
+        parts = [pl.get("experience", ""), pl.get("qualifications", ""),
+                 pl.get("skilldetail", ""), strip_html(pl.get("description", ""))]
+        job["desc"] = "\n".join(x for x in parts if x)
+    except Exception:
+        pass
+    return job
+
+
+def fetch_successfactors_sitemap(company, sitemap_url, key_prefix, ind_only=False):
+    """Fetch tech fresher/non-senior India roles from SAP SuccessFactors sitemaps."""
+    xml = fetch(sitemap_url, timeout=30).decode("utf-8", "replace")
+    urls = re.findall(r"<loc>([^<]+/job/[^<]+)</loc>", xml)
+    candidates = []
+    for u in urls:
+        u = htmllib.unescape(u)
+        if ind_only and "-IND-" not in u and not INDIA.search(u):
+            continue
+        slug = u.split("/job/", 1)[1].strip("/").rsplit("/", 1)[0]
+        norm = urllib.parse.unquote(slug).replace("-", " ").lower()
+        if TECH.search(norm) and not SENIOR.search(norm) and not EXCLUDE.search(norm):
+            jid = u.rstrip("/").rsplit("/", 1)[-1]
+            candidates.append((jid, u, norm))
+    candidates.sort(key=lambda x: not FRESHER_TITLE.search(x[2]))
+
+    def detail(item):
+        jid, u, _ = item
+        try:
+            raw = fetch(u, timeout=20, retries=1).decode("utf-8", "replace")
+            tm = re.search(r'itemprop="title"[^>]*>([^<]+)<', raw)
+            title = htmllib.unescape(tm.group(1)).strip() if tm else ""
+            dp = re.search(r'itemprop="datePosted"\s+content="([^"]+)"', raw)
+            if not dp:
+                dp = re.search(r'Posting Start Date:\s*</span>\s*<span[^>]*>\s*([^<\s]+)', raw)
+            posted = _parse_date(dp.group(1)) if dp else ""
+            city_m = re.search(r'City:\s*</span>\s*<span[^>]*>\s*([^<]+)', raw)
+            state_m = re.search(r'State/Province:\s*</span>\s*<span[^>]*>\s*([^<]+)', raw)
+            if city_m:
+                loc = ", ".join(x.strip() for x in (
+                    city_m.group(1), state_m.group(1) if state_m else "", "India") if x and x.strip())
+            else:
+                slug_city = urllib.parse.unquote(u.split("/job/", 1)[1]).split("-", 1)[0]
+                loc = f"{slug_city}, India" if INDIA.search(slug_city) else "India"
+            descs = re.findall(r'itemprop="description"[^>]*>(.*?)</span>\s*</div>', raw, re.S)
+            if not descs:
+                m_jd = re.search(r'<span class="jobdescription">(.*?)</span>\s*</div>', raw, re.S)
+                if m_jd:
+                    descs = [m_jd.group(1)]
+            desc = strip_html("\n".join(descs))
+            return {
+                "key": f"{key_prefix}:{jid}",
+                "company": company,
+                "title": title,
+                "location": loc,
+                "url": u,
+                "posted": posted,
+                "desc": desc,
+            }
+        except Exception:
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        return [j for j in ex.map(detail, candidates[:150]) if j and j.get("title")]
+
+
+def fetch_deloitte():
+    return fetch_successfactors_sitemap(
+        "Deloitte", "https://southasiacareers.deloitte.com/sitemap.xml", "del")
+
+
+def fetch_wipro():
+    return fetch_successfactors_sitemap(
+        "Wipro", "https://careers.wipro.com/sitemap.xml", "wip", ind_only=True)
+
+
+def fetch_accenture():
+    """Accenture India jobs via Workday CXS API."""
+    url = "https://accenture.wd103.myworkdayjobs.com/wday/cxs/accenture/AccentureCareers/jobs"
+    hdrs = {"Content-Type": "application/json", "Accept": "application/json"}
+    india_id = "c4f78be1a8f14da0ab49ce1162348a5e"
+    queries = [("", 5), ("intern", 2), ("associate", 3), ("analyst", 2), ("graduate", 2), ("fresher", 2)]
+    seen, out = set(), []
+    for kw, pages in queries:
+        for page in range(pages):
+            body = json.dumps({
+                "appliedFacets": {"locationCountry": [india_id]},
+                "limit": 20, "offset": page * 20, "searchText": kw,
+            }).encode()
+            try:
+                data = json.loads(fetch(url, data=body, headers=hdrs, retries=1))
+            except Exception:
+                break
+            postings = data.get("jobPostings") or []
+            if not postings:
+                break
+            for p in postings:
+                ep = p.get("externalPath") or ""
+                if not ep or ep in seen:
+                    continue
+                seen.add(ep)
+                bullets = p.get("bulletFields") or []
+                req_id = bullets[0] if bullets else ep.rsplit("_", 1)[-1]
+                loc = bullets[1] if len(bullets) > 1 else "India"
+                if "india" not in loc.lower():
+                    loc = f"{loc}, India"
+                out.append({
+                    "key": f"acc:{req_id}",
+                    "company": "Accenture",
+                    "title": p.get("title", ""),
+                    "location": loc,
+                    "url": f"https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers{ep}",
+                    "posted": _parse_date(p.get("postedOn", "")),
+                    "desc": "",
+                    "_wd": ep,
+                })
+            if len(postings) < 20:
+                break
+    return out
+
+
+def accenture_detail(job):
+    ep = job.pop("_wd", None)
+    if not ep:
+        return job
+    try:
+        raw = fetch(
+            f"https://accenture.wd103.myworkdayjobs.com/wday/cxs/accenture/AccentureCareers{ep}",
+            headers={"Accept": "application/json"}, retries=0)
+        ji = (json.loads(raw) or {}).get("jobPostingInfo") or {}
+        if ji.get("externalUrl"):
+            job["url"] = ji["externalUrl"]
+        if ji.get("startDate"):
+            job["posted"] = ji["startDate"][:10]
+        job["desc"] = strip_html(ji.get("jobDescription", ""))
+    except Exception:
+        pass
+    return job
+
+
+def fetch_infosys():
+    """Infosys jobs via BrassRing (Experienced + Campus) & SmartDreamers Typesense."""
+    seen, out = set(), []
+    op = _cookie_opener()
+    for sid in (5439, 5440):
+        try:
+            home = f"https://sjobs.brassring.com/TGnewUI/Search/Home/Home?partnerid=25633&siteid={sid}"
+            html = fetch(home, opener=op).decode("utf-8", "replace")
+            m = re.search(r'name="__RequestVerificationToken"[^>]+value="([^"]+)"', html)
+            if not m:
+                continue
+            body = json.dumps({
+                "partnerId": 25633, "siteId": sid, "keyword": "", "location": "",
+                "keywordCustomSolrFields": "", "locationCustomSolrFields": "",
+                "linkId": "", "EncryptionValue": "",
+                "facetfilterfields": {"Facet": []},
+                "powersearchoptions": {"PowerSearchOption": []},
+                "SortType": "LastUpdated", "pageNumber": 1, "encryptedSessionValue": "",
+            }).encode()
+            raw = fetch(
+                "https://sjobs.brassring.com/TgNewUI/Search/Ajax/ProcessSortAndShowMoreJobs",
+                data=body,
+                headers={"Content-Type": "application/json;charset=UTF-8",
+                         "Accept": "application/json",
+                         "__RequestVerificationToken": m.group(1), "Referer": home},
+                opener=op)
+            for j in ((json.loads(raw) or {}).get("Jobs") or {}).get("Job") or []:
+                qs = {q.get("QuestionName"): q.get("Value") or "" for q in j.get("Questions") or []}
+                jid = str(qs.get("reqid") or qs.get("autoreq") or "")
+                if not jid or jid in seen:
+                    continue
+                loc = qs.get("formtext2") or ""
+                desc = strip_html(qs.get("jobdescription", ""))
+                if not INDIA.search(loc) and not INDIA.search(desc[:800]):
+                    continue
+                seen.add(jid)
+                out.append({
+                    "key": f"inf:{jid}",
+                    "company": "Infosys",
+                    "title": qs.get("jobtitle", ""),
+                    "location": loc or "India",
+                    "url": j.get("Link", home),
+                    "posted": _parse_date(qs.get("lastupdated", "")),
+                    "desc": desc,
+                })
+        except Exception:
+            pass
+    try:
+        ts = json.loads(fetch(
+            "https://search.smartdreamers.com/collections/production_Infosys_jobs/documents/search"
+            "?q=India&query_by=title,country,city&per_page=100",
+            headers={"X-TYPESENSE-API-KEY": "NWg8OnzBAL9tKphbA4j6NbaZRZDH65l9",
+                     "Accept": "application/json"}))
+        for h in ts.get("hits") or []:
+            doc = h.get("document") or {}
+            loc = ", ".join(x for x in (*(doc.get("city") or []), *(doc.get("country") or [])) if x)
+            if not INDIA.search(loc):
+                continue
+            jid = str(doc.get("reqid") or doc.get("id") or "")
+            if not jid or jid in seen:
+                continue
+            seen.add(jid)
+            slug = (doc.get("url_slug") or [""])[0]
+            ts_sec = doc.get("created_at")
+            out.append({
+                "key": f"inf:{jid}",
+                "company": "Infosys",
+                "title": (doc.get("title") or [""])[0] if isinstance(doc.get("title"), list) else (doc.get("title") or ""),
+                "location": loc,
+                "url": f"https://digitalcareers.infosys.com/infosys/global-careers/{slug}",
+                "posted": (datetime.fromtimestamp(ts_sec).date().isoformat()
+                           if isinstance(ts_sec, (int, float)) else ""),
+                "desc": strip_html("\n".join(doc.get("summary") or [])),
+            })
+    except Exception:
+        pass
+    return out
+
+
+def fetch_cognizant():
+    """Cognizant India careers sitemap + JobPosting JSON-LD."""
+    xml = fetch("https://careers.cognizant.com/sitemap.xml", timeout=30).decode("utf-8", "replace")
+    urls = [u for u in re.findall(r"<loc>([^<]+)</loc>", xml)
+            if "/india-en/jobs/" in u and len(u) > 45]
+    candidates = []
+    for u in urls:
+        slug = u.rstrip("/").rsplit("/", 1)[-1].replace("-", " ").lower()
+        if TECH.search(slug) and not SENIOR.search(slug) and not EXCLUDE.search(slug):
+            jid = u.rstrip("/").rsplit("/", 2)[-2]
+            candidates.append((jid, u, slug))
+    candidates.sort(key=lambda x: not FRESHER_TITLE.search(x[2]))
+
+    def detail(item):
+        jid, u, _ = item
+        try:
+            raw = fetch(u, timeout=20, retries=1).decode("utf-8", "replace")
+            d = _extract_jsonld_job(raw)
+            if not d:
+                return None
+            return {
+                "key": f"cog:{jid}",
+                "company": "Cognizant",
+                "title": d.get("title", ""),
+                "location": _jsonld_locations(d) or "India",
+                "url": d.get("url") or u,
+                "posted": (d.get("datePosted") or "")[:10],
+                "desc": strip_html(d.get("description", "")),
+            }
+        except Exception:
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        return [j for j in ex.map(detail, candidates[:150]) if j and j.get("title")]
+
+
+CUSTOM_FETCHERS = {
+    "Google": fetch_google,
+    "Microsoft": fetch_microsoft,
+    "Amazon": fetch_amazon,
+    "Atlassian": fetch_atlassian,
+    "DE Shaw & Co": fetch_deshaw,
+    "Uber": fetch_uber,
+    "Capgemini": fetch_capgemini,
+    "Zoho": fetch_zoho,
+    "ZS": fetch_zs,
+    "Publicis Sapient": fetch_publicis_sapient,
+    "TCS": fetch_tcs,
+    "Deloitte": fetch_deloitte,
+    "Wipro": fetch_wipro,
+    "Accenture": fetch_accenture,
+    "Infosys": fetch_infosys,
+    "Cognizant": fetch_cognizant,
+}
+
+
 # ------------------------------------------------------------- pipeline ----
 def classify(job):
     t = job["title"]
@@ -959,7 +1884,7 @@ def wants_experience(job):
 
 
 def is_recent(job):
-    """True when the role was posted within MAX_POST_AGE_DAYS (0-2 months)."""
+    """True when the role was posted within MAX_POST_AGE_DAYS (15 days)."""
     posted = (job.get("posted") or "")[:10]
     if not posted:
         return True
@@ -1045,22 +1970,44 @@ def main():
         errors.append(f"pwc: {e}")
         failed_companies.add("PwC")
 
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(fn): company for company, fn in CUSTOM_FETCHERS.items()}
+        for fu in as_completed(futs):
+            company = futs[fu]
+            try:
+                all_jobs += fu.result()
+            except Exception as e:
+                errors.append(f"{company.lower()}: {e}")
+                failed_companies.add(company)
+
     matched = [j for j in all_jobs if j.get("title") and is_match(j)]
 
-    # enrich greenhouse and smartrecruiters matches with full JD text
-    detail_futs = []
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        for j in matched:
-            if j["key"].startswith("gh:"):
-                board = [b for b, c in GREENHOUSE_BOARDS.items()
-                         if c == j["company"]][0]
-                detail_futs.append(ex.submit(greenhouse_detail, board, j))
-            elif j["key"].startswith("sr:"):
-                site = [s for s, c in SMARTRECRUITERS_SITES.items()
-                        if c == j["company"]][0]
-                detail_futs.append(ex.submit(smartrecruiters_detail, site, j))
-        for fu in as_completed(detail_futs):
-            fu.result()
+    def _enrich_details(items):
+        ms_op = _ms_opener() if any(j["key"].startswith("ms:") for j in items) else None
+        tcs_op = _tcs_session()[0] if any(j["key"].startswith("tcs:") for j in items) else None
+        detail_futs = []
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for j in items:
+                k = j["key"]
+                if k.startswith("gh:"):
+                    board = next(b for b, c in GREENHOUSE_BOARDS.items() if c == j["company"])
+                    detail_futs.append(ex.submit(greenhouse_detail, board, j))
+                elif k.startswith("sr:"):
+                    site = next(s for s, c in SMARTRECRUITERS_SITES.items() if c == j["company"])
+                    detail_futs.append(ex.submit(smartrecruiters_detail, site, j))
+                elif k.startswith("ms:") and ms_op:
+                    detail_futs.append(ex.submit(microsoft_detail, j, ms_op))
+                elif k.startswith("ps:"):
+                    detail_futs.append(ex.submit(publicis_sapient_detail, j))
+                elif k.startswith("tcs:") and tcs_op:
+                    detail_futs.append(ex.submit(tcs_detail, j, tcs_op))
+            for fu in as_completed(detail_futs):
+                fu.result()
+        for j in items:
+            if j["key"].startswith("acc:"):
+                accenture_detail(j)
+
+    _enrich_details(matched)
 
     # drop roles whose full JD turns out to ask for more than MAX_YEARS
     matched = [j for j in matched if not wants_experience(j)]
@@ -1072,19 +2019,17 @@ def main():
     watch = [j for j in all_jobs
              if j.get("title") and base_match(j) and not is_fresher(j)
              and j["key"] not in {m["key"] for m in matched}]
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        futs = []
-        for j in watch[:60]:
-            if j["key"].startswith("gh:"):
-                board = next(b for b, c in GREENHOUSE_BOARDS.items()
-                             if c == j["company"])
-                futs.append(ex.submit(greenhouse_detail, board, j))
-            elif j["key"].startswith("sr:"):
-                site = next(s for s, c in SMARTRECRUITERS_SITES.items()
-                            if c == j["company"])
-                futs.append(ex.submit(smartrecruiters_detail, site, j))
-        for f in as_completed(futs):
-            f.result()
+    # Cap watch detail fetches per company so one large board doesn't starve others
+    per_cmp, watch_to_enrich = {}, []
+    for j in watch:
+        if j["key"].startswith(("gh:", "sr:", "ms:", "ps:", "tcs:", "acc:")):
+            cnt = per_cmp.get(j["company"], 0)
+            if cnt < 10:
+                per_cmp[j["company"]] = cnt + 1
+                watch_to_enrich.append(j)
+        if len(watch_to_enrich) >= 80:
+            break
+    _enrich_details(watch_to_enrich)
     promoted, kept = [], []
     for j in watch:
         if wants_experience(j):
@@ -1147,11 +2092,12 @@ def main():
     open_cyber = [j for j in matched if j["track"] == "cyber" and not j["is_new"]]
     open_swe = [j for j in matched if j["track"] == "swe" and not j["is_new"]]
 
-    rep = ["# 🎯 Fresher SWE & Cyber Security Jobs — Daily Report",
+    rep = ["# 🎯 HirePulse — Daily Report",
            f"**Date:** {today}   |  **Generated:** {now}",
            f"**Sources:** {len(GREENHOUSE_BOARDS)} Greenhouse boards + "
            f"{len(PHENOM_SITES)} Phenom sites + {len(LEVER_SITES)} Lever boards + "
-           f"{len(ASHBY_SITES)} Ashby boards + {len(SMARTRECRUITERS_SITES)} SmartRecruiters boards  |  "
+           f"{len(ASHBY_SITES)} Ashby boards + {len(SMARTRECRUITERS_SITES)} SmartRecruiters boards + "
+           f"{len(CUSTOM_FETCHERS)} direct career boards  |  "
            f"**Total postings scanned:** {len(all_jobs)}  |  "
            f"**India fresher-tech matches:** {len(matched)} "
            f"({len(new_cyber)+len(new_swe)+len(new_other)} new)\n"]
@@ -1224,7 +2170,7 @@ def main():
 
     new_jobs = [j for j in matched if _mailworthy(j)]
     if new_jobs:
-        lines = [f"NEW FRESHER JOBS - {today}", ""]
+        lines = [f"HirePulse — NEW FRESHER JOBS - {today}", ""]
         for track, label in (("cyber", "Cyber Security"),
                              ("swe", "Software Engineering"),
                              ("other", "Other tech fresher roles")):
@@ -1246,7 +2192,7 @@ def main():
                      f"Full log: docs/index.html in the job-screener repo.")
         body = "\n".join(lines)
         n_int = sum(1 for j in new_jobs if INTERN.search(j["title"]))
-        subject = (f"NEW fresher jobs - {len(new_jobs)} found"
+        subject = (f"[HirePulse] NEW fresher jobs - {len(new_jobs)} found"
                    + (f" (incl. {n_int} internship)" if n_int else "")
                    + f" - {today}")
     else:
@@ -1254,7 +2200,7 @@ def main():
                 f"Still being tracked: {len(matched)} role(s) from earlier days "
                 f"(view them in the UI: docs/index.html).\n"
                 f"Keep prepping - new postings usually drop Mon-Wed.")
-        subject = f"No new fresher jobs today - {today}"
+        subject = f"[HirePulse] No new fresher jobs today - {today}"
     if "--no-mail" in sys.argv:
         print("[screener] mail skipped (--no-mail)")
     elif not new_jobs and state.get("last_mail") == today:

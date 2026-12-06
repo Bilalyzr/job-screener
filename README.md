@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🎯 Job Screener
+# 🎯 HirePulse
 
-**Automated daily job-screening agent that scans 43 product-based tech & cybersecurity career boards for strictly fresher-level (0–1 yr) Software Engineer and Cyber Security roles in India.**
+**Automated daily job-screening agent that scans 59 tech, product & consulting career boards for strictly fresher-level (0–1 yr) Software Engineer, Cyber Security, and internship roles in India.**
 
 [![Build](https://img.shields.io/github/actions/workflow/status/Bilalyzr/job-screener/daily.yml?branch=main&label=build)](https://github.com/Bilalyzr/job-screener/actions)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -43,11 +43,11 @@
 Fresher Software Engineering and Cyber Security openings at top product-based companies in India are scattered across dozens of ATS platforms (Greenhouse, Lever, Ashby, SmartRecruiters, Phenom, and RSS feeds) and often close within days. Manually checking 40+ career pages every day—and filtering out roles that quietly require 2+ years of experience—is tedious and error-prone.
 
 ### The Solution
-`job_screener.py` automates the entire discovery, filtering, deduplication, and notification pipeline using **zero third-party dependencies** (Python standard library only). It scans 43 company boards in parallel, enforces strict 0–1 year experience and India-location rules, emails/messages you only newly discovered roles, and publishes a searchable static dashboard via GitHub Pages.
+`job_screener.py` automates the entire discovery, filtering, deduplication, and notification pipeline using **zero third-party dependencies** (Python standard library only). It scans 59 company boards in parallel, enforces strict 0–1 year experience and India-location rules, emails/messages you only newly discovered roles, and publishes a searchable static dashboard via GitHub Pages.
 
 ### Impact / Results
-- ⚡ Scans **43 company career sources** in parallel using `ThreadPoolExecutor`
-- 🎯 Enforces strict **0–1 year experience** (`MAX_YEARS = 1`) and **60-day recency** (`MAX_POST_AGE_DAYS = 60`) filters
+- ⚡ Scans **59 company career sources** in parallel using `ThreadPoolExecutor`
+- 🎯 Enforces strict **0–1 year experience** (`MAX_YEARS = 1`) and **15-day recency** (`MAX_POST_AGE_DAYS = 15`) filters
 - 🚫 **Zero repeat alerts** via persistent seen-job state tracking (`screener-state.json`) and role deduplication
 - 📦 **0 external packages** — runs purely on Python 3 stdlib
 
@@ -57,8 +57,8 @@ Fresher Software Engineering and Cyber Security openings at top product-based co
 
 | Feature | Description |
 |---|---|
-| 🔎 **Multi-ATS Parallel Scanning** | Scans 33 Greenhouse boards, 4 Lever boards, 3 Ashby boards, 1 Phenom site (Mastercard), 1 SmartRecruiters board (Freshworks), and PwC RSS in parallel |
-| 🛡️ **Strict Fresher Filtering** | Matches explicit entry-level/intern/graduate markers while hard-excluding `2+ years`, `1–3 years`, senior/level-II+ titles, and postings older than 60 days |
+| 🔎 **Multi-ATS Parallel Scanning** | Scans 33 Greenhouse boards, 4 Lever boards, 3 Ashby boards, 1 Phenom site (Mastercard), 1 SmartRecruiters board (Freshworks), PwC RSS, and 16 direct enterprise career portals (Google, Microsoft, Amazon, Atlassian, DE Shaw & Co, Uber, Capgemini, Zoho, ZS, Publicis Sapient, TCS, Deloitte, Wipro, Accenture, Infosys, Cognizant) in parallel |
+| 🛡️ **Strict Fresher Filtering** | Matches explicit entry-level/intern/graduate markers while hard-excluding `2+ years`, `1–3 years`, senior/level-II+ titles, and postings older than 15 days |
 | 🇮🇳 **India-First Targeting** | Filters postings to Indian tech hubs (Bengaluru, Hyderabad, Pune, Chennai, Gurugram, Noida, Mumbai, etc.) via configurable regex |
 | 🏆 **Priority Company Ranking** | Ranks target product companies (`PRIORITY_COMPANIES`: Mastercard, Stripe, Visa, PayPal) first in both reports and the web UI |
 | 📬 **Multi-Channel Alerts** | Sends new-only job digests via Gmail SMTP (Google App Password) and/or Telegram Bot API (first 4,000 chars) |
@@ -73,7 +73,7 @@ Fresher Software Engineering and Cyber Security openings at top product-based co
 |---|---|
 | **Core Engine** | Python 3.12+ (`urllib`, `concurrent.futures`, `re`, `smtplib`, `json`, `pathlib`) |
 | **Web UI** | Static HTML / CSS / JS (`docs/index.html`) backed by `docs/jobs.json` |
-| **Data Sources** | Greenhouse API, Lever Postings API, Ashby API, SmartRecruiters API, Phenom Sitemap/JSON-LD, PwC RSS |
+| **Data Sources** | Greenhouse, Lever, Ashby, SmartRecruiters, Phenom, Workday CXS, SAP SuccessFactors, BrassRing, Zoho Recruit, Eightfold, Typesense, PwC RSS, and custom career APIs |
 | **Notifications** | Gmail SMTP (`smtp.gmail.com:587`), Telegram Bot API |
 | **CI/CD & Hosting** | GitHub Actions (`.github/workflows/daily.yml`), GitHub Pages |
 
@@ -83,8 +83,8 @@ Fresher Software Engineering and Cyber Security openings at top product-based co
 
 ```mermaid
 flowchart LR
-    A["43 Career Sources\n(Greenhouse, Lever, Ashby,\nPhenom, SmartRecruiters, PwC)"] --> B["Parallel Fetcher\n(ThreadPoolExecutor)"]
-    B --> C["Strict Filter & Classifier\n(India + 0–1 yr + <=60d\nSWE / Cyber Security)"]
+    A["59 Career Sources\n(Greenhouse, Lever, Ashby, Phenom,\nSmartRecruiters, Enterprise Portals)"] --> B["Parallel Fetcher\n(ThreadPoolExecutor)"]
+    B --> C["Strict Filter & Classifier\n(India + 0–1 yr + <=15d\nSWE / Cyber Security)"]
     C --> D["Deduplication & State\n(screener-state.json)"]
     D --> E["Daily Markdown Report\n(daily-reports/latest.md)"]
     D --> F["Notifications\n(Gmail SMTP / Telegram)"]
@@ -218,7 +218,7 @@ Automated via GitHub Actions (`.github/workflows/daily.yml`):
 ## 🗺 Roadmap
 
 - [x] Parallel scanning across Greenhouse, Lever, Ashby, SmartRecruiters, Phenom, and PwC RSS
-- [x] Strict 0–1 year experience & 60-day recency filtering
+- [x] Strict 0–1 year experience & 15-day recency filtering
 - [x] Gmail SMTP & Telegram Bot delivery
 - [x] Cumulative searchable web dashboard on GitHub Pages
 - [x] 24/7 automated polling via GitHub Actions with failure alerts
