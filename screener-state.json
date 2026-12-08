@@ -9,7 +9,7 @@
   "title": "Software Engineer (CPD) - Winter Intern",
   "last": "2026-11-25"
  },
- "last_mail": "2026-12-07",
+ "last_mail": "2026-12-08",
  "mailed": {
   "gh:8258201": "2026-11-12",
   "ph:R-294428": "2026-11-17",
@@ -25,7 +25,8 @@
   "cap:536338-en_GB_SAPBTP": "2026-12-06",
   "del:60941544": "2026-12-06",
   "wip:1375418155": "2026-12-06",
-  "wip:1378732055": "2026-12-06"
+  "wip:1378732055": "2026-12-06",
+  "ubr:303669": "2026-12-08"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -50,7 +51,7 @@
  "gh:6272366004": {
   "first": "2026-12-04",
   "title": "Customer Threat Advisor - Intern (Offensive)",
-  "last": "2026-12-07"
+  "last": "2026-12-08"
  },
  "gh:6200261004": {
   "first": "2026-12-04",
@@ -65,7 +66,7 @@
  "gh:8413157": {
   "first": "2026-12-04",
   "title": "Software Engineer (UI) - Winter Intern",
-  "last": "2026-12-07"
+  "last": "2026-12-08"
  },
  "gh:8229735": {
   "first": "2026-12-04",
@@ -113,7 +114,8 @@
   "capgemini|associate software engineer|noida": "2026-12-06",
   "deloitte|t&t | cyber: d&r | analyst | incident response & handling | delhi|delhi, india": "2026-12-06",
   "wipro|developer l1|bengaluru, karnataka, india": "2026-12-06",
-  "wipro|system engineer l1|mumbai, maharashtra, india": "2026-12-06"
+  "wipro|system engineer l1|mumbai, maharashtra, india": "2026-12-06",
+  "uber|applications developer i|bengaluru, karnataka, india; india": "2026-12-08"
  },
  "del:60941544": {
   "first": "2026-12-06",
@@ -123,17 +125,17 @@
  "cap:536338-en_GB_SAPBTP": {
   "first": "2026-12-06",
   "title": "Associate Software Engineer",
-  "last": "2026-12-07"
+  "last": "2026-12-08"
  },
  "ms:1970393557022190": {
   "first": "2026-12-06",
   "title": "Software Engineer Apprenticeship",
-  "last": "2026-12-07"
+  "last": "2026-12-08"
  },
  "amz:10611128": {
   "first": "2026-12-06",
   "title": "Software Dev Engineer I, Amazon University Talent Acquisition",
-  "last": "2026-12-07"
+  "last": "2026-12-08"
  },
  "wip:1375418155": {
   "first": "2026-12-06",
@@ -143,6 +145,16 @@
  "wip:1378732055": {
   "first": "2026-12-06",
   "title": "SYSTEM ENGINEER L1",
-  "last": "2026-12-07"
+  "last": "2026-12-08"
+ },
+ "ubr:303669": {
+  "first": "2026-12-08",
+  "title": "Applications Developer I",
+  "last": "2026-12-08"
+ },
+ "wip:1379373655": {
+  "first": "2026-12-08",
+  "title": "DEVELOPER L1",
+  "last": "2026-12-08"
  }
 }
