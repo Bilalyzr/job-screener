@@ -26,7 +26,8 @@
   "del:60941544": "2026-12-06",
   "wip:1375418155": "2026-12-06",
   "wip:1378732055": "2026-12-06",
-  "ubr:303669": "2026-12-08"
+  "ubr:303669": "2026-12-08",
+  "del:62197844": "2026-12-08"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -115,7 +116,8 @@
   "deloitte|t&t | cyber: d&r | analyst | incident response & handling | delhi|delhi, india": "2026-12-06",
   "wipro|developer l1|bengaluru, karnataka, india": "2026-12-06",
   "wipro|system engineer l1|mumbai, maharashtra, india": "2026-12-06",
-  "uber|applications developer i|bengaluru, karnataka, india; india": "2026-12-08"
+  "uber|applications developer i|bengaluru, karnataka, india; india": "2026-12-08",
+  "deloitte|analyst | iso:27001 | mumbai | cyber strategy & transformation|mumbai, india": "2026-12-08"
  },
  "del:60941544": {
   "first": "2026-12-06",
@@ -155,6 +157,16 @@
  "wip:1379373655": {
   "first": "2026-12-08",
   "title": "DEVELOPER L1",
+  "last": "2026-12-08"
+ },
+ "amz:10623018": {
+  "first": "2026-12-08",
+  "title": "Software Dev Engineer I, Amazon University Talent Acquisition",
+  "last": "2026-12-08"
+ },
+ "del:62197844": {
+  "first": "2026-12-08",
+  "title": "Analyst | ISO:27001 | Mumbai | Cyber Strategy & Transformation",
   "last": "2026-12-08"
  }
 }
