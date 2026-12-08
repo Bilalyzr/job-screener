@@ -6,6 +6,7 @@
 <title>HirePulse</title>
 <style>
 :root{
+  color-scheme:dark;
   --bg:#070b14; --surface:#0f172a; --surface2:#0a101d; --surface-hi:#162238;
   --line:rgba(148,163,184,.14); --line-hi:rgba(148,163,184,.32);
   --text:#f1f5f9; --muted:#94a3b8; --dim:#64748b;
@@ -66,7 +67,7 @@ header{
   content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);
   animation:pulseDot 2.4s ease-in-out infinite;
 }
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-6)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-6)}
 .stat{
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--surface);
   border:1px solid var(--line);border-radius:var(--rad);padding:var(--sp-4);
@@ -190,6 +191,38 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(9
 .job:hover{border-color:var(--line-hi);box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);transform:translateY(-2px)}
 .job:focus-within{border-color:var(--primary)}
 .job.pri{border-left:3px solid var(--accent)}
+.job.applied{border-color:rgba(52,211,153,.32);background:linear-gradient(180deg,rgba(52,211,153,.055),rgba(52,211,153,0)),var(--surface)}
+.job.applied .t{color:#cbd5e1}
+.job.applied .btn{
+  background:var(--surface2);color:#a7f3d0;border:1px solid rgba(52,211,153,.32);box-shadow:none;
+}
+.job.applied .btn:hover{
+  filter:none;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.5);box-shadow:none;
+}
+.who-company{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.app-toggle{
+  display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px 0 6px;flex-shrink:0;
+  font-size:11px;font-weight:600;line-height:1;letter-spacing:.03em;color:var(--muted);cursor:pointer;
+  background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.22);border-radius:999px;
+  user-select:none;transition:all .16s ease;white-space:nowrap;
+}
+.app-toggle:hover{color:var(--text);border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.1)}
+.app-toggle:has(input:checked){color:#a7f3d0;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.14);box-shadow:0 0 10px rgba(52,211,153,.12)}
+.app-toggle:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:2px}
+.app-toggle input{
+  appearance:none;-webkit-appearance:none;position:relative;flex-shrink:0;
+  width:13px;height:13px;min-width:13px;min-height:13px;padding:0;margin:0;border-radius:4px;
+  background:rgba(7,11,20,.65);border:1.5px solid rgba(148,163,184,.45);cursor:pointer;transition:all .15s ease;
+}
+.app-toggle:hover input{border-color:var(--primary);background:rgba(15,23,42,.9)}
+.app-toggle input:focus{outline:none;box-shadow:none;border-color:var(--primary);background:rgba(7,11,20,.65)}
+.app-toggle input:checked,.app-toggle input:checked:hover,.app-toggle input:checked:focus{
+  background:var(--ok);border-color:var(--ok);box-shadow:none;
+}
+.app-toggle input:checked::after{
+  content:"";position:absolute;left:3px;top:0.8px;width:3.5px;height:6.5px;
+  border:solid #061224;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);
+}
 .job-row{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-4);flex-wrap:wrap}
 .job-main{flex:1 1 420px;min-width:0}
 .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -293,6 +326,11 @@ footer a:hover{text-decoration:underline}
     <option value="watch">Watch — verify level</option>
   </select>
   <select id="cmp" aria-label="Filter by company"><option value="">All companies</option></select>
+  <select id="app" aria-label="Filter by application status">
+    <option value="">All statuses</option>
+    <option value="unapplied">Not applied yet</option>
+    <option value="applied">Applied</option>
+  </select>
   <label class="check"><input type="checkbox" id="newonly"> New today only</label>
   <label class="check" title="Only roles the latest daily scan still found, newest first"><input type="checkbox" id="latest"> Latest jobs</label>
   <label class="check"><input type="checkbox" id="intern"> Internships only</label>
@@ -311,6 +349,15 @@ const $=id=>document.getElementById(id);
 const PRIORITY=["mastercard","stripe","visa","paypal"];
 [...new Set([...SOURCES,...JOBS.map(j=>j.company)])].sort().forEach(c=>{const o=document.createElement("option");o.textContent=c;$("cmp").appendChild(o);});
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const APP_STORE="hirepulse_applied_v1";
+let APPLIED={};
+try{APPLIED=JSON.parse(localStorage.getItem(APP_STORE)||"{}")||{};}catch(e){APPLIED={};}
+const isApplied=j=>!!(j&&j.key&&APPLIED[j.key]);
+function setApplied(key,val){
+  if(!key)return;
+  if(val)APPLIED[key]=TODAY;else delete APPLIED[key];
+  try{localStorage.setItem(APP_STORE,JSON.stringify(APPLIED));}catch(e){}
+}
 let srcMode="active";
 function sources(){
   const counts={};JOBS.forEach(j=>counts[j.company]=(counts[j.company]||0)+1);
@@ -352,21 +399,25 @@ function sources(){
   }).join(""):`<div class="srcs-empty">No monitored companies match "${esc($("srcq").value)}".</div>`;
 }
 function stats(){
+  const appCount=JOBS.filter(isApplied).length;
   const n={total:JOBS.length,new:JOBS.filter(j=>j.first_seen===TODAY).length,
+           applied:appCount,unapplied:JOBS.length-appCount,
            fres:JOBS.filter(j=>j.tier!=="watch").length,
            watch:JOBS.filter(j=>j.tier==="watch").length,
            cyber:JOBS.filter(j=>j.track==="cyber").length,
            intern:JOBS.filter(j=>/\bintern(ship|s)?\b/i.test(j.title)).length};
-  $("stats").innerHTML=[["Tracked",n.total],["New today",n.new,"hl"],["Fresher",n.fres],
-                        ["Watch",n.watch],["Cyber",n.cyber],["Internships",n.intern]]
+  $("stats").innerHTML=[["Tracked",n.total],["New today",n.new,"hl"],
+                        ["Applied",n.applied,n.applied?"hl":""],["Not applied",n.unapplied],
+                        ["Fresher",n.fres],["Watch",n.watch],["Cyber",n.cyber],["Internships",n.intern]]
     .map(([k,v,hl])=>`<div class="stat ${hl||""}"><b>${v}</b><span>${k}</span></div>`).join("");
 }
 const LAST_SCAN=JOBS.reduce((m,j)=>(j.last_seen||"")>m?j.last_seen:m,"");
 function render(){
-  const q=$("q").value.toLowerCase(),trk=$("trk").value,cmp=$("cmp").value,
+  const q=$("q").value.toLowerCase(),trk=$("trk").value,cmp=$("cmp").value,app=$("app").value,
         no=$("newonly").checked,tier=$("tier").value,lat=$("latest").checked,
         intOnly=$("intern").checked;
   let js=JOBS.filter(j=>(!trk||j.track===trk)&&(!cmp||j.company===cmp)&&
+        (!app||(app==="applied"?isApplied(j):!isApplied(j)))&&
         (!tier||j.tier===tier)&&(!no||j.first_seen===TODAY)&&
         (!lat||j.last_seen===LAST_SCAN)&&
         (!intOnly||/\bintern(ship|s)?\b/i.test(j.title))&&
@@ -379,8 +430,10 @@ function render(){
     return (b.first_seen||"").localeCompare(a.first_seen||"")||a.company.localeCompare(b.company);});
   $("count").textContent=`Showing ${js.length} of ${JOBS.length} tracked roles`+
     (lat?` — latest scan ${LAST_SCAN.slice(0,16)}, newest first`:"");
-  $("list").innerHTML=js.length?js.map(j=>`
-   <article class="job ${j.priority?"pri":""}">
+  $("list").innerHTML=js.length?js.map(j=>{
+    const done=isApplied(j);
+    return `
+   <article class="job ${j.priority?"pri":""} ${done?"applied":""}">
     <div class="job-row">
       <div class="job-main">
         <div class="top">
@@ -389,7 +442,14 @@ function render(){
           ${j.tier==="watch"?'<span class="badge watch">VERIFY LEVEL</span>':""}
           ${/\bintern(ship|s)?\b/i.test(j.title)?'<span class="badge intern">INTERNSHIP</span>':""}
           <span class="chip ${j.track}">${j.track==="cyber"?"CYBER":j.track==="swe"?"SWE":"TECH"}</span>
-          <span class="who">${esc(j.company)} · first seen ${j.first_seen}</span>
+          <span class="who-company">
+            <span class="who">${esc(j.company)}</span>
+            <label class="app-toggle" title="Check to mark this job as applied">
+              <input type="checkbox" class="app-box" data-key="${esc(j.key)}" ${done?"checked":""}>
+              <span>Applied</span>
+            </label>
+          </span>
+          <span class="who">· first seen ${j.first_seen}</span>
         </div>
         <h2 class="t">${esc(j.title)}</h2>
         <p class="meta">📍 ${esc(j.location)} · posted ${esc(j.posted||"n/a")}</p>
@@ -397,16 +457,17 @@ function render(){
       <div class="act"><a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">View &amp; apply →</a></div>
     </div>
     ${j.reqs?`<details><summary>Key requirements</summary><pre>${esc(j.reqs)}</pre></details>`:""}
-   </article>`).join("")
+   </article>`;}).join("")
    :`<div class="empty"><h2>No jobs match your filters</h2>
      <p>Try a different keyword — or reset the filters to see every tracked role.</p>
      <button class="btn ghost" id="reset" type="button">Reset filters</button></div>`;
   const r=$("reset");
   if(r)r.onclick=()=>{$("q").value="";$("srcq").value="";$("trk").value="";$("tier").value="";
-    $("cmp").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;render();};
+    $("cmp").value="";$("app").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;render();};
   stats();
   sources();
   const ctx=[cmp?`company: ${cmp}`:"",trk?`track: ${trk}`:"",
+             app?`status: ${app==="applied"?"applied":"not applied"}`:"",
              tier?`level: ${tier}`:"",no?"new today only":"",
              lat?"latest scan":"",intOnly?"internships only":""]
     .filter(Boolean).join(" · ");
@@ -450,7 +511,17 @@ function buildRadar(js,ctx){
   });
   $("radar").innerHTML=h;
 }
-["q","trk","tier","cmp","newonly","latest","intern","pri"].forEach(id=>$(id).addEventListener("input",render));
+["q","trk","tier","cmp","app","newonly","latest","intern","pri"].forEach(id=>$(id).addEventListener("input",render));
+$("list").addEventListener("change",e=>{
+  const cb=e.target.closest(".app-box");if(!cb)return;
+  setApplied(cb.dataset.key,cb.checked);
+  if($("app").value)render();
+  else{
+    const card=cb.closest(".job");
+    if(card)card.classList.toggle("applied",cb.checked);
+    stats();
+  }
+});
 $("srcq").addEventListener("input",sources);
 $("srcs-clear").addEventListener("click",()=>{$("cmp").value="";render();});
 document.querySelectorAll(".srcs-tab").forEach(t=>t.addEventListener("click",()=>{
