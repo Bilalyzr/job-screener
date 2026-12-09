@@ -654,7 +654,10 @@ header{
   flex-wrap:wrap;margin-bottom:var(--sp-6);padding-bottom:var(--sp-5);
   border-bottom:1px solid var(--line);
 }
-.brand h1{font-size:var(--fs-28);font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.ico{width:14px;height:14px;flex-shrink:0;display:inline-block;vertical-align:-2px}
+.ico-brand{width:26px;height:26px;color:#f59e0b;flex-shrink:0}
+.ico-star{color:var(--accent)}
+.brand h1{display:flex;align-items:center;gap:10px;font-size:var(--fs-28);font-weight:700;letter-spacing:-.025em;line-height:1.2}
 .brand h1 em{
   background:linear-gradient(135deg,#fde68a,#f59e0b);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:normal;
@@ -847,7 +850,8 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(9
 .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .badge{font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
 .badge.new{background:rgba(52,211,153,.15);color:var(--ok);border:1px solid rgba(52,211,153,.32)}
-.badge.pri{background:rgba(245,183,59,.15);color:var(--accent);border:1px solid rgba(245,183,59,.32)}
+.badge.pri{display:inline-flex;align-items:center;gap:4px;background:rgba(245,183,59,.15);color:var(--accent);border:1px solid rgba(245,183,59,.32)}
+.badge.pri .ico{width:11px;height:11px;vertical-align:0}
 .badge.watch{background:rgba(251,191,36,.12);color:var(--warn);border:1px solid rgba(251,191,36,.28)}
 .badge.intern{background:rgba(96,165,250,.15);color:#93c5fd;border:1px solid rgba(96,165,250,.32)}
 .chip{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid;letter-spacing:.04em}
@@ -856,7 +860,8 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(9
 .chip.other{color:#c4b5fd;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}
 .who{font-size:var(--fs-12);color:var(--muted);margin-left:2px}
 .t{font-size:var(--fs-18);font-weight:600;letter-spacing:-.01em;line-height:1.35;margin:10px 0 4px;color:#f8fafc}
-.meta{font-size:var(--fs-13);color:var(--muted);font-variant-numeric:tabular-nums}
+.meta{display:flex;align-items:center;gap:6px;font-size:var(--fs-13);color:var(--muted);font-variant-numeric:tabular-nums}
+.meta .ico{width:13px;height:13px;color:var(--dim);vertical-align:0}
 .act{flex-shrink:0;align-self:center}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 var(--sp-4);
@@ -881,10 +886,12 @@ pre{
 .empty h2{font-size:var(--fs-20);margin-bottom:var(--sp-2)}
 .empty p{font-size:var(--fs-14);color:var(--muted);margin-bottom:var(--sp-4)}
 .radar{margin-top:var(--sp-8);background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);padding:var(--sp-5);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
-.radar h2{font-size:var(--fs-20);font-weight:700;letter-spacing:-.015em;margin-bottom:4px}
+.radar h2{display:flex;align-items:center;gap:8px;font-size:var(--fs-20);font-weight:700;letter-spacing:-.015em;margin-bottom:4px}
+.radar h2 .ico{width:20px;height:20px;color:var(--primary);vertical-align:0}
 .radar .sub{font-size:var(--fs-13);color:var(--muted);margin-bottom:var(--sp-4)}
 .focus{border-left:3px solid var(--ok);background:var(--surface2);border-radius:var(--rad-s);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-5);font-size:var(--fs-14)}
-.focus b{color:var(--ok)}
+.focus b{display:inline-flex;align-items:center;gap:6px;color:var(--ok)}
+.focus b .ico{width:15px;height:15px;vertical-align:0}
 .dom{margin-bottom:var(--sp-5)}
 .dom:last-child{margin-bottom:0}
 .dom-h{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-14);font-weight:600;margin-bottom:var(--sp-2)}
@@ -911,13 +918,13 @@ footer a:hover{text-decoration:underline}
 <div class="wrap">
 <header>
   <div class="brand">
-    <h1>🎯 Hire<em>Pulse</em></h1>
+    <h1><svg class="ico-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Hire<em>Pulse</em></span></h1>
     <p class="tagline">__TAGLINE__</p>
   </div>
   <div class="header-right">
     <nav class="sector-nav" aria-label="Job sector">
-      <a __PRIV_TAB_ATTR__ href="index.html">🏢 Private Sector</a>
-      <a __GOV_TAB_ATTR__ href="gov.html">🏛️ Government Sector</a>
+      <a __PRIV_TAB_ATTR__ href="index.html"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>Private Sector</a>
+      <a __GOV_TAB_ATTR__ href="gov.html"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 2 7h20z"/></svg>Government Sector</a>
     </nav>
     <div class="updated">Updated __UPDATED__</div>
   </div>
@@ -960,7 +967,7 @@ footer a:hover{text-decoration:underline}
   <label class="check" title="Only roles the latest daily scan still found, newest first"><input type="checkbox" id="latest"> Latest jobs</label>
   <label class="check"><input type="checkbox" id="intern"> Internships only</label>
   __EXTRA_FILTERS__
-  <label class="check"><input type="checkbox" id="pri" checked> ⭐ Priority first</label>
+  <label class="check"><input type="checkbox" id="pri" checked><svg class="ico ico-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>Priority first</label>
 </form>
 <p class="result-line" id="count"></p>
 <div class="jobs" id="list"></div>
@@ -972,6 +979,10 @@ footer a:hover{text-decoration:underline}
 const CUTOFF=Date.now()-__CUTOFF_DAYS__*864e5;
 const JOBS=__DATA__.filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=__SOURCES__,TODAY="__TODAY__";
 const $=id=>document.getElementById(id);
+const ICO_STAR='<svg class="ico ico-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>';
+const ICO_PIN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+const ICO_CHART='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>';
+const ICO_TARGET='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
 const PRIORITY=__PRIORITY__;
 [...new Set([...SOURCES,...JOBS.map(j=>j.company)])].sort().forEach(c=>{const o=document.createElement("option");o.textContent=c;$("cmp").appendChild(o);});
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1020,7 +1031,7 @@ function sources(){
   $("srcs").innerHTML=list.length?list.map(c=>{
     const n=counts[c]||0;
     const pri=PRIORITY.includes(c.toLowerCase());
-    const star=pri?"⭐ ":"";
+    const star=pri?ICO_STAR:"";
     return `<button type="button" class="src ${n?"live":"dim"} ${pri?"pri-c":""} ${sel===c?"on":""}" data-c="${esc(c)}" title="${n} tracked role${n===1?"":"s"}"><span class="src-name"><i class="src-dot" aria-hidden="true"></i>${star}${esc(c)}</span><span class="n">${n}</span></button>`;
   }).join(""):`<div class="srcs-empty">No monitored __ORG_NOUN__ match "${esc($("srcq").value)}".</div>`;
 }
@@ -1065,7 +1076,7 @@ function render(){
       <div class="job-main">
         <div class="top">
           ${j.first_seen===TODAY?'<span class="badge new">NEW</span>':""}
-          ${j.priority?'<span class="badge pri">⭐ PRIORITY</span>':""}
+          ${j.priority?`<span class="badge pri">${ICO_STAR}PRIORITY</span>`:""}
           ${j.tier==="watch"?'<span class="badge watch">VERIFY LEVEL</span>':""}
           ${/\\bintern(ship|s)?\\b/i.test(j.title)?'<span class="badge intern">INTERNSHIP</span>':""}
           <span class="chip ${j.track}">${j.track==="cyber"?"CYBER":j.track==="swe"?"SWE":"TECH"}</span>
@@ -1079,7 +1090,7 @@ function render(){
           <span class="who">· first seen ${j.first_seen}</span>
         </div>
         <h2 class="t">${esc(j.title)}</h2>
-        <p class="meta">📍 ${esc(j.location)} · posted ${esc(j.posted||"n/a")}</p>
+        <p class="meta">${ICO_PIN}<span>${esc(j.location)} · posted ${esc(j.posted||"n/a")}</span></p>
       </div>
       <div class="act"><a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">View &amp; apply →</a></div>
     </div>
@@ -1119,16 +1130,16 @@ const ADVICE={"Cloud & DevOps":"start with Docker + one cloud (AWS first) and wi
 function buildRadar(js,ctx){
   const w=js.filter(j=>j.reqs);
   const nJD=w.length;
-  if(!nJD){$("radar").innerHTML=`<h2>📊 Tech stack demand</h2><p class="sub">No requirement text in this view${ctx?" · "+ctx:""}.</p><p class="sub">Clear the filters to see demand across every tracked role.</p>`;return;}
+  if(!nJD){$("radar").innerHTML=`<h2>${ICO_CHART}Tech stack demand</h2><p class="sub">No requirement text in this view${ctx?" · "+ctx:""}.</p><p class="sub">Clear the filters to see demand across every tracked role.</p>`;return;}
   const corpus=w.map(j=>((j.title||"")+" "+(j.reqs||"")).toLowerCase()).join(" ");
   const rows=SKILLS.map(([s,d])=>{const m=corpus.match(new RegExp("\\\\b"+s+"\\\\b","g"));return{s,d,c:m?m.length:0};}).filter(r=>r.c>0);
-  if(!rows.length){$("radar").innerHTML=`<h2>📊 Tech stack demand</h2><p class="sub">${nJD} job description${nJD>1?"s":""} in view${ctx?" · "+ctx:""} — no tracked skills mentioned yet.</p>`;return;}
+  if(!rows.length){$("radar").innerHTML=`<h2>${ICO_CHART}Tech stack demand</h2><p class="sub">${nJD} job description${nJD>1?"s":""} in view${ctx?" · "+ctx:""} — no tracked skills mentioned yet.</p>`;return;}
   const doms={};rows.forEach(r=>doms[r.d]=(doms[r.d]||0)+r.c);
   const order=Object.entries(doms).sort((a,b)=>b[1]-a[1]);
-  let h=`<h2>📊 Tech stack demand</h2><p class="sub">${nJD} job description${nJD>1?"s":""} in view${ctx?" · "+ctx:" · full log"} — grows with the daily log</p>`;
+  let h=`<h2>${ICO_CHART}Tech stack demand</h2><p class="sub">${nJD} job description${nJD>1?"s":""} in view${ctx?" · "+ctx:" · full log"} — grows with the daily log</p>`;
   if(nJD>=3){
     const target=order.find(([d])=>!STRENGTH.has(d))||order[0];
-    h+=`<div class="focus"><b>🎯 Improve next: ${target[0]}</b> — highest demand (${target[1]} mentions) in this view, outside your current strengths. ${ADVICE[target[0]]||"Keep building fundamentals."}</div>`;
+    h+=`<div class="focus"><b>${ICO_TARGET}Improve next: ${target[0]}</b> — highest demand (${target[1]} mentions) in this view, outside your current strengths. ${ADVICE[target[0]]||"Keep building fundamentals."}</div>`;
   }
   const maxD=order[0][1];
   order.forEach(([d,tot])=>{
@@ -1350,7 +1361,7 @@ def write_site(db, today, gov_db=None):
             priority_list=sorted(GOV_PRIORITY),
             cutoff_days=GOV_MAX_POST_AGE_DAYS,
             priv_active=False,
-            extra_filters='<label class="check"><input type="checkbox" id="tnonly"> 📍 Tamil Nadu only</label>',
+            extra_filters='<label class="check"><input type="checkbox" id="tnonly"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Tamil Nadu only</label>',
         )
         (DOCS / "gov.html").write_text(gov_html, encoding="utf-8")
     return DOCS / "index.html"
