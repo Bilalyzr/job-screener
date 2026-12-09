@@ -27,7 +27,12 @@
   "wip:1375418155": "2026-12-06",
   "wip:1378732055": "2026-12-06",
   "ubr:303669": "2026-12-08",
-  "del:62197844": "2026-12-08"
+  "del:62197844": "2026-12-08",
+  "sets:b7a038b38e28": "2026-12-09",
+  "sets:5ad9ba51ae8c": "2026-12-09",
+  "sets:stars-internship": "2026-12-09",
+  "certin:57583db4027c": "2026-12-09",
+  "nicsi:internship-programme": "2026-12-09"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -117,7 +122,12 @@
   "wipro|developer l1|bengaluru, karnataka, india": "2026-12-06",
   "wipro|system engineer l1|mumbai, maharashtra, india": "2026-12-06",
   "uber|applications developer i|bengaluru, karnataka, india; india": "2026-12-08",
-  "deloitte|analyst | iso:27001 | mumbai | cyber strategy & transformation|mumbai, india": "2026-12-08"
+  "deloitte|analyst | iso:27001 | mumbai | cyber strategy & transformation|mumbai, india": "2026-12-08",
+  "sets chennai|recruitment of junior research fellow (jrf)|chennai, tamil nadu, india": "2026-12-09",
+  "sets chennai|recruitment of project scientist|chennai, tamil nadu, india": "2026-12-09",
+  "sets chennai|sets stars internship (cyber security / cryptology / network & hardware security)|chennai, tamil nadu, india": "2026-12-09",
+  "cert-in|advance notice for recruitment to the post of scientist 'b' on direct recruitment basis|new delhi, india": "2026-12-09",
+  "nic / nicsi|nicsi internship programme (software / cyber security / cloud)|new delhi, india": "2026-12-09"
  },
  "del:60941544": {
   "first": "2026-12-06",
