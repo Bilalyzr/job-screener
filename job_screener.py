@@ -213,16 +213,36 @@ def strip_html(text):
     return text.strip()
 
 
-def extract_requirements(desc_text, limit=900):
-    """Pull the requirements-ish section out of a cleaned JD text."""
+def extract_requirement_points(desc_text, max_points=6, limit=900):
+    """Extract concise bullet points from a cleaned JD text."""
+    if not (desc_text or "").strip():
+        return ["(see posting link for full requirements)"]
     m = SECTION_MARKERS.search(desc_text)
     seg = desc_text[m.start():] if m else desc_text
     seg = re.split(r"(corporate security responsibility|equal opportunity|"
                    r"privacy notice|eeo )", seg, flags=re.I)[0]
-    lines = [l.strip(" \u2022-\u2013\u2022") for l in seg.split("\n")]
-    bullets = [l for l in lines if 20 < len(l) < 300][:10]
-    out = "\n".join(f"    - {b}" for b in bullets)
-    return out[:limit] if out else "    - (see posting link for full requirements)"
+    raw_lines = [l.strip(" \t\r•-\u2013\u2022*") for l in seg.split("\n")]
+    points = [l for l in raw_lines if 20 < len(l) < 260]
+    if not points:
+        flat = re.sub(r"\s+", " ", seg).strip()
+        chunks = [c.strip(" \t•-\u2013*") for c in re.split(r"(?<=[.;])\s+", flat)]
+        points = [c for c in chunks if len(c) > 20]
+    out, used = [], 0
+    for p in points:
+        p = p[:220].rstrip(" ,;:") + ("…" if len(p) > 220 else "")
+        if used + len(p) > limit and out:
+            break
+        out.append(p)
+        used += len(p)
+        if len(out) >= max_points:
+            break
+    return out or ["(see posting link for full requirements)"]
+
+
+def extract_requirements(desc_text, limit=900):
+    """Pull the requirements-ish section out of a cleaned JD text."""
+    pts = extract_requirement_points(desc_text, max_points=8, limit=limit)
+    return "\n".join(f"    - {b}" for b in pts)
 
 
 # ------------------------------------------------------- greenhouse --------
@@ -415,7 +435,7 @@ def plain_text(md):
     return txt
 
 
-def send_email(subject, body):
+def send_email(subject, body, html_body=None):
     import smtplib
     from email.message import EmailMessage
     cfg = load_notify().get("email", {})
@@ -425,11 +445,145 @@ def send_email(subject, body):
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, sender, to
     msg.set_content(body)
+    if html_body:
+        msg.add_alternative(html_body, subtype="html")
     with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as s:
         s.starttls()
         s.login(sender, pw)
         s.send_message(msg)
     return f"email: sent to {to}"
+
+
+def build_digest_email(today, new_jobs, gov_new, total_priv, total_gov):
+    """Build structured plain-text and HTML email digests."""
+    all_new = new_jobs + gov_new
+    priv_url = "https://bilalyzr.github.io/job-screener/"
+    gov_url = "https://bilalyzr.github.io/job-screener/gov.html"
+    e = lambda s: htmllib.escape(str(s or ""), quote=True)
+
+    sections = []
+    for track, label in (("cyber", "Cyber Security"),
+                         ("swe", "Software Engineering"),
+                         ("other", "Other Tech Fresher Roles")):
+        items = [j for j in new_jobs if j.get("track") == track]
+        if items:
+            sections.append((label, items, "#2563eb"))
+    if gov_new:
+        sections.append(("Government & Tamil Nadu (SWE & Cyber)", gov_new, "#059669"))
+
+    if not all_new:
+        subject = f"[HirePulse] No new fresher jobs today - {today}"
+        body = (
+            f"HirePulse Daily Digest — {today}\n"
+            f"{'=' * 40}\n\n"
+            f"No new fresher jobs found today.\n\n"
+            f"Currently Tracked:\n"
+            f"  - Private Sector: {total_priv} role(s) -> {priv_url}\n"
+            f"  - Government & Tamil Nadu: {total_gov} role(s) -> {gov_url}\n\n"
+            f"Keep prepping — new postings usually drop Mon-Wed."
+        )
+        html_body = f"""<!doctype html><html><body style="margin:0;padding:24px;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+<div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+  <div style="background:#0f172a;padding:20px 24px;color:#f8fafc;">
+    <div style="font-size:20px;font-weight:700;letter-spacing:-0.01em;">🎯 Hire<span style="color:#f59e0b;">Pulse</span></div>
+    <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Daily Job Digest · {e(today)}</div>
+  </div>
+  <div style="padding:24px;">
+    <p style="margin:0 0 12px;font-size:15px;font-weight:600;color:#0f172a;">No new fresher openings today.</p>
+    <p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#475569;">Your tracker is up to date and actively monitoring private product boards and Indian / Tamil Nadu government portals:</p>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;font-size:13px;color:#334155;line-height:1.7;">
+      <div>• <strong>Private Sector:</strong> {total_priv} active role(s) tracked</div>
+      <div>• <strong>Government &amp; Tamil Nadu:</strong> {total_gov} active role(s) tracked</div>
+    </div>
+    <div style="margin-top:18px;">
+      <a href="{priv_url}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:9px 16px;border-radius:6px;margin-right:8px;">Open Private Board →</a>
+      <a href="{gov_url}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:9px 16px;border-radius:6px;">Open Govt Board →</a>
+    </div>
+  </div>
+  <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:12px 24px;font-size:12px;color:#64748b;">
+    Tip: new postings typically drop Mon–Wed. Keep your resume &amp; prep plan ready.
+  </div>
+</div></body></html>"""
+        return subject, body, html_body
+
+    n_int = sum(1 for j in all_new if INTERN.search(j["title"]))
+    subject = (f"[HirePulse] NEW fresher jobs - {len(all_new)} found"
+               + (f" (incl. {n_int} internship)" if n_int else "")
+               + f" - {today}")
+
+    txt_lines = [f"HirePulse — NEW FRESHER JOBS ({today})", "=" * 46, ""]
+    sec_blocks = []
+    for label, items, accent in sections:
+        txt_lines.append(f"== {label} ({len(items)}) ==")
+        cards_html = []
+        for idx, j in enumerate(items, 1):
+            is_pri = j["company"].lower() in PRIORITY_COMPANIES or j["company"].lower() in GOV_PRIORITY
+            is_int = bool(INTERN.search(j["title"]))
+            tags = []
+            if is_pri:
+                tags.append("[PRIORITY]")
+            if is_int:
+                tags.append("[INTERNSHIP]")
+            tag_str = ("  " + " ".join(tags)) if tags else ""
+            pts = extract_requirement_points(j.get("desc", ""))
+
+            txt_lines.append(f"{idx}. {j['company'].upper()} — {j['title']}{tag_str}")
+            txt_lines.append(f"   Location: {j.get('location') or 'India'} | Posted: {j.get('posted') or 'n/a'}")
+            txt_lines.append(f"   Apply: {j['url']}")
+            txt_lines.append("   Key Requirements:")
+            for p in pts:
+                txt_lines.append(f"     - {p}")
+            txt_lines.append("")
+
+            badges_html = ""
+            if is_pri:
+                badges_html += '<span style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;">★ PRIORITY</span>'
+            if is_int:
+                badges_html += '<span style="display:inline-block;background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;">INTERNSHIP</span>'
+
+            li_html = "".join(
+                f'<li style="margin:0 0 5px;color:#334155;font-size:13px;line-height:1.5;">{e(p)}</li>'
+                for p in pts
+            )
+            cards_html.append(f"""
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid {accent};border-radius:8px;padding:15px 18px;margin-bottom:14px;">
+        <div style="font-size:13px;color:#475569;margin-bottom:4px;">
+          <strong style="color:#0f172a;font-size:14px;">{e(j['company'])}</strong>{badges_html}
+        </div>
+        <div style="font-size:16px;font-weight:700;color:#0f172a;line-height:1.35;margin-bottom:4px;">{e(j['title'])}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:10px;">📍 {e(j.get('location') or 'India')} &nbsp;·&nbsp; Posted {e(j.get('posted') or 'n/a')}</div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin:8px 0 5px;">Key Requirements</div>
+        <ul style="margin:0 0 12px;padding-left:18px;">{li_html}</ul>
+        <a href="{e(j['url'])}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;">View &amp; Apply →</a>
+      </div>""")
+
+        sec_blocks.append(f"""
+    <div style="margin-bottom:22px;">
+      <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-bottom:12px;">
+        {e(label)} <span style="color:#64748b;font-weight:600;">({len(items)})</span>
+      </div>
+      {''.join(cards_html)}
+    </div>""")
+
+    txt_lines.append(f"--\nTracked: {total_priv} Private ({priv_url}) | {total_gov} Government ({gov_url})")
+    body = "\n".join(txt_lines)
+
+    html_body = f"""<!doctype html><html><body style="margin:0;padding:24px;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+<div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+  <div style="background:#0f172a;padding:20px 24px;color:#f8fafc;">
+    <div style="font-size:21px;font-weight:700;letter-spacing:-0.01em;">🎯 Hire<span style="color:#f59e0b;">Pulse</span></div>
+    <div style="font-size:13px;color:#94a3b8;margin-top:4px;">{len(all_new)} new fresher / 0–1 yr match(es) &nbsp;·&nbsp; {e(today)}</div>
+  </div>
+  <div style="padding:22px 24px 8px;">
+    {''.join(sec_blocks)}
+  </div>
+  <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:14px 24px;font-size:12px;color:#475569;line-height:1.6;">
+    <strong>Tracked Totals:</strong> {total_priv} Private · {total_gov} Government &nbsp;|&nbsp;
+    <a href="{priv_url}" style="color:#2563eb;text-decoration:none;font-weight:600;">Private Board</a> &nbsp;·&nbsp;
+    <a href="{gov_url}" style="color:#2563eb;text-decoration:none;font-weight:600;">Government Board</a>
+  </div>
+</div></body></html>"""
+    return subject, body, html_body
 
 
 def send_telegram(text):
@@ -2841,46 +2995,18 @@ def main():
             return True
 
     new_jobs = [j for j in matched if _mailworthy(j)]
-    if new_jobs:
-        lines = [f"HirePulse — NEW FRESHER JOBS - {today}", ""]
-        for track, label in (("cyber", "Cyber Security"),
-                             ("swe", "Software Engineering"),
-                             ("other", "Other tech fresher roles")):
-            tjs = [j for j in new_jobs if j["track"] == track]
-            if not tjs:
-                continue
-            lines.append(f"== {label} ==")
-            for j in tjs:
-                star = "  [PRIORITY]" if j["company"].lower() in PRIORITY_COMPANIES else ""
-                if INTERN.search(j["title"]):
-                    star += "  [INTERNSHIP]"
-                lines.append(f"* {j['company']} - {j['title']}{star}")
-                lines.append(f"  {j['location']} | posted {j['posted'] or 'n/a'}")
-                lines.append(f"  {j['url']}")
-                if j.get("desc"):
-                    lines.append(extract_requirements(j["desc"]))
-            lines.append("")
-        lines.append(f"-- \n{len(matched)} role(s) tracked in total. "
-                     f"Full log: docs/index.html in the job-screener repo.")
-        body = "\n".join(lines)
-        n_int = sum(1 for j in new_jobs if INTERN.search(j["title"]))
-        subject = (f"[HirePulse] NEW fresher jobs - {len(new_jobs)} found"
-                   + (f" (incl. {n_int} internship)" if n_int else "")
-                   + f" - {today}")
-    else:
-        body = (f"No new fresher jobs available today ({today}).\n\n"
-                f"Still being tracked: {len(matched)} role(s) from earlier days "
-                f"(view them in the UI: docs/index.html).\n"
-                f"Keep prepping - new postings usually drop Mon-Wed.")
-        subject = f"[HirePulse] No new fresher jobs today - {today}"
+    gov_new = [j for j in gov_matched if _mailworthy(j)]
+    all_new_mail = new_jobs + gov_new
+    subject, body, html_body = build_digest_email(
+        today, new_jobs, gov_new, len(matched), len(gov_matched))
     if "--no-mail" in sys.argv:
         print("[screener] mail skipped (--no-mail)")
-    elif not new_jobs and state.get("last_mail") == today:
+    elif not all_new_mail and state.get("last_mail") == today:
         # already notified today and nothing unmailed — stay quiet
         print("[screener] email: sent earlier today (skipping duplicate)")
     else:
         try:
-            result = send_email(subject, body)
+            result = send_email(subject, body, html_body=html_body)
             print("[screener]", result)
             if result.startswith("email: sent"):
                 state["last_mail"] = today
@@ -2890,7 +3016,7 @@ def main():
                 sig_horizon = date.today().toordinal() - MAX_POST_AGE_DAYS
                 state["mailed_sigs"] = {k: v for k, v in mailed_sigs.items()
                                         if date.fromisoformat(v).toordinal() >= sig_horizon}
-                for j in new_jobs:
+                for j in all_new_mail:
                     state["mailed"][j["key"]] = today
                     state["mailed_sigs"][_role_sig(j["company"], j["title"], j.get("location", ""))] = today
                 STATE_FILE.write_text(json.dumps(state, indent=1),
