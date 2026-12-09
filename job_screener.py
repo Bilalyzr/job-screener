@@ -14,6 +14,7 @@ Output:
 Stdlib only. Run:  python job_screener.py
 """
 
+import hashlib
 import json
 import re
 import html as htmllib
@@ -71,6 +72,8 @@ SMARTRECRUITERS_SITES = {
 }
 # top product-based targets: their roles sort first in mail + UI
 PRIORITY_COMPANIES = {"mastercard", "stripe", "visa", "paypal"}
+GOV_PRIORITY = {"cert-in", "c-dac", "dic / digital india", "nic / nicsi",
+                "sets chennai", "tnega (tn e-gov)", "elcot (tn govt)"}
 DOCS = ROOT / "docs"
 # PwC global careers publishes a recent-jobs RSS feed (full JDs included)
 PWC_RSS = "https://careers.pwc.com/sitemap-index.xml"
@@ -95,8 +98,9 @@ ENTRY_DESC = re.compile(
     r"class\s+of\s+202[5-8]|no\s+prior\s+experience)", re.I)
 # strict 0-1: a role asking for more than this many years of experience is out
 MAX_YEARS = 1
-# only include roles posted within the last 15 days
+# only include roles posted within the last 15 days (45 days for slower govt cycles)
 MAX_POST_AGE_DAYS = 15
+GOV_MAX_POST_AGE_DAYS = 45
 _NUM = (r"(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|"
         r"eleven|twelve)")
 _NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
@@ -131,6 +135,21 @@ EXCLUDE = re.compile(r"(account executive|\bsales\b|business development|\bmarke
                      r"compliance\s+specialist|finance\s+transformation|"
                      r"supply\s+chain\s+analytics|data\s+science\s+consultant|"
                      r"consultant\s+data\s+science)", re.I)
+GOV_TECH = re.compile(
+    rf"(?:{TECH.pattern}|\b(?:computer\s+science|cs/it|\bit\b|information\s+technology|"
+    r"network\s+engineer|cloud|ai/ml|devops|data\s+analytics|project\s+engineer|"
+    r"project\s+associate|project\s+scientist|junior\s+research\s+fellow|\bjrf\b|"
+    r"scientist\s*[-'\"]?\s*b|scientist/engineer|cryptology|hardware\s+security|"
+    r"quantum\s+security|technical\s+assistant|executive[- ]it|database\s+admin)\b)", re.I)
+EXP_0_1 = re.compile(
+    r"\b(?:0\s*[-\u2013to]+\s*1|up\s*to\s*1|max(?:imum)?\s*1|1)\s*\+?\s*(?:year|yr)s?\b", re.I)
+GOV_EXCLUDE = re.compile(
+    r"(account\s+officer|accounts?\s+officer|medical\s+officer|nurse|pharmacist|"
+    r"fireman|stenographer|driver|multi-tasking|\bmts\b|hindi\s+officer|rajbhasha|"
+    r"procurement\s+consultant|video\s+editor|graphic\s+designer|content\s+writer|"
+    r"language\s+expert|finance|chief\s+human\s+resource|\bchro\b|engagement\s+manager|"
+    r"state\s+coordinator|accounts|hospital|librar|industrial\s+engineering|"
+    r"civil|mechanical|chemical|metallurg)", re.I)
 INTERN = re.compile(r"\bintern(ship|s)?\b", re.I)
 
 SKILL_RADAR = ["python", "java", "javascript", "typescript", "golang", "sql",
@@ -434,7 +453,7 @@ INDEX_TMPL = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HirePulse</title>
+<title>__TITLE__</title>
 <style>
 :root{
   color-scheme:dark;
@@ -487,6 +506,21 @@ header{
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:normal;
 }
 .tagline{font-size:var(--fs-13);color:var(--muted);margin-top:4px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sector-nav{
+  display:inline-flex;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:3px;gap:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.sector-tab{
+  display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 13px;
+  border-radius:999px;text-decoration:none;color:var(--muted);border:1px solid transparent;
+  font-size:var(--fs-12);font-weight:600;transition:all .15s ease;white-space:nowrap;
+}
+.sector-tab:hover{color:var(--text)}
+.sector-tab.on{
+  background:var(--primary-soft);color:#eff6ff;border-color:rgba(96,165,250,.45);
+  box-shadow:0 0 12px rgba(96,165,250,.15);
+}
 .updated{
   display:inline-flex;align-items:center;gap:8px;
   font-size:var(--fs-12);color:var(--muted);font-variant-numeric:tabular-nums;
@@ -724,30 +758,36 @@ footer a:hover{text-decoration:underline}
 <header>
   <div class="brand">
     <h1>🎯 Hire<em>Pulse</em></h1>
-    <p class="tagline">Strict 0–1 yr Software Development &amp; Cyber Security · India · Posted within 15 days</p>
+    <p class="tagline">__TAGLINE__</p>
   </div>
-  <div class="updated">Updated __UPDATED__</div>
+  <div class="header-right">
+    <nav class="sector-nav" aria-label="Job sector">
+      <a __PRIV_TAB_ATTR__ href="index.html">🏢 Private Sector</a>
+      <a __GOV_TAB_ATTR__ href="gov.html">🏛️ Government Sector</a>
+    </nav>
+    <div class="updated">Updated __UPDATED__</div>
+  </div>
 </header>
 <section class="stats" id="stats" aria-label="Summary statistics"></section>
-<section class="srcs-panel" aria-label="Monitored companies">
+<section class="srcs-panel" aria-label="__ORG_LABEL__">
   <div class="srcs-head">
     <div class="srcs-title-wrap">
-      <span class="srcs-label">Monitored companies</span>
+      <span class="srcs-label">__ORG_LABEL__</span>
       <span class="srcs-meta" id="srcs-meta"></span>
-      <button type="button" class="srcs-active-pill" id="srcs-clear" hidden title="Clear company filter"></button>
+      <button type="button" class="srcs-active-pill" id="srcs-clear" hidden title="Clear filter"></button>
     </div>
     <div class="srcs-controls">
-      <input id="srcq" class="srcs-search" type="search" aria-label="Find a monitored company" placeholder="Filter companies…">
-      <div class="srcs-seg" role="tablist" aria-label="Company view mode">
+      <input id="srcq" class="srcs-search" type="search" aria-label="Find __ORG_SEARCH_PH__" placeholder="__ORG_SEARCH_PH__">
+      <div class="srcs-seg" role="tablist" aria-label="View mode">
         <button type="button" class="srcs-tab on" data-mode="active" role="tab" aria-selected="true">With roles</button>
         <button type="button" class="srcs-tab" data-mode="all" role="tab" aria-selected="false">All</button>
       </div>
     </div>
   </div>
-  <div class="sources" id="srcs" role="group" aria-label="All monitored companies"></div>
+  <div class="sources" id="srcs" role="group" aria-label="__ORG_LABEL__"></div>
 </section>
 <form class="toolbar" role="search" onsubmit="return false">
-  <input id="q" type="search" aria-label="Search by title, company, or location" placeholder="Search title, company, location…">
+  <input id="q" type="search" aria-label="Search by title, organization, or location" placeholder="Search title, org, location…">
   <select id="trk" aria-label="Filter by job track">
     <option value="">All tracks</option><option value="swe">Software Dev</option>
     <option value="cyber">Cyber Security</option>
@@ -756,7 +796,7 @@ footer a:hover{text-decoration:underline}
     <option value="">All levels</option><option value="fresher">Fresher (mailed)</option>
     <option value="watch">Watch — verify level</option>
   </select>
-  <select id="cmp" aria-label="Filter by company"><option value="">All companies</option></select>
+  <select id="cmp" aria-label="__ORG_FILTER_LABEL__"><option value="">__ALL_ORGS__</option></select>
   <select id="app" aria-label="Filter by application status">
     <option value="">All statuses</option>
     <option value="unapplied">Not applied yet</option>
@@ -765,6 +805,7 @@ footer a:hover{text-decoration:underline}
   <label class="check"><input type="checkbox" id="newonly"> New today only</label>
   <label class="check" title="Only roles the latest daily scan still found, newest first"><input type="checkbox" id="latest"> Latest jobs</label>
   <label class="check"><input type="checkbox" id="intern"> Internships only</label>
+  __EXTRA_FILTERS__
   <label class="check"><input type="checkbox" id="pri" checked> ⭐ Priority first</label>
 </form>
 <p class="result-line" id="count"></p>
@@ -774,10 +815,10 @@ footer a:hover{text-decoration:underline}
 <a href="https://github.com/Bilalyzr/job-screener">Bilalyzr/job-screener</a></footer>
 </div>
 <script>
-const CUTOFF=Date.now()-15*864e5;
+const CUTOFF=Date.now()-__CUTOFF_DAYS__*864e5;
 const JOBS=__DATA__.filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=__SOURCES__,TODAY="__TODAY__";
 const $=id=>document.getElementById(id);
-const PRIORITY=["mastercard","stripe","visa","paypal"];
+const PRIORITY=__PRIORITY__;
 [...new Set([...SOURCES,...JOBS.map(j=>j.company)])].sort().forEach(c=>{const o=document.createElement("option");o.textContent=c;$("cmp").appendChild(o);});
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const APP_STORE="hirepulse_applied_v1";
@@ -827,7 +868,7 @@ function sources(){
     const pri=PRIORITY.includes(c.toLowerCase());
     const star=pri?"⭐ ":"";
     return `<button type="button" class="src ${n?"live":"dim"} ${pri?"pri-c":""} ${sel===c?"on":""}" data-c="${esc(c)}" title="${n} tracked role${n===1?"":"s"}"><span class="src-name"><i class="src-dot" aria-hidden="true"></i>${star}${esc(c)}</span><span class="n">${n}</span></button>`;
-  }).join(""):`<div class="srcs-empty">No monitored companies match "${esc($("srcq").value)}".</div>`;
+  }).join(""):`<div class="srcs-empty">No monitored __ORG_NOUN__ match "${esc($("srcq").value)}".</div>`;
 }
 function stats(){
   const appCount=JOBS.filter(isApplied).length;
@@ -846,12 +887,13 @@ const LAST_SCAN=JOBS.reduce((m,j)=>(j.last_seen||"")>m?j.last_seen:m,"");
 function render(){
   const q=$("q").value.toLowerCase(),trk=$("trk").value,cmp=$("cmp").value,app=$("app").value,
         no=$("newonly").checked,tier=$("tier").value,lat=$("latest").checked,
-        intOnly=$("intern").checked;
+        intOnly=$("intern").checked,tnOnly=!!($("tnonly")&&$("tnonly").checked);
   let js=JOBS.filter(j=>(!trk||j.track===trk)&&(!cmp||j.company===cmp)&&
         (!app||(app==="applied"?isApplied(j):!isApplied(j)))&&
         (!tier||j.tier===tier)&&(!no||j.first_seen===TODAY)&&
         (!lat||j.last_seen===LAST_SCAN)&&
         (!intOnly||/\\bintern(ship|s)?\\b/i.test(j.title))&&
+        (!tnOnly||/tamil\\s*nadu|chennai|coimbatore|madurai|trichy|salem/i.test(j.location+j.title))&&
         (!q||(j.title+j.company+j.location).toLowerCase().includes(q)));
   js.sort((a,b)=>{
     if(lat&&(b.first_seen||"")!==(a.first_seen||""))
@@ -894,13 +936,15 @@ function render(){
      <button class="btn ghost" id="reset" type="button">Reset filters</button></div>`;
   const r=$("reset");
   if(r)r.onclick=()=>{$("q").value="";$("srcq").value="";$("trk").value="";$("tier").value="";
-    $("cmp").value="";$("app").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;render();};
+    $("cmp").value="";$("app").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;
+    if($("tnonly"))$("tnonly").checked=false;render();};
   stats();
   sources();
-  const ctx=[cmp?`company: ${cmp}`:"",trk?`track: ${trk}`:"",
+  const ctx=[cmp?`__ORG_CTX__: ${cmp}`:"",trk?`track: ${trk}`:"",
              app?`status: ${app==="applied"?"applied":"not applied"}`:"",
              tier?`level: ${tier}`:"",no?"new today only":"",
-             lat?"latest scan":"",intOnly?"internships only":""]
+             lat?"latest scan":"",intOnly?"internships only":"",
+             tnOnly?"Tamil Nadu only":""]
     .filter(Boolean).join(" · ");
   buildRadar(js,ctx);
 }
@@ -942,7 +986,7 @@ function buildRadar(js,ctx){
   });
   $("radar").innerHTML=h;
 }
-["q","trk","tier","cmp","app","newonly","latest","intern","pri"].forEach(id=>$(id).addEventListener("input",render));
+["q","trk","tier","cmp","app","newonly","latest","intern","pri","tnonly"].forEach(id=>{if($(id))$(id).addEventListener("input",render);});
 $("list").addEventListener("change",e=>{
   const cb=e.target.closest(".app-box");if(!cb)return;
   setApplied(cb.dataset.key,cb.checked);
@@ -971,8 +1015,8 @@ render();
 """
 
 
-def load_db():
-    dbf = DOCS / "jobs.json"
+def load_db(filename="jobs.json"):
+    dbf = DOCS / filename
     if dbf.exists():
         try:
             return json.loads(dbf.read_text(encoding="utf-8"))
@@ -999,7 +1043,10 @@ def _dedupe_jobs(jobs, seen_sigs=None):
     return out
 
 
-def update_db(db, matched, watch, today, state=None, active_companies=None):
+def update_db(db, matched, watch, today, state=None, active_companies=None,
+              allowed_companies=None, max_age_days=MAX_POST_AGE_DAYS,
+              tech_re=TECH, exclude_re=EXCLUDE, priority_set=PRIORITY_COMPANIES,
+              check_reqs=False):
     prev_jobs = db.get("jobs", [])
     by_key = {j["key"]: dict(j) for j in prev_jobs}
     by_sig = {_role_sig(r["company"], r["title"], r.get("location", "")): r
@@ -1015,7 +1062,7 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
             rec["first_seen"] = st["first"]
     for tier, jobs in (("fresher", matched), ("watch", watch)):
         for j in jobs:
-            pri = j["company"].lower() in PRIORITY_COMPANIES
+            pri = j["company"].lower() in priority_set
             sig = _role_sig(j["company"], j["title"], j.get("location", ""))
             rec = by_key.get(j["key"]) or by_sig.get(sig)
             if rec:
@@ -1023,15 +1070,21 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
                            url=j["url"], posted=j["posted"], track=j["track"],
                            priority=pri, tier=tier)
                 if j.get("desc") and not rec.get("reqs"):
-                    rec["reqs"] = extract_requirements(j["desc"])
+                    reqs = extract_requirements(j["desc"])
+                    if check_reqs and not tech_re.search(reqs):
+                        reqs = "    - " + re.sub(r"\s+", " ", j["desc"])[:700]
+                    rec["reqs"] = reqs
             else:
+                reqs = extract_requirements(j.get("desc", "")) if j.get("desc") else ""
+                if check_reqs and j.get("desc") and not tech_re.search(reqs):
+                    reqs = "    - " + re.sub(r"\s+", " ", j["desc"])[:700]
                 rec = {
                     "key": j["key"], "company": j["company"], "title": j["title"],
                     "location": j["location"], "url": j["url"], "posted": j["posted"],
                     "track": j["track"], "tier": tier,
                     "first_seen": today, "last_seen": stamp,
                     "priority": pri,
-                    "reqs": extract_requirements(j.get("desc", "")) if j.get("desc") else "",
+                    "reqs": reqs,
                 }
                 by_key[j["key"]] = rec
                 by_sig[sig] = rec
@@ -1041,18 +1094,22 @@ def update_db(db, matched, watch, today, state=None, active_companies=None):
         if not ref:
             return True
         try:
-            return (today_d - date.fromisoformat(ref)).days <= MAX_POST_AGE_DAYS
+            return (today_d - date.fromisoformat(ref)).days <= max_age_days
         except ValueError:
             return True
-    allowed = set(monitored_companies())
-    new_jobs = [
-        r for r in by_key.values()
-        if _recent(r) and r.get("company") in allowed
-        and TECH.search(r.get("title", "")) and not EXCLUDE.search(r.get("title", ""))
-        and (active_companies is None
-             or r.get("company") not in active_companies
-             or r.get("last_seen") == stamp)
-    ]
+    allowed = set(allowed_companies if allowed_companies is not None else monitored_companies())
+    def _keeps(rec):
+        t = rec.get("title", "")
+        hay = t + (" " + rec.get("reqs", "") if check_reqs else "")
+        seen_now = rec.get("last_seen") == stamp
+        return (
+            _recent(rec) and rec.get("company") in allowed
+            and (seen_now or (tech_re.search(hay) and not exclude_re.search(t)))
+            and (active_companies is None
+                 or rec.get("company") not in active_companies
+                 or seen_now)
+        )
+    new_jobs = [r for r in by_key.values() if _keeps(r)]
     def _snap(items):
         return {r["key"]: {k: v for k, v in r.items() if k != "last_seen"} for r in items}
     if _snap(new_jobs) == _snap(prev_jobs):
@@ -1073,17 +1130,75 @@ def monitored_companies():
     return sorted(names)
 
 
-def write_site(db, today):
+def monitored_gov_agencies():
+    return sorted(GOV_FETCHERS)
+
+
+def _render_page(jobs, sources, updated, today, *, title, tagline,
+                 org_label, org_noun, org_search_ph, org_filter_label,
+                 all_orgs, org_ctx, priority_list, cutoff_days,
+                 priv_active, extra_filters=""):
+    priv_attr = 'class="sector-tab on" aria-current="page"' if priv_active else 'class="sector-tab"'
+    gov_attr = 'class="sector-tab"' if priv_active else 'class="sector-tab on" aria-current="page"'
+    return (INDEX_TMPL
+            .replace("__TITLE__", title)
+            .replace("__TAGLINE__", tagline)
+            .replace("__PRIV_TAB_ATTR__", priv_attr)
+            .replace("__GOV_TAB_ATTR__", gov_attr)
+            .replace("__ORG_LABEL__", org_label)
+            .replace("__ORG_NOUN__", org_noun)
+            .replace("__ORG_SEARCH_PH__", org_search_ph)
+            .replace("__ORG_FILTER_LABEL__", org_filter_label)
+            .replace("__ALL_ORGS__", all_orgs)
+            .replace("__ORG_CTX__", org_ctx)
+            .replace("__EXTRA_FILTERS__", extra_filters)
+            .replace("__CUTOFF_DAYS__", str(cutoff_days))
+            .replace("__PRIORITY__", json.dumps(priority_list, ensure_ascii=False))
+            .replace("__DATA__", json.dumps(jobs, ensure_ascii=False))
+            .replace("__SOURCES__", json.dumps(sources, ensure_ascii=False))
+            .replace("__UPDATED__", updated)
+            .replace("__TODAY__", today))
+
+
+def write_site(db, today, gov_db=None):
     DOCS.mkdir(exist_ok=True)
     (DOCS / "jobs.json").write_text(
         json.dumps(db, indent=1, ensure_ascii=False), encoding="utf-8")
-    page = (INDEX_TMPL
-            .replace("__DATA__", json.dumps(db["jobs"], ensure_ascii=False))
-            .replace("__SOURCES__", json.dumps(monitored_companies(),
-                                               ensure_ascii=False))
-            .replace("__UPDATED__", db.get("updated", ""))
-            .replace("__TODAY__", today))
-    (DOCS / "index.html").write_text(page, encoding="utf-8")
+    priv_html = _render_page(
+        db.get("jobs", []), monitored_companies(), db.get("updated", ""), today,
+        title="HirePulse",
+        tagline="Strict 0–1 yr Software Development &amp; Cyber Security · India · Posted within 15 days",
+        org_label="Monitored companies",
+        org_noun="companies",
+        org_search_ph="Filter companies…",
+        org_filter_label="Filter by company",
+        all_orgs="All companies",
+        org_ctx="company",
+        priority_list=sorted(PRIORITY_COMPANIES),
+        cutoff_days=MAX_POST_AGE_DAYS,
+        priv_active=True,
+    )
+    (DOCS / "index.html").write_text(priv_html, encoding="utf-8")
+    if gov_db is not None:
+        (DOCS / "gov.json").write_text(
+            json.dumps(gov_db, indent=1, ensure_ascii=False), encoding="utf-8")
+        gov_html = _render_page(
+            gov_db.get("jobs", []), monitored_gov_agencies(),
+            gov_db.get("updated", db.get("updated", "")), today,
+            title="HirePulse · Government Sector",
+            tagline="Indian &amp; Tamil Nadu Government · Software Dev, Cyber Security &amp; Internships (0–1 yr)",
+            org_label="Monitored agencies &amp; PSUs",
+            org_noun="agencies",
+            org_search_ph="Filter agencies…",
+            org_filter_label="Filter by agency",
+            all_orgs="All agencies",
+            org_ctx="agency",
+            priority_list=sorted(GOV_PRIORITY),
+            cutoff_days=GOV_MAX_POST_AGE_DAYS,
+            priv_active=False,
+            extra_filters='<label class="check"><input type="checkbox" id="tnonly"> 📍 Tamil Nadu only</label>',
+        )
+        (DOCS / "gov.html").write_text(gov_html, encoding="utf-8")
     return DOCS / "index.html"
 
 
@@ -1912,6 +2027,424 @@ CUSTOM_FETCHERS = {
 }
 
 
+# ------------------------------------------------------- government India ---
+def _gov_key(prefix, seed):
+    return f"{prefix}:{hashlib.sha1(seed.encode('utf-8')).hexdigest()[:12]}"
+
+
+def _clean_text(raw):
+    return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", raw or ""))).strip()
+
+
+def _parse_in_date(text):
+    m = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", text or "")
+    if m:
+        return m.group(1)
+    m = re.search(r"\b(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})\b", text or "")
+    if m:
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    return ""
+
+
+def fetch_dic():
+    """Digital India Corporation (MeitY) careers & BHASHINI internships."""
+    html = fetch("https://www.dic.gov.in/careers", timeout=12, retries=1).decode("utf-8", "replace")
+    cards = []
+    for chunk in html.split('grid-item jobgrid')[1:]:
+        u = re.search(r'href="(https?://dic\.gov\.in/jobs/[^"]+)"', chunk)
+        t = re.search(r'<span class="job-title">\s*(.*?)\s*</span>', chunk, re.S)
+        loc = re.search(r'<div class="job-location">.*?</i>\s*(.*?)\s*</div>', chunk, re.S)
+        if u and t:
+            cards.append((u.group(1), _clean_text(t.group(1)), _clean_text(loc.group(1)) if loc else "India"))
+    seen, out = set(), []
+    def detail(item):
+        url, title, loc = item
+        slug = url.rstrip("/").split("/")[-1]
+        posted, desc = "", ""
+        try:
+            page = fetch(url, timeout=12, retries=1).decode("utf-8", "replace")
+            dp = re.search(r'"datePublished"\s*:\s*"(20\d{2}-\d{2}-\d{2})', page)
+            if dp:
+                posted = dp.group(1)
+            dm = re.search(
+                r'<div class="job-description[^"]*">(.*?)(?:<div class="job-features"|<form class="jobpost-form"|<!-- Start Job Application Form)',
+                page, re.S)
+            desc = strip_html(dm.group(1)) if dm else ""
+        except Exception:
+            pass
+        return {
+            "key": f"dic:{slug}", "company": "DIC / Digital India",
+            "title": title, "location": loc or "India",
+            "url": url, "posted": posted, "desc": desc,
+        }
+    deduped = []
+    for c in cards:
+        if c[0] not in seen:
+            seen.add(c[0])
+            deduped.append(c)
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        out = list(ex.map(detail, deduped[:25]))
+    return out
+
+
+def fetch_cdac():
+    """C-DAC Current Job Opportunities across centres in India."""
+    html = fetch("https://cdac.in/index.aspx?id=current_jobs", timeout=12, retries=1).decode("utf-8", "replace")
+    skip = re.compile(
+        r"(cancel|selected candidate|select list|written examination result|"
+        r"list of shortlisted|corrigendum|final selection|result\b|"
+        r"admit card|hall ticket)", re.I)
+    cities = ("Pune|Bengaluru|Bangalore|Noida|Hyderabad|Chennai|"
+              "Thiruvananthapuram|Guwahati|Mohali|Delhi|Mumbai|Kolkata|Imphal")
+    seen, out = set(), []
+    for block in re.findall(r"<p>(.*?)</p>", html, re.S | re.I):
+        a = re.search(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', block, re.S | re.I)
+        if not a:
+            continue
+        href, link_txt = a.group(1).strip(), _clean_text(a.group(2))
+        txt = _clean_text(block)
+        title = link_txt if len(link_txt) > 12 else txt
+        if not title or skip.search(txt):
+            continue
+        if not re.search(r"(engineer|associate|consultant|developer|scientist|intern|project staff|c-dac)", txt, re.I):
+            continue
+        url = urllib.parse.urljoin("https://cdac.in/", htmllib.unescape(href))
+        if url in seen:
+            continue
+        seen.add(url)
+        loc_m = re.search(rf"\b({cities})\b", txt, re.I)
+        city = loc_m.group(1) if loc_m else ""
+        loc = "Chennai, Tamil Nadu, India" if city.lower() == "chennai" else (f"{city}, India" if city else "India")
+        out.append({
+            "key": _gov_key("cdac", url + "|" + title[:60]),
+            "company": "C-DAC",
+            "title": title[:160],
+            "location": loc,
+            "url": url,
+            "posted": _parse_in_date(txt),
+            "desc": txt,
+        })
+    return out
+
+
+def fetch_nicsi():
+    """NICSI (NIC / MeitY) technical vacancies and internship programme."""
+    out = []
+    html = fetch("https://nicsi.nic.in/nicsi/vacancies/", timeout=12, retries=1).decode("utf-8", "replace")
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+        tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)
+        if len(tds) < 5:
+            continue
+        part = _clean_text(tds[1])
+        pos = _clean_text(tds[2])
+        pub = _parse_in_date(_clean_text(tds[3]))
+        last_dt = _clean_text(tds[4])
+        link = re.search(r'href=["\']([^"\']+)["\']', tds[5] if len(tds) > 5 else tr)
+        url = urllib.parse.urljoin("https://nicsi.nic.in", link.group(1)) if link else "https://nicsi.nic.in/nicsi/vacancies/"
+        title = pos or part
+        if not title:
+            continue
+        out.append({
+            "key": _gov_key("nicsi", title + "|" + pub),
+            "company": "NIC / NICSI",
+            "title": title[:160],
+            "location": "New Delhi, India",
+            "url": url,
+            "posted": pub,
+            "desc": f"{part}. Positions: {pos}. Last date: {last_dt}",
+        })
+    try:
+        ih = fetch("https://nicsi.nic.in/nicsi/internship/", timeout=12, retries=1).decode("utf-8", "replace")
+        if re.search(r"NICSI Internship Programme", ih, re.I) and re.search(r"apply", ih, re.I):
+            out.append({
+                "key": "nicsi:internship-programme",
+                "company": "NIC / NICSI",
+                "title": "NICSI Internship Programme (Software / Cyber Security / Cloud)",
+                "location": "New Delhi, India",
+                "url": "https://nicsi.nic.in/nicsi/internship/",
+                "posted": _parse_in_date(_clean_text(ih[:25000])),
+                "desc": "MeitY / NICSI technical internship for engineering & MCA students in Cyber Security, SOC, Cloud, and Software Engineering.",
+            })
+    except Exception:
+        pass
+    return out
+
+
+def fetch_becil():
+    """BECIL (Govt. of India Enterprise) current recruitment notices."""
+    html = fetch("https://www.becil.com/", timeout=12, retries=1).decode("utf-8", "replace")
+    seen, out = set(), []
+    for href, raw_txt in re.findall(r'<a[^>]+href=["\']([^"\']*sites/default/files/[^"\']+\.pdf)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+        txt = _clean_text(raw_txt)
+        if not txt or re.search(
+                r"(result of vacancy|corrigendum|\btender\b|\brfp\b|\beoi\b|"
+                r"expression of interest|request for proposal|empanelment)", txt, re.I):
+            continue
+        url = urllib.parse.urljoin("https://www.becil.com/", href)
+        if url in seen:
+            continue
+        seen.add(url)
+        out.append({
+            "key": _gov_key("becil", url),
+            "company": "BECIL",
+            "title": re.sub(r"^\d{2}-\d{2}-20\d{2}\s*\|\s*[^|]+\|\s*", "", txt)[:160],
+            "location": "Delhi NCR, India" if re.search(r"delhi|ncr|dmrc", txt, re.I) else "India",
+            "url": url,
+            "posted": _parse_in_date(txt),
+            "desc": txt,
+        })
+    return out
+
+
+def fetch_isro():
+    """ISRO Careers & ICRB/Centre recruitment announcements."""
+    html = fetch("https://www.isro.gov.in/Careers.html", timeout=12, retries=1).decode("utf-8", "replace")
+    skip = re.compile(
+        r"(answer key|selection panel|results of|revised response|short-listed|"
+        r"skill test|document verification|interview|extension of time)", re.I)
+    seen, out = set(), []
+    for href, raw_txt in re.findall(r'<td[^>]*class=["\']news["\'][^>]*>\s*<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+        txt = _clean_text(raw_txt).replace("Read More", "").strip()
+        if not txt or skip.search(txt):
+            continue
+        url = urllib.parse.urljoin("https://www.isro.gov.in/", href)
+        if url in seen:
+            continue
+        seen.add(url)
+        out.append({
+            "key": _gov_key("isro", url + "|" + txt[:60]),
+            "company": "ISRO",
+            "title": txt[:160],
+            "location": "India",
+            "url": url,
+            "posted": _parse_in_date(txt),
+            "desc": txt,
+        })
+    return out
+
+
+def fetch_certin():
+    """CERT-In (MeitY) direct recruitment & cyber security notices."""
+    html = fetch("https://www.cert-in.org.in/s2cMainServlet?pageid=VLNLISTRE", timeout=12, retries=1).decode("utf-8", "replace")
+    seen, out = set(), []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I):
+        txt = _clean_text(tr)
+        if not re.search(r"(scientist|intern|recruit|vacanc)", txt, re.I) or len(txt) > 350:
+            continue
+        if re.search(r"cut-off|shortlist|admit card|result", txt, re.I):
+            continue
+        a = re.search(r'href=["\']([^"\']+)["\']', tr, re.I)
+        url = urllib.parse.urljoin("https://www.cert-in.org.in/", a.group(1)) if a else "https://www.cert-in.org.in/s2cMainServlet?pageid=VLNLISTRE"
+        if txt in seen:
+            continue
+        seen.add(txt)
+        out.append({
+            "key": _gov_key("certin", txt[:80]),
+            "company": "CERT-In",
+            "title": txt[:160],
+            "location": "New Delhi, India",
+            "url": url,
+            "posted": _parse_in_date(txt),
+            "desc": txt,
+        })
+    return out
+
+
+def fetch_drdo():
+    """DRDO RAC recruitment & GATE Scientist 'B' notices."""
+    html = fetch("https://rac.gov.in/", timeout=12, retries=1).decode("utf-8", "replace")
+    seen, out = set(), []
+    for href, raw_txt in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+        txt = _clean_text(raw_txt)
+        if not txt or href.lower().startswith("javascript"):
+            continue
+        if not re.search(r"(scientist|advt|recruit|intern)", txt, re.I):
+            continue
+        if re.search(r"faq|direct recruitment$|^recruitment$", txt, re.I):
+            continue
+        url = urllib.parse.urljoin("https://rac.gov.in/", href)
+        if url in seen:
+            continue
+        seen.add(url)
+        out.append({
+            "key": _gov_key("drdo", url + "|" + txt[:60]),
+            "company": "DRDO RAC",
+            "title": txt[:160],
+            "location": "India",
+            "url": url,
+            "posted": _parse_in_date(txt),
+            "desc": txt,
+        })
+    return out
+
+
+def _parse_long_date(text):
+    clean = re.sub(r"(\d+)(?:st|nd|rd|th)\b", r"\1", text or "", flags=re.I)
+    m = re.search(
+        r"\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|"
+        r"September|October|November|December)\s+(20\d{2})\b", clean, re.I)
+    if m:
+        try:
+            return datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%d %B %Y").date()
+        except ValueError:
+            pass
+    iso = _parse_in_date(text)
+    if iso:
+        try:
+            return date.fromisoformat(iso)
+        except ValueError:
+            pass
+    return None
+
+
+def fetch_sets():
+    """SETS Chennai (Taramani) cybersecurity & software research jobs + STARS internship."""
+    out = []
+    html = fetch("https://setsindia.in/careers/", timeout=12, retries=1).decode("utf-8", "replace")
+    today_d = date.today()
+    for card in html.split('<div class="career_box row">')[1:]:
+        h4 = re.search(r"<h4>(.*?)</h4>", card, re.S | re.I)
+        if not h4:
+            continue
+        title = _clean_text(h4.group(1))
+        if not title or re.search(r"selection result|result\b|corrigendum", title, re.I):
+            continue
+        h6 = re.search(r"<h6>(.*?)</h6>", card, re.S | re.I)
+        last_txt = _clean_text(re.sub(r"<sup>(.*?)</sup>", r"\1 ", h6.group(1))) if h6 else ""
+        last_d = _parse_long_date(last_txt)
+        if last_d and last_d < today_d:
+            continue
+        pdf = re.search(r'href=["\']([^"\']+\.pdf)["\']', card, re.I)
+        form = re.search(r'href=["\']\s*(https?://forms\.gle/[^"\']+)["\']', card, re.I)
+        url = form.group(1).strip() if form else (pdf.group(1).strip() if pdf else "https://setsindia.in/careers/")
+        details_url = pdf.group(1).strip() if pdf else "https://setsindia.in/careers/"
+        out.append({
+            "key": _gov_key("sets", title + "|" + details_url),
+            "company": "SETS Chennai",
+            "title": title[:160],
+            "location": "Chennai, Tamil Nadu, India",
+            "url": url,
+            "posted": "",
+            "desc": f"{title} at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: {last_txt or 'open'}. Notification PDF: {details_url}",
+        })
+    try:
+        ih = fetch("https://setsindia.in/internships/", timeout=12, retries=1).decode("utf-8", "replace")
+        if re.search(r"STARS|Security Technology Advancement", ih, re.I):
+            out.append({
+                "key": "sets:stars-internship",
+                "company": "SETS Chennai",
+                "title": "SETS STARS Internship (Cyber Security / Cryptology / Network & Hardware Security)",
+                "location": "Chennai, Tamil Nadu, India",
+                "url": "https://setsindia.in/internships/",
+                "posted": "",
+                "desc": "SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security.",
+            })
+    except Exception:
+        pass
+    return out
+
+
+def fetch_tnega():
+    """Tamil Nadu e-Governance Agency (TNeGA, Chennai) careers & announcements."""
+    out = []
+    html = fetch("https://tnega.tn.gov.in/about/careers", timeout=12, retries=1).decode("utf-8", "replace")
+    if not re.search(r"no active job openings currently", html, re.I):
+        for href, raw_txt in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+            txt = _clean_text(raw_txt)
+            if not txt or not re.search(r"(developer|engineer|security|cyber|analyst|intern|architect)", txt, re.I):
+                continue
+            url = urllib.parse.urljoin("https://tnega.tn.gov.in/", href)
+            out.append({
+                "key": _gov_key("tnega", url + "|" + txt[:60]),
+                "company": "TNeGA (TN e-Gov)",
+                "title": txt[:160],
+                "location": "Chennai, Tamil Nadu, India",
+                "url": url,
+                "posted": _parse_in_date(txt),
+                "desc": f"Tamil Nadu e-Governance Agency (TNeGA) opening: {txt}",
+            })
+    return out
+
+
+def fetch_elcot():
+    """Electronics Corporation of Tamil Nadu (ELCOT) career notifications."""
+    out = []
+    html = fetch("https://elcot.in/careers/", timeout=12, retries=1).decode("utf-8", "replace")
+    for href, raw_txt in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+        txt = _clean_text(raw_txt)
+        if not txt or len(txt) < 8:
+            continue
+        if not re.search(r"(recruit|consultant|developer|engineer|security|cyber|analyst|intern|advt|notification)", txt, re.I):
+            continue
+        if re.search(r"^careers$|^notifications$", txt, re.I):
+            continue
+        url = urllib.parse.urljoin("https://elcot.in/", href)
+        out.append({
+            "key": _gov_key("elcot", url + "|" + txt[:60]),
+            "company": "ELCOT (TN Govt)",
+            "title": txt[:160],
+            "location": "Chennai, Tamil Nadu, India",
+            "url": url,
+            "posted": _parse_in_date(txt),
+            "desc": txt,
+        })
+    return out
+
+
+def fetch_cmrl():
+    """Chennai Metro Rail Limited (CMRL) job notifications."""
+    out, seen = [], set()
+    html = fetch("https://chennaimetrorail.org/job-notifications/", timeout=12, retries=1).decode("utf-8", "replace")
+    today_d = date.today()
+    for href in re.findall(r'href=["\']([^"\']*(?:Employment|Notification)[^"\']*\.pdf)["\']', html, re.I):
+        if re.search(r"cancellation|addendum|final|result|selected", href, re.I):
+            continue
+        url = urllib.parse.urljoin("https://chennaimetrorail.org/", href)
+        if url in seen:
+            continue
+        seen.add(url)
+        slug = href.rsplit("/", 1)[-1].replace(".pdf", "").replace("-", " ")
+        yrs = [int(y) for y in re.findall(r"\b(20\d{2})\b", slug)]
+        if yrs and max(yrs) < today_d.year:
+            continue
+        m_last = re.search(r"Last[- ]date[- ]for[- ]submission[- ]is[- ](\d{2})[- ](\d{2})[- ](20\d{2})", slug, re.I)
+        if m_last:
+            try:
+                if date(int(m_last.group(3)), int(m_last.group(2)), int(m_last.group(1))) < today_d:
+                    continue
+            except ValueError:
+                pass
+        if re.search(r"\b(GM|DGM|JGM|COO|CVO|Chief\s+Vigilance|Chief\s+Operating)\b", slug, re.I):
+            continue
+        out.append({
+            "key": _gov_key("cmrl", url),
+            "company": "CMRL (Chennai Metro)",
+            "title": slug[:160],
+            "location": "Chennai, Tamil Nadu, India",
+            "url": url,
+            "posted": _parse_in_date(slug),
+            "desc": slug,
+        })
+    return out
+
+
+GOV_FETCHERS = {
+    "SETS Chennai": fetch_sets,
+    "TNeGA (TN e-Gov)": fetch_tnega,
+    "ELCOT (TN Govt)": fetch_elcot,
+    "CMRL (Chennai Metro)": fetch_cmrl,
+    "DIC / Digital India": fetch_dic,
+    "C-DAC": fetch_cdac,
+    "NIC / NICSI": fetch_nicsi,
+    "BECIL": fetch_becil,
+    "ISRO": fetch_isro,
+    "CERT-In": fetch_certin,
+    "DRDO RAC": fetch_drdo,
+}
+
+
 # ------------------------------------------------------------- pipeline ----
 def classify(job):
     t = job["title"]
@@ -1954,13 +2487,13 @@ def wants_experience(job):
     return False
 
 
-def is_recent(job):
-    """True when the role was posted within MAX_POST_AGE_DAYS (15 days)."""
+def is_recent(job, max_age_days=MAX_POST_AGE_DAYS):
+    """True when the role was posted within max_age_days."""
     posted = (job.get("posted") or "")[:10]
     if not posted:
         return True
     try:
-        return (date.today() - date.fromisoformat(posted)).days <= MAX_POST_AGE_DAYS
+        return (date.today() - date.fromisoformat(posted)).days <= max_age_days
     except ValueError:
         return True
 
@@ -1977,6 +2510,39 @@ def base_match(job):
 
 def is_match(job):
     return base_match(job) and is_fresher(job) and not wants_experience(job)
+
+
+def gov_classify(job):
+    hay = (job.get("title") or "") + " " + (job.get("desc") or "")[:1500]
+    if CYBER.search(hay):
+        return "cyber"
+    if SWE.search(hay) or re.search(r"\b(software|developer|computer\s+science|devops|cloud|project\s+engineer|scientist)\b", hay, re.I):
+        return "swe"
+    return "other"
+
+
+def gov_base_match(job):
+    t = job.get("title") or ""
+    hay = t + " " + (job.get("desc") or "")[:3000]
+    return (len(t) > 3
+            and is_recent(job, GOV_MAX_POST_AGE_DAYS)
+            and GOV_TECH.search(hay)
+            and not GOV_EXCLUDE.search(t))
+
+
+def is_gov_match(job):
+    if not gov_base_match(job) or wants_experience(job):
+        return False
+    t = job.get("title") or ""
+    if SENIOR.search(t):
+        return False
+    desc = job.get("desc") or ""
+    return (is_fresher(job)
+            or bool(EXP_0_1.search(desc[:6000]))
+            or bool(re.search(
+                r"\b(project\s+engineer|project\s+associate|project\s+scientist|"
+                r"junior\s+research\s+fellow|\bjrf\b|scientist\s*[-'\"]?\s*b|"
+                r"executive[- ]it|internship)\b", t, re.I)))
 
 
 def main():
@@ -2114,6 +2680,26 @@ def main():
     for j in matched + watch:
         j["track"] = classify(j)
 
+    # ---- Government Sector (India: MeitY / C-DAC / CERT-In / NICSI / ISRO / DRDO / BECIL)
+    gov_raw, gov_errors, failed_gov = [], [], set()
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        gfuts = {ex.submit(fn): agency for agency, fn in GOV_FETCHERS.items()}
+        for fu in as_completed(gfuts):
+            agency = gfuts[fu]
+            try:
+                gov_raw += fu.result()
+            except Exception as e:
+                gov_errors.append(f"gov/{agency.lower()}: {e}")
+                failed_gov.add(agency)
+    gov_matched = _dedupe_jobs([j for j in gov_raw if j.get("title") and is_gov_match(j)])
+    gov_m_sigs = {_role_sig(j["company"], j["title"], j.get("location", "")) for j in gov_matched}
+    gov_watch = _dedupe_jobs(
+        [j for j in gov_raw if j.get("title") and gov_base_match(j)
+         and not is_gov_match(j) and not wants_experience(j)],
+        gov_m_sigs)
+    for j in gov_matched + gov_watch:
+        j["track"] = gov_classify(j)
+
     # state / diff
     state = {}
     if STATE_FILE.exists():
@@ -2185,6 +2771,10 @@ def main():
         rep.append("\n## 🔍 Near-miss (no explicit fresher marker — open link to verify)\n")
         rep += [f"- {j['company']} — {j['title']} — {j['location']} — {j['url']}"
                 for j in near_miss]
+    if gov_matched:
+        rep.append("\n## 🏛️ Government Sector (SWE, Cyber & Internships)\n")
+        rep += [f"- **{j['company']}** — {j['title']} ({j['posted'] or 'open'}) — {j['url']}"
+                for j in gov_matched[:12]]
     rep.append("\n## 📊 Tech-stack radar (mentions across today's matches)\n")
     if radar:
         rep.append("| Skill | Mentions |\n|---|---|")
@@ -2207,16 +2797,27 @@ def main():
         except ValueError:
             pass
 
-    # ---- UI: cumulative job log (docs/index.html) — every mailed job lands here
-    db = load_db()
+    # ---- UI: cumulative job logs (docs/index.html + docs/gov.html)
+    db = load_db("jobs.json")
+    gov_db = load_db("gov.json")
     try:
         active = set(monitored_companies()) - failed_companies
         db, db_changed = update_db(db, matched, watch, today, state, active)
-        if db_changed or not (DOCS / "index.html").exists():
-            idx = write_site(db, today)
-            print(f"[screener] ui: {idx} (fresher={len(matched)} watch={len(watch)})")
+        active_gov = set(monitored_gov_agencies()) - failed_gov
+        gov_db, gov_changed = update_db(
+            gov_db, gov_matched, gov_watch, today, state, active_gov,
+            allowed_companies=monitored_gov_agencies(),
+            max_age_days=GOV_MAX_POST_AGE_DAYS,
+            tech_re=GOV_TECH, exclude_re=GOV_EXCLUDE,
+            priority_set=GOV_PRIORITY, check_reqs=True,
+        )
+        if (db_changed or gov_changed
+                or not (DOCS / "index.html").exists()
+                or not (DOCS / "gov.html").exists()):
+            idx = write_site(db, today, gov_db=gov_db)
+            print(f"[screener] ui: {idx} + gov.html (fresher={len(matched)} watch={len(watch)} gov={len(gov_matched)}+{len(gov_watch)})")
         else:
-            print(f"[screener] ui: unchanged (fresher={len(matched)} watch={len(watch)})")
+            print(f"[screener] ui: unchanged (fresher={len(matched)} watch={len(watch)} gov={len(gov_matched)}+{len(gov_watch)})")
     except Exception as e:
         print(f"[screener] ui failed: {e}")
 
