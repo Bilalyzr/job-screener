@@ -97,7 +97,7 @@ ENTRY_DESC = re.compile(
     r"final year|penultimate|graduat(?:e|ing)\s+(?:in\s+)?202[5-8]|"
     r"class\s+of\s+202[5-8]|no\s+prior\s+experience)", re.I)
 # strict 0-1: a role asking for more than this many years of experience is out
-MAX_YEARS = 1
+MAX_YEARS = 2
 # only include roles posted within the last 15 days (45 days for slower govt cycles)
 MAX_POST_AGE_DAYS = 15
 GOV_MAX_POST_AGE_DAYS = 45
@@ -572,7 +572,7 @@ def build_digest_email(today, new_jobs, gov_new, total_priv, total_gov):
 <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
   <div style="background:#0f172a;padding:20px 24px;color:#f8fafc;">
     <div style="font-size:21px;font-weight:700;letter-spacing:-0.01em;">🎯 Hire<span style="color:#f59e0b;">Pulse</span></div>
-    <div style="font-size:13px;color:#94a3b8;margin-top:4px;">{len(all_new)} new fresher / 0–1 yr match(es) &nbsp;·&nbsp; {e(today)}</div>
+    <div style="font-size:13px;color:#94a3b8;margin-top:4px;">{len(all_new)} new fresher / 0–2 yr match(es) &nbsp;·&nbsp; {e(today)}</div>
   </div>
   <div style="padding:22px 24px 8px;">
     {''.join(sec_blocks)}
@@ -692,6 +692,115 @@ header{
   content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);
   animation:pulseDot 2.4s ease-in-out infinite;
 }
+.agent-btn{
+  display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;
+  border-radius:999px;border:1px solid rgba(245,183,59,.45);cursor:pointer;
+  background:linear-gradient(135deg,rgba(245,183,59,.16),rgba(96,165,250,.16));
+  color:#fde68a;font-size:var(--fs-12);font-weight:700;letter-spacing:.02em;
+  box-shadow:0 0 16px rgba(245,183,59,.14),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:all .18s cubic-bezier(.16,1,.3,1);white-space:nowrap;
+}
+.agent-btn:hover{
+  border-color:rgba(245,183,59,.78);color:#fffbeb;transform:translateY(-1px);
+  box-shadow:0 4px 20px rgba(245,183,59,.26),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.agent-btn:active{transform:scale(.98)}
+.agent-btn .ico{color:var(--accent)}
+.ag-backdrop{
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  padding:var(--sp-4);background:rgba(4,7,15,.78);backdrop-filter:blur(8px);
+  animation:fadeIn .18s ease-out both;
+}
+.ag-backdrop[hidden]{display:none}
+.ag-dialog{
+  width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--surface);
+  border:1px solid var(--line-hi);border-radius:18px;
+  box-shadow:0 24px 64px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);
+  overflow:hidden;animation:fadeUp .22s cubic-bezier(.16,1,.3,1) both;
+}
+.ag-head{
+  display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);
+  padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--line);background:rgba(10,16,29,.65);
+}
+.ag-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.ag-badge-ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(245,183,59,.2),rgba(96,165,250,.2));
+  border:1px solid rgba(245,183,59,.35);color:var(--accent);
+}
+.ag-head h2{font-size:var(--fs-18);font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.ag-head p{font-size:var(--fs-12);color:var(--muted);margin-top:2px}
+.ag-close{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--muted);font-size:20px;line-height:1;
+  cursor:pointer;display:grid;place-items:center;transition:all .15s;flex-shrink:0;
+}
+.ag-close:hover{color:var(--text);border-color:var(--line-hi);background:var(--surface-hi)}
+.ag-body{padding:var(--sp-5);overflow-y:auto;display:flex;flex-direction:column;gap:var(--sp-4)}
+.ag-form{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ag-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:var(--sp-2)}
+.ag-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ag-chips-lbl{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.ag-chip{
+  min-height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--muted);font-size:var(--fs-12);font-weight:500;
+  cursor:pointer;transition:all .15s;
+}
+.ag-chip:hover{color:var(--text);border-color:var(--primary);background:var(--primary-soft)}
+.ag-actions{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
+.ag-status{
+  background:var(--surface2);border:1px solid var(--line);border-radius:var(--rad-s);
+  padding:var(--sp-3) var(--sp-4);font-size:var(--fs-13);color:var(--muted);
+}
+.ag-status[hidden]{display:none}
+.ag-prog-bar{height:5px;background:rgba(148,163,184,.14);border-radius:999px;margin-top:8px;overflow:hidden}
+.ag-prog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--primary));border-radius:999px;transition:width .2s ease}
+.ag-notify{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;
+  padding:var(--sp-3) var(--sp-4);border-radius:var(--rad-s);font-size:var(--fs-13);font-weight:500;
+  border:1px solid var(--line);background:var(--surface2);color:var(--text);
+}
+.ag-notify[hidden]{display:none}
+.ag-notify.ok{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:#a7f3d0}
+.ag-notify.info{border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.1);color:#dbeafe}
+.ag-notify.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:#fde68a}
+.ag-notify a{color:inherit;font-weight:700;text-decoration:underline}
+.ag-badge-dup{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
+.ag-results{display:grid;gap:var(--sp-2)}
+.ag-card{
+  display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap;
+  background:var(--surface2);border:1px solid var(--line);border-radius:var(--rad-s);
+  padding:var(--sp-3) var(--sp-4);transition:border-color .15s,background .15s;
+}
+.ag-card:hover{border-color:var(--line-hi);background:#0d1526}
+.ag-card-main{flex:1 1 320px;min-width:0}
+.ag-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.ag-badge-live{background:rgba(245,183,59,.16);color:var(--accent);border:1px solid rgba(245,183,59,.35)}
+.ag-badge-tr{background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.3)}
+.ag-card-title{font-size:var(--fs-14);font-weight:600;color:#f8fafc;line-height:1.35}
+.ag-card-meta{font-size:var(--fs-12);color:var(--muted);margin-top:2px}
+.ag-portals{
+  border-top:1px solid var(--line);padding-top:var(--sp-3);
+  display:flex;flex-direction:column;gap:8px;
+}
+.ag-portals-h{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.ag-portal-grid{display:flex;flex-wrap:wrap;gap:8px}
+.ag-portal{
+  display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;
+  border-radius:var(--rad-s);border:1px solid var(--line);background:var(--surface2);
+  color:var(--text);font-size:var(--fs-12);font-weight:600;text-decoration:none;transition:all .15s;
+}
+.ag-portal:hover{border-color:var(--primary);background:var(--primary-soft);color:#fff}
+.ag-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap;
+  padding:var(--sp-3) var(--sp-5);border-top:1px solid var(--line);background:rgba(10,16,29,.65);
+  font-size:var(--fs-12);color:var(--muted);
+}
+.ag-foot a{color:var(--primary);text-decoration:none;font-weight:600}
+.ag-foot a:hover{text-decoration:underline}
+@media (max-width:740px){.ag-row{grid-template-columns:1fr 1fr}}
+@media (max-width:500px){.ag-row{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-6)}
 .stat{
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--surface);
@@ -949,6 +1058,10 @@ footer a:hover{text-decoration:underline}
       <a __PRIV_TAB_ATTR__ href="index.html"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>Private Sector</a>
       <a __GOV_TAB_ATTR__ href="gov.html"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 2 7h20z"/></svg>Government Sector</a>
     </nav>
+    <button type="button" class="agent-btn" id="agent-open" aria-haspopup="dialog" aria-controls="agent-modal" title="Manually search live company boards &amp; portals for jobs or internships">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+      <span>Job Agent</span>
+    </button>
     <div class="updated">Updated __UPDATED__</div>
   </div>
 </header>
@@ -998,9 +1111,79 @@ footer a:hover{text-decoration:underline}
 <footer>daily log · email shows only <b>new</b> fresher roles ·
 <a href="https://github.com/Bilalyzr/job-screener">Bilalyzr/job-screener</a></footer>
 </div>
+<div class="ag-backdrop" id="agent-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ag-title">
+  <div class="ag-dialog">
+    <div class="ag-head">
+      <div class="ag-title-wrap">
+        <div class="ag-badge-ico" aria-hidden="true">
+          <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4Z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 17h6"/></svg>
+        </div>
+        <div>
+          <h2 id="ag-title">HirePulse Manual Job Agent</h2>
+          <p>Strict 0–2 yr · SWE &amp; Cyber Security · Posted within __CUTOFF_DAYS__ days · Reputed companies only</p>
+        </div>
+      </div>
+      <button type="button" class="ag-close" id="ag-close" aria-label="Close Job Agent">&times;</button>
+    </div>
+    <div class="ag-body">
+      <form class="ag-form" id="ag-form" onsubmit="return false">
+        <div class="ag-row">
+          <input id="ag-q" type="search" aria-label="Role or skill keyword" placeholder="Optional keyword (e.g. python, react, soc)…">
+          <select id="ag-trk" aria-label="Job track">
+            <option value="all">SWE &amp; Cyber Security</option>
+            <option value="swe">Software Dev (SWE)</option>
+            <option value="cyber">Cyber Security</option>
+          </select>
+          <select id="ag-type" aria-label="Role type">
+            <option value="all">Jobs &amp; Internships</option>
+            <option value="intern">Internships only</option>
+            <option value="job">Full-time / Fresher jobs</option>
+          </select>
+          <select id="ag-loc" aria-label="Location filter">
+            <option value="india">India (all hubs)</option>
+            <option value="tn">Tamil Nadu / Chennai</option>
+            <option value="bengaluru">Bengaluru</option>
+            <option value="hyderabad">Hyderabad</option>
+            <option value="pune">Pune</option>
+            <option value="ncr">Delhi NCR / Gurugram / Noida</option>
+            <option value="remote">Remote</option>
+          </select>
+        </div>
+        <div class="ag-chips">
+          <span class="ag-chips-lbl">Quick fill:</span>
+          <button type="button" class="ag-chip" data-q="software intern" data-t="intern">SWE Intern</button>
+          <button type="button" class="ag-chip" data-q="software engineer" data-t="job">Fresher SWE</button>
+          <button type="button" class="ag-chip" data-q="cyber security" data-t="all">Cyber Security</button>
+          <button type="button" class="ag-chip" data-q="python backend" data-t="all">Backend / Python</button>
+          <button type="button" class="ag-chip" data-q="frontend react" data-t="all">Frontend / React</button>
+          <button type="button" class="ag-chip" data-q="data analyst ml" data-t="all">Data / ML</button>
+        </div>
+        <div class="ag-actions">
+          <button type="submit" class="btn" id="ag-run">Run Live Agent Search</button>
+          <button type="button" class="btn ghost" id="ag-stop" hidden>Stop Scan</button>
+          <label class="check" title="Automatically email newly discovered roles not already on this page"><input type="checkbox" id="ag-email" checked> Email new roles</label>
+        </div>
+      </form>
+      <div class="ag-status" id="ag-status" hidden>
+        <div id="ag-status-txt">Ready to scan.</div>
+        <div class="ag-prog-bar"><i id="ag-prog"></i></div>
+      </div>
+      <div class="ag-notify" id="ag-notify" hidden></div>
+      <div class="ag-results" id="ag-results"></div>
+      <div class="ag-portals">
+        <div class="ag-portals-h">Search external portals with your exact query</div>
+        <div class="ag-portal-grid" id="ag-portals"></div>
+      </div>
+    </div>
+    <div class="ag-foot">
+      <span>Live scan queries Greenhouse, Lever, Ashby &amp; SmartRecruiters directly in your browser.</span>
+      <a href="https://github.com/Bilalyzr/job-screener/actions/workflows/daily.yml" target="_blank" rel="noopener">Run full 59-source cloud agent on GitHub Actions →</a>
+    </div>
+  </div>
+</div>
 <script>
 const CUTOFF=Date.now()-__CUTOFF_DAYS__*864e5;
-const JOBS=__DATA__.filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=__SOURCES__,TODAY="__TODAY__";
+const JOBS=__DATA__.filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=__SOURCES__,TODAY="__TODAY__",LIVE_BOARDS=__LIVE_BOARDS__;
 const $=id=>document.getElementById(id);
 const ICO_STAR='<svg class="ico ico-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>';
 const ICO_PIN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
@@ -1125,7 +1308,8 @@ function render(){
   const r=$("reset");
   if(r)r.onclick=()=>{$("q").value="";$("srcq").value="";$("trk").value="";$("tier").value="";
     $("cmp").value="";$("app").value="";$("newonly").checked=$("latest").checked=$("intern").checked=false;
-    if($("tnonly"))$("tnonly").checked=false;render();};
+    if($("tnonly"))$("tnonly").checked=false;render();
+};
   stats();
   sources();
   const ctx=[cmp?`__ORG_CTX__: ${cmp}`:"",trk?`track: ${trk}`:"",
@@ -1179,6 +1363,7 @@ $("list").addEventListener("change",e=>{
   const cb=e.target.closest(".app-box");if(!cb)return;
   setApplied(cb.dataset.key,cb.checked);
   if($("app").value)render();
+
   else{
     const card=cb.closest(".job");
     if(card)card.classList.toggle("applied",cb.checked);
@@ -1186,7 +1371,8 @@ $("list").addEventListener("change",e=>{
   }
 });
 $("srcq").addEventListener("input",sources);
-$("srcs-clear").addEventListener("click",()=>{$("cmp").value="";render();});
+$("srcs-clear").addEventListener("click",()=>{$("cmp").value="";render();
+});
 document.querySelectorAll(".srcs-tab").forEach(t=>t.addEventListener("click",()=>{
   srcMode=t.dataset.mode;
   if(srcMode==="active")$("srcq").value="";
@@ -1196,8 +1382,312 @@ $("srcs").addEventListener("click",e=>{
   const b=e.target.closest(".src");if(!b)return;
   $("cmp").value=$("cmp").value===b.dataset.c?"":b.dataset.c;
   render();
+
 });
 render();
+const AG_INDIA_RE=/\\b(india|bengaluru|bangalore|hyderabad|pune|chennai|gurugram|gurgaon|noida|mumbai|delhi|ncr|kolkata|ahmedabad|kochi|coimbatore|jaipur|indore|chandigarh|nagpur|bhubanesh?war|mysor?e|mysuru|mangalor?e|mangaluru|visakhapatnam|vadodara|thiruvananthapuram|trivandrum)\\b/i;
+const AG_LOC_MAP={
+  india:l=>AG_INDIA_RE.test(l),
+  tn:l=>/\\b(tamil\\s*nadu|chennai|coimbatore|madurai|trichy|salem)\\b/i.test(l),
+  bengaluru:l=>/\\b(bengaluru|bangalore)\\b/i.test(l),
+  hyderabad:l=>/\\bhyderabad\\b/i.test(l),
+  pune:l=>/\\bpune\\b/i.test(l),
+  ncr:l=>/\\b(delhi|ncr|gurugram|gurgaon|noida)\\b/i.test(l),
+  remote:l=>/\\bremote\\b/i.test(l)
+};
+const AG_INTERN_RE=/\\b(intern|internship|interns)\\b/i;
+const AG_FRESHER_RE=/(\\bintern(ship|s)?\\b|graduate|trainee|campus|fresher|new grad|university|entry[ -]level|apprentice|\\bjunior\\b|\\bjr\\.?\\b|early\\s+career|\\bco-?op\\b|(sde|swe|sdet|engineer|developer|analyst|scientist)\\s*[- ]?(i|1|l1)\\b|associate\\s+(?:software\\s+|security\\s+|cyber\\s+|qa\\s+|cloud\\s+|systems?\\s+|data\\s+|platform\\s+|backend\\s+|frontend\\s+|full.?stack\\s+)?(analyst|engineer|developer|consultant))/i;
+const AG_ENTRY_DESC_RE=/(entry[ -]level|fresher|recent graduate|new graduate|0\\s*[-\\u2013to]+\\s*[12]\\s+years?|currently\\s+(pursuing|enrolled)|final year|penultimate|graduat(?:e|ing)\\s+(?:in\\s+)?202[5-8]|class\\s+of\\s+202[5-8]|no\\s+prior\\s+experience)/i;
+const AG_CYBER_RE=/(security|cyber|\\bsoc\\b|appsec|devsecops|grc|vulnerab|threat|penetration|identity|infosec|red team|blue team|incident response|malware|\\biam\\b)/i;
+const AG_SWE_RE=/(software|sde|swe|backend|frontend|full.?stack|developer|programmer|application developer|android|ios|mobile|react\\s+native|embedded|firmware|platform\\s+engineer|systems?\\s+engineer|devops|site reliability|\\bsre\\b|(?:ai|ml|machine\\s+learning)\\s+engineer)/i;
+const AG_TECH_RE=new RegExp("(?:("+AG_SWE_RE.source+")|("+AG_CYBER_RE.source+"))","i");
+const AG_SENIOR_RE=/(senior|\\bsr\\b|staff|principal|manager|director|\\blead\\b|architect|head of|\\bvp\\b|president|\\b(ii|iii|iv|v|vi)\\b|\\bl\\s?[2-9]\\b)/i;
+const AG_EXCLUDE_RE=/(account executive|\\bsales\\b|business development|\\bmarketing\\b|recruit(er|ing)|customer success|solutions? architect|pre.?sales|partner |executive assistant|secretary|data\\s+center\\s+security|physical\\s+security|power\\s*bi|power\\s+platform|pega|mulesoft|creatio|sfdc|salesforce|\\bsap\\b|workday|servicenow|computerized\\s+system\\s+validation|contact\\s+cent(?:re|er)|compliance\\s+specialist|finance\\s+transformation|supply\\s+chain\\s+analytics|data\\s+science\\s+consultant|consultant\\s+data\\s+science)/i;
+const AG_NUM_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+const AG_NOT_REQ_RE=/(?:\\b(?:last|past|previous|recent)\\s+|\\bless\\s+than\\s+|\\bunder\\s+)$/i;
+const AG_YEARS_RE=/(?<![\\w.\\-])(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?(?:\\s+or\\s+more)?\\s*(?:\\+|plus)?\\s*(?:(?:-|\\u2013|to)\\s*(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s*(?:\\+|plus)?\\s*)?(?:years?|yrs?)\\b/gi;
+function agTooMuchExp(text){
+  if(!text)return false;
+  AG_YEARS_RE.lastIndex=0;
+  let m;
+  while((m=AG_YEARS_RE.exec(text))!==null){
+    const pre=text.slice(Math.max(0,m.index-24),m.index);
+    if(AG_NOT_REQ_RE.test(pre))continue;
+    const toN=s=>!s?null:(/^\\d+$/.test(s)?parseInt(s,10):AG_NUM_WORDS[s.toLowerCase()]||null);
+    const lo=toN(m[1]),hi=toN(m[2]);
+    if(lo===null)continue;
+    if(lo===0&&hi!==null&&hi<=2)continue;
+    const req=hi!==null?Math.max(lo,hi):lo;
+    if(req>2)return true;
+  }
+  return false;
+}
+function agIsRecent(j){
+  const d=(j.posted||j.first_seen||"").slice(0,10);
+  if(!d)return true;
+  const ts=Date.parse(d);
+  return Number.isNaN(ts)||ts>=CUTOFF;
+}
+let agCtrl=null;
+function agUpdatePortals(){
+  const raw=($("ag-q").value||"").trim()||($("ag-trk").value==="cyber"?"cyber security":"software engineer");
+  const type=$("ag-type").value;
+  const loc=$("ag-loc").value;
+  const locTxt=loc==="tn"?"Chennai":loc==="bengaluru"?"Bengaluru":loc==="hyderabad"?"Hyderabad":loc==="pune"?"Pune":loc==="ncr"?"Delhi NCR":loc==="remote"?"Remote India":"India";
+  const roleSuffix=type==="intern"?" internship":" fresher";
+  const qFull=(raw+roleSuffix+" "+locTxt).trim();
+  const eq=encodeURIComponent(qFull),eRaw=encodeURIComponent((raw+roleSuffix).trim()),eLoc=encodeURIComponent(locTxt||"India");
+  const slug=raw.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"software-engineer";
+  const liExp=type==="intern"?"&f_E=1":"&f_E=1%2C2";
+  const links=[
+    ["LinkedIn",`https://www.linkedin.com/jobs/search/?keywords=${eRaw}&location=${eLoc}${liExp}`],
+    ["Naukri",`https://www.naukri.com/${slug}-jobs?experience=0`],
+    ["Unstop",`https://unstop.com/jobs?search=${eRaw}`],
+    ["Indeed",`https://in.indeed.com/jobs?q=${eRaw}&l=${eLoc}`],
+    ["Wellfound",`https://wellfound.com/jobs?q=${eRaw}`],
+    ["Google Jobs",`https://www.google.com/search?q=${eq}+jobs`]
+  ];
+  if(document.title.includes("Government")){
+    links.push(["NCS India",`https://www.ncs.gov.in/`],["AICTE Internships",`https://internship.aicte-india.org/`]);
+  }
+  $("ag-portals").innerHTML=links.map(([name,href])=>`<a class="ag-portal" href="${href}" target="_blank" rel="noopener">${esc(name)} ↗</a>`).join("");
+}
+function agMatches(job,terms,trk,type,locFn){
+  const t=job.title||"",l=job.location||"",d=job.desc||job.reqs||"";
+  if(!agIsRecent(job))return false;
+  if(!locFn(l+" "+t))return false;
+  if(AG_EXCLUDE_RE.test(t)||AG_SENIOR_RE.test(t))return false;
+  if(trk==="swe"&&!AG_SWE_RE.test(t))return false;
+  else if(trk==="cyber"&&!AG_CYBER_RE.test(t))return false;
+  else if(trk==="all"&&!AG_TECH_RE.test(t))return false;
+  if(type==="intern"&&!AG_INTERN_RE.test(t))return false;
+  if(type==="job"&&AG_INTERN_RE.test(t))return false;
+  if(agTooMuchExp(t)||agTooMuchExp(d))return false;
+  if(terms.length){
+    const hay=(t+" "+(job.company||"")+" "+l+" "+d).toLowerCase();
+    if(!terms.every(w=>hay.includes(w)))return false;
+  }
+  return true;
+}
+function agClassifyTier(job){
+  const t=job.title||"",d=job.desc||job.reqs||"";
+  if(AG_FRESHER_RE.test(t)||AG_ENTRY_DESC_RE.test(d))return "fresher";
+  return "watch";
+}
+async function agFetchDetail(kind,site,job,signal){
+  if(!job||!job.key)return job;
+  const pid=job.key.split(":")[1];
+  if(!pid)return job;
+  try{
+    if(kind==="gh"){
+      const r=await fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(site)}/jobs/${encodeURIComponent(pid)}`,{signal});
+      if(r.ok){
+        const data=await r.json();
+        job.desc=(data.content||"").replace(/<[^>]+>/g," ");
+      }
+    }else if(kind==="sr"){
+      const r=await fetch(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(site)}/postings/${encodeURIComponent(pid)}`,{signal});
+      if(r.ok){
+        const data=await r.json();
+        const secs=((data.jobAd||{}).sections||{});
+        job.desc=["jobDescription","qualifications","additionalInformation"].map(k=>(secs[k]&&secs[k].text)||"").join(" ").replace(/<[^>]+>/g," ");
+      }
+    }
+  }catch(e){}
+  return job;
+}
+async function agFetchBoard(entry,signal){
+  const [kind,site,company]=entry;
+  const ctrl=new AbortController();
+  const tOut=setTimeout(()=>ctrl.abort(),8000);
+  if(signal){
+    if(signal.aborted)ctrl.abort();
+    else signal.addEventListener("abort",()=>ctrl.abort(),{once:true});
+  }
+  try{
+    if(kind==="gh"){
+      const r=await fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(site)}/jobs`,{signal:ctrl.signal});
+      if(!r.ok)return[];
+      const data=await r.json();
+      return (data.jobs||[]).map(j=>({key:"gh:"+j.id,company,title:j.title||"",location:(j.location&&j.location.name)||"",url:j.absolute_url||"",posted:(j.first_published||"").slice(0,10),live:true}));
+    }
+    if(kind==="lv"){
+      const r=await fetch(`https://api.lever.co/v0/postings/${encodeURIComponent(site)}?mode=json`,{signal:ctrl.signal});
+      if(!r.ok)return[];
+      const data=await r.json();
+      return (Array.isArray(data)?data:[]).map(p=>({key:"lv:"+p.id,company,title:p.text||"",location:(p.categories&&p.categories.location)||"",url:p.hostedUrl||"",posted:typeof p.createdAt==="number"?new Date(p.createdAt).toISOString().slice(0,10):"",desc:p.descriptionPlain||"",live:true}));
+    }
+    if(kind==="ab"){
+      const r=await fetch(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(site)}`,{signal:ctrl.signal});
+      if(!r.ok)return[];
+      const data=await r.json();
+      return (data.jobs||[]).map(p=>({key:"ab:"+p.id,company,title:p.title||"",location:p.location||"",url:p.jobUrl||"",posted:(p.publishedAt||"").slice(0,10),desc:p.descriptionPlain||"",live:true}));
+    }
+    if(kind==="sr"){
+      const r=await fetch(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(site)}/postings?limit=100`,{signal:ctrl.signal});
+      if(!r.ok)return[];
+      const data=await r.json();
+      return (data.content||[]).map(p=>{
+        const lo=p.location||{};
+        const loc=lo.fullLocation||[lo.city,lo.country].filter(Boolean).join(", ");
+        return{key:"sr:"+p.id,company,title:p.name||"",location:loc,url:`https://jobs.smartrecruiters.com/${site}/${p.id}`,posted:(p.releasedDate||"").slice(0,10),live:true};
+      });
+    }
+  }catch(e){return[];}finally{clearTimeout(tOut);}
+  return[];
+}
+function agRenderResults(items){
+  if(!items.length){
+    $("ag-results").innerHTML=`<div class="empty" style="padding:20px"><h2>No live matches found</h2><p>Try broader keywords, switch Location to "Any / Global", or use the external portal links below.</p></div>`;
+    return;
+  }
+  const ordered=[...items].sort((a,b)=>(a.alreadyOnPage?1:0)-(b.alreadyOnPage?1:0)||((a.tier==="watch")-(b.tier==="watch")));
+  $("ag-results").innerHTML=ordered.slice(0,80).map(j=>{
+    const isInt=AG_INTERN_RE.test(j.title||"");
+    const statusBadge=j.alreadyOnPage
+      ?'<span class="badge ag-badge-dup">ALREADY ON PAGE</span>'
+      :'<span class="badge ag-badge-live">NEW · LIVE</span>';
+    const tierBadge=j.tier==="watch"?'<span class="badge watch">VERIFY LEVEL</span>':"";
+    return `<div class="ag-card">
+      <div class="ag-card-main">
+        <div class="ag-card-top">
+          ${statusBadge}
+          ${tierBadge}
+          ${isInt?'<span class="badge intern">INTERNSHIP</span>':""}
+          <span class="who">${esc(j.company)}</span>
+        </div>
+        <div class="ag-card-title">${esc(j.title)}</div>
+        <div class="ag-card-meta">${esc(j.location||"Location n/a")} · posted ${esc(j.posted||"recent")}</div>
+      </div>
+      <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Apply →</a>
+    </div>`;
+  }).join("");
+}
+function agRoleSig(j){
+  return ((j.company||"")+"|"+(j.title||"")+"|"+(j.location||"")).toLowerCase().replace(/\\s+/g," ").trim();
+}
+function agSetNotify(cls,html){
+  const el=$("ag-notify");
+  el.className="ag-notify "+(cls||"info");
+  el.innerHTML=html;
+  el.hidden=false;
+}
+async function agNotifyNew(query,newJobs,existingCount){
+  const lines=newJobs.slice(0,15).map(j=>`- ${j.company}: ${j.title} (${j.location||"n/a"}) -> ${j.url}`).join("\\n");
+  const mailto=`mailto:?subject=${encodeURIComponent("HirePulse Manual Agent: "+newJobs.length+" new role(s)")}&body=${encodeURIComponent(lines)}`;
+  if(!$("ag-email").checked){
+    agSetNotify("info",`<span>Found <b>${newJobs.length}</b> new role(s) not on the page${existingCount?` · <b>${existingCount}</b> already exist on the page`:""} (auto-email unchecked).</span><a href="${mailto}">Send via Mail app →</a>`);
+    return;
+  }
+  agSetNotify("info",`<span>Found <b>${newJobs.length}</b> new role(s) not on the page — sending email…</span>`);
+  try{
+    const r=await fetch("/api/agent-notify",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({query:query||"(all)",new_jobs:newJobs,existing_count:existingCount})
+    });
+    const data=await r.json().catch(()=>({}));
+    if(r.ok&&data.ok){
+      agSetNotify("ok",`<span><b>${newJobs.length}</b> new role(s) emailed (${esc(data.status)})${existingCount?` · <b>${existingCount}</b> already existed on the page`:""}.</span>`);
+    }else{
+      agSetNotify("warn",`<span>Found <b>${newJobs.length}</b> new role(s), but email failed: ${esc(data.error||data.status||"unknown error")}.</span><a href="${mailto}">Send via Mail app →</a>`);
+    }
+  }catch(e){
+    agSetNotify("warn",`<span>Found <b>${newJobs.length}</b> new role(s) (run locally via <code>--serve</code> for auto-SMTP email).</span><a href="${mailto}">Send via Mail app →</a>`);
+  }
+}
+async function agRunScan(){
+  if(agCtrl)agCtrl.abort();
+  agCtrl=new AbortController();
+  const sig=agCtrl.signal;
+  const raw=($("ag-q").value||"").trim().toLowerCase();
+  const terms=raw?raw.split(/\\s+/).filter(Boolean):[];
+  const trk=$("ag-trk").value;
+  const type=$("ag-type").value;
+  const locFn=AG_LOC_MAP[$("ag-loc").value]||AG_LOC_MAP.india;
+  agUpdatePortals();
+  $("ag-notify").hidden=true;
+  const pageKeys=new Set(JOBS.map(j=>j.key).filter(Boolean));
+  const pageSigs=new Set(JOBS.map(agRoleSig));
+  const seen=new Set();
+  const results=[];
+  const addItem=j=>{
+    const k=agRoleSig(j);
+    if(seen.has(k))return false;
+    seen.add(k);
+    const onPage=(j.key&&pageKeys.has(j.key))||pageSigs.has(k);
+    results.push({...j,alreadyOnPage:onPage,tier:j.tier||agClassifyTier(j)});
+    return true;
+  };
+  JOBS.filter(j=>agMatches(j,terms,trk,type,locFn)).forEach(j=>addItem({...j,live:false}));
+  agRenderResults(results);
+  const total=LIVE_BOARDS.length;
+  let done=0,okBoards=0;
+  $("ag-status").hidden=false;
+  $("ag-stop").hidden=false;
+  $("ag-run").disabled=true;
+  $("ag-prog").style.width="4%";
+  $("ag-status-txt").textContent=`Found ${results.length} matching role(s) already on the page · scanning ${total} reputed company boards…`;
+  const queue=[...LIVE_BOARDS];
+  const workers=Array.from({length:8},async()=>{
+    while(queue.length&&!sig.aborted){
+      const entry=queue.shift();
+      const [kind,site]=entry;
+      const batch=await agFetchBoard(entry,sig);
+      done++;
+      if(batch.length)okBoards++;
+      let candidates=batch.filter(j=>agMatches(j,terms,trk,type,locFn));
+      if((kind==="gh"||kind==="sr")&&candidates.length){
+        await Promise.all(candidates.map(j=>agFetchDetail(kind,site,j,sig)));
+        candidates=candidates.filter(j=>!agTooMuchExp(j.desc));
+      }
+      let added=false;
+      candidates.forEach(j=>{
+        if(addItem(j))added=true;
+      });
+      if(added)agRenderResults(results);
+      $("ag-prog").style.width=Math.round(done/total*100)+"%";
+      $("ag-status-txt").textContent=`Scanned ${done}/${total} reputed boards (${okBoards} responded) · ${results.length} matching role${results.length===1?"":"s"}`;
+    }
+  });
+  await Promise.all(workers);
+  $("ag-stop").hidden=true;
+  $("ag-run").disabled=false;
+  const newLive=results.filter(j=>!j.alreadyOnPage);
+  const existingMatches=results.filter(j=>j.alreadyOnPage);
+  if(sig.aborted){
+    $("ag-status-txt").textContent=`Scan stopped at ${done}/${total} boards · ${newLive.length} new · ${existingMatches.length} already on page`;
+    return;
+  }
+  $("ag-status-txt").textContent=`Done — scanned ${total} live boards (${okBoards} responded) · ${newLive.length} new, ${existingMatches.length} already on page`;
+  if(newLive.length){
+    await agNotifyNew(raw,newLive,existingMatches.length);
+  }else if(existingMatches.length){
+    agSetNotify("info",`<span>All <b>${existingMatches.length}</b> matching role(s) already exist on this page — no new roles to email.</span>`);
+  }
+}
+function agOpen(){
+  $("agent-modal").hidden=false;
+  agUpdatePortals();
+  setTimeout(()=>$("ag-q").focus(),30);
+}
+function agClose(){
+  if(agCtrl)agCtrl.abort();
+  $("agent-modal").hidden=true;
+}
+$("agent-open").addEventListener("click",agOpen);
+$("ag-close").addEventListener("click",agClose);
+$("agent-modal").addEventListener("click",e=>{if(e.target===$("agent-modal"))agClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("agent-modal").hidden)agClose();});
+$("ag-form").addEventListener("submit",agRunScan);
+$("ag-stop").addEventListener("click",()=>{if(agCtrl)agCtrl.abort();});
+["ag-q","ag-trk","ag-type","ag-loc"].forEach(id=>$(id).addEventListener("input",agUpdatePortals));
+document.querySelectorAll(".ag-chip").forEach(c=>c.addEventListener("click",()=>{
+  $("ag-q").value=c.dataset.q||"";
+  if(c.dataset.t)$("ag-type").value=c.dataset.t;
+  agUpdatePortals();
+  agRunScan();
+}));
 </script>
 </body></html>
 """
@@ -1322,6 +1812,14 @@ def monitored_gov_agencies():
     return sorted(GOV_FETCHERS)
 
 
+def _live_boards():
+    boards = [("gh", b, c) for b, c in GREENHOUSE_BOARDS.items()]
+    boards += [("lv", s, c) for s, c in LEVER_SITES.items()]
+    boards += [("ab", s, c) for s, c in ASHBY_SITES.items()]
+    boards += [("sr", s, c) for s, c in SMARTRECRUITERS_SITES.items()]
+    return boards
+
+
 def _render_page(jobs, sources, updated, today, *, title, tagline,
                  org_label, org_noun, org_search_ph, org_filter_label,
                  all_orgs, org_ctx, priority_list, cutoff_days,
@@ -1344,6 +1842,7 @@ def _render_page(jobs, sources, updated, today, *, title, tagline,
             .replace("__PRIORITY__", json.dumps(priority_list, ensure_ascii=False))
             .replace("__DATA__", json.dumps(jobs, ensure_ascii=False))
             .replace("__SOURCES__", json.dumps(sources, ensure_ascii=False))
+            .replace("__LIVE_BOARDS__", json.dumps(_live_boards(), ensure_ascii=False))
             .replace("__UPDATED__", updated)
             .replace("__TODAY__", today))
 
@@ -1355,7 +1854,7 @@ def write_site(db, today, gov_db=None):
     priv_html = _render_page(
         db.get("jobs", []), monitored_companies(), db.get("updated", ""), today,
         title="HirePulse",
-        tagline="Strict 0–1 yr Software Development &amp; Cyber Security · India · Posted within 15 days",
+        tagline="Strict 0–2 yr Software Development &amp; Cyber Security · India · Posted within 15 days",
         org_label="Monitored companies",
         org_noun="companies",
         org_search_ph="Filter companies…",
@@ -1374,7 +1873,7 @@ def write_site(db, today, gov_db=None):
             gov_db.get("jobs", []), monitored_gov_agencies(),
             gov_db.get("updated", db.get("updated", "")), today,
             title="HirePulse · Government Sector",
-            tagline="Indian &amp; Tamil Nadu Government · Software Dev, Cyber Security &amp; Internships (0–1 yr)",
+            tagline="Indian &amp; Tamil Nadu Government · Software Dev, Cyber Security &amp; Internships (0–2 yr)",
             org_label="Monitored agencies &amp; PSUs",
             org_noun="agencies",
             org_search_ph="Filter agencies…",
@@ -2733,7 +3232,96 @@ def is_gov_match(job):
                 r"executive[- ]it|internship)\b", t, re.I)))
 
 
+def build_manual_agent_email(query, new_jobs, existing_count=0):
+    e = lambda s: htmllib.escape(str(s or ""), quote=True)
+    n = len(new_jobs)
+    subject = f"HirePulse Manual Agent: {n} new role{'s' if n != 1 else ''} for \"{query}\""
+    lines = [
+        f"HirePulse Manual Job Agent found {n} new role(s) not on the dashboard",
+        f"Search query: {query}",
+    ]
+    if existing_count:
+        lines.append(f"Already on page (skipped): {existing_count}")
+    lines.append("")
+    cards = []
+    for j in new_jobs:
+        comp = j.get("company", "")
+        title = j.get("title", "")
+        loc = j.get("location") or "Location n/a"
+        posted = j.get("posted") or "recent"
+        url = j.get("url", "")
+        lines.append(f"- [{comp}] {title} | {loc} | posted {posted}\n  {url}")
+        cards.append(
+            f'<div style="padding:12px 14px;border:1px solid #1e293b;border-radius:10px;background:#0f172a;margin-bottom:10px">'
+            f'<div style="font-size:12px;color:#f5b73b;font-weight:700">{e(comp)}</div>'
+            f'<div style="font-size:15px;color:#f8fafc;font-weight:600;margin:4px 0">{e(title)}</div>'
+            f'<div style="font-size:12px;color:#94a3b8;margin-bottom:8px">{e(loc)} · posted {e(posted)}</div>'
+            f'<a href="{e(url)}" style="display:inline-block;padding:6px 12px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:600">Apply →</a>'
+            f'</div>'
+        )
+    html_body = (
+        '<html><body style="background:#070b14;color:#f1f5f9;font-family:Segoe UI,Arial,sans-serif;padding:20px">'
+        f'<h2 style="margin:0 0 6px;color:#f8fafc">HirePulse Manual Agent — {n} New Role(s)</h2>'
+        f'<p style="color:#94a3b8;margin:0 0 16px">Query: <b>{e(query)}</b>'
+        + (f' · {existing_count} already existed on the page' if existing_count else '')
+        + '</p>'
+        + "".join(cards)
+        + '</body></html>'
+    )
+    return subject, "\n".join(lines), html_body
+
+
+def serve_site(port=8000):
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(DOCS), **kwargs)
+
+        def _send_json(self, code, payload):
+            raw = json.dumps(payload).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_POST(self):
+            if self.path != "/api/agent-notify":
+                self._send_json(404, {"ok": False, "error": "Not found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                data = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                new_jobs = data.get("new_jobs") or []
+                if not new_jobs:
+                    self._send_json(200, {"ok": True, "status": "no new roles"})
+                    return
+                subject, body, html_body = build_manual_agent_email(
+                    data.get("query") or "(all)",
+                    new_jobs,
+                    int(data.get("existing_count") or 0),
+                )
+                status = send_email(subject, body, html_body=html_body)
+                ok = status.startswith("email: sent")
+                self._send_json(200 if ok else 400, {"ok": ok, "status": status, "error": "" if ok else status})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"[screener] serving {DOCS} at http://localhost:{port}/index.html")
+    srv.serve_forever()
+
+
 def main():
+    if "--serve" in sys.argv:
+        port = 8000
+        if "--port" in sys.argv:
+            idx = sys.argv.index("--port")
+            if idx + 1 < len(sys.argv):
+                port = int(sys.argv[idx + 1])
+        serve_site(port=port)
+        return 0
     today = date.today().isoformat()
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     all_jobs, errors, failed_companies = [], [], set()
