@@ -93,10 +93,14 @@ FRESHER_TITLE = re.compile(
     r"(analyst|engineer|developer|consultant))", re.I)
 ENTRY_DESC = re.compile(
     r"(entry[ -]level|fresher|recent graduate|new graduate|"
-    r"0\s*[-\u2013to]+\s*[12]\s+years?|currently\s+(pursuing|enrolled)|"
+    r"(?:0|1)\s*[-\u2013to]+\s*[12]\s+(?:years?|yrs?)|"
+    r"(?:up\s*to|max(?:imum)?(?:\s+of)?)\s*[12]\s+(?:years?|yrs?)|"
+    r"\b1\s*\+?\s*(?:year|yr)s?\s+(?:of\s+)?(?:[\w-]+\s+){0,4}experien|"
+    r"\bminimum\s+(?:of\s+)?[01]\s*\+?\s*(?:year|yr)s?\s+(?:of\s+)?experien|"
+    r"currently\s+(pursuing|enrolled)|"
     r"final year|penultimate|graduat(?:e|ing)\s+(?:in\s+)?202[5-8]|"
     r"class\s+of\s+202[5-8]|no\s+prior\s+experience)", re.I)
-# strict 0-1: a role asking for more than this many years of experience is out
+# strict 0-2: a role asking for more than this many years of experience is out
 MAX_YEARS = 2
 # only include roles posted within the last 15 days (45 days for slower govt cycles)
 MAX_POST_AGE_DAYS = 15
@@ -123,8 +127,10 @@ SWE = re.compile(r"(software|sde|swe|backend|frontend|full.?stack|developer|"
                  r"(?:ai|ml|machine\s+learning)\s+engineer)", re.I)
 TECH = re.compile(rf"(?:{SWE.pattern}|{CYBER.pattern})", re.I)
 SENIOR = re.compile(r"(senior|\bsr\b|staff|principal|manager|director|\blead\b|"
-                    r"architect|head of|\bvp\b|president|"
-                    r"\b(ii|iii|iv|v|vi)\b|\bl\s?[2-9]\b)", re.I)
+                    r"architect|head of|\bvp\b|president|supervisor|superintendent|"
+                    r"\b(ii|iii|iv|v|vi)\b|\bl\s?[2-9]\b|"
+                    r"\b(?:sde|swe|sdet|engineer|developer|analyst|scientist|level)"
+                    r"\s*[- ]?(?:[2-9]|ii|iii|iv|v|vi)\b)", re.I)
 EXCLUDE = re.compile(r"(account executive|\bsales\b|business development|\bmarketing\b|"
                      r"recruit(er|ing)|customer success|solutions? architect|"
                      r"pre.?sales|partner |executive assistant|secretary|"
@@ -767,6 +773,7 @@ header{
 .ag-notify.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:#fde68a}
 .ag-notify a{color:inherit;font-weight:700;text-decoration:underline}
 .ag-badge-dup{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
+.ag-badge-mail{background:rgba(52,211,153,.16);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
 .ag-results{display:grid;gap:var(--sp-2)}
 .ag-card{
   display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap;
@@ -1120,7 +1127,7 @@ footer a:hover{text-decoration:underline}
         </div>
         <div>
           <h2 id="ag-title">HirePulse Manual Job Agent</h2>
-          <p>Strict 0–2 yr · SWE &amp; Cyber Security · Posted within __CUTOFF_DAYS__ days · Reputed companies only</p>
+          <p>Backend automatic rules: 0–2 yr · SWE &amp; Cyber Security · Posted within __CUTOFF_DAYS__ days · Reputed companies</p>
         </div>
       </div>
       <button type="button" class="ag-close" id="ag-close" aria-label="Close Job Agent">&times;</button>
@@ -1176,7 +1183,7 @@ footer a:hover{text-decoration:underline}
       </div>
     </div>
     <div class="ag-foot">
-      <span>Live scan queries Greenhouse, Lever, Ashby &amp; SmartRecruiters directly in your browser.</span>
+      <span>Runs the backend Python agent when served locally (<code>--serve</code>), or scans live ATS boards directly in browser.</span>
       <a href="https://github.com/Bilalyzr/job-screener/actions/workflows/daily.yml" target="_blank" rel="noopener">Run full 59-source cloud agent on GitHub Actions →</a>
     </div>
   </div>
@@ -1397,24 +1404,31 @@ const AG_LOC_MAP={
 };
 const AG_INTERN_RE=/\\b(intern|internship|interns)\\b/i;
 const AG_FRESHER_RE=/(\\bintern(ship|s)?\\b|graduate|trainee|campus|fresher|new grad|university|entry[ -]level|apprentice|\\bjunior\\b|\\bjr\\.?\\b|early\\s+career|\\bco-?op\\b|(sde|swe|sdet|engineer|developer|analyst|scientist)\\s*[- ]?(i|1|l1)\\b|associate\\s+(?:software\\s+|security\\s+|cyber\\s+|qa\\s+|cloud\\s+|systems?\\s+|data\\s+|platform\\s+|backend\\s+|frontend\\s+|full.?stack\\s+)?(analyst|engineer|developer|consultant))/i;
-const AG_ENTRY_DESC_RE=/(entry[ -]level|fresher|recent graduate|new graduate|0\\s*[-\\u2013to]+\\s*[12]\\s+years?|currently\\s+(pursuing|enrolled)|final year|penultimate|graduat(?:e|ing)\\s+(?:in\\s+)?202[5-8]|class\\s+of\\s+202[5-8]|no\\s+prior\\s+experience)/i;
+const AG_ENTRY_DESC_RE=/(entry[ -]level|fresher|recent graduate|new graduate|(?:0|1)\\s*[-\\u2013to]+\\s*[12]\\s+(?:years?|yrs?)|(?:up\\s*to|max(?:imum)?(?:\\s+of)?)\\s*[12]\\s+(?:years?|yrs?)|\\b1\\s*\\+?\\s*(?:year|yr)s?\\s+(?:of\\s+)?(?:[\\w-]+\\s+){0,4}experien|\\bminimum\\s+(?:of\\s+)?[01]\\s*\\+?\\s*(?:year|yr)s?\\s+(?:of\\s+)?experien|currently\\s+(pursuing|enrolled)|final year|penultimate|graduat(?:e|ing)\\s+(?:in\\s+)?202[5-8]|class\\s+of\\s+202[5-8]|no\\s+prior\\s+experience)/i;
 const AG_CYBER_RE=/(security|cyber|\\bsoc\\b|appsec|devsecops|grc|vulnerab|threat|penetration|identity|infosec|red team|blue team|incident response|malware|\\biam\\b)/i;
 const AG_SWE_RE=/(software|sde|swe|backend|frontend|full.?stack|developer|programmer|application developer|android|ios|mobile|react\\s+native|embedded|firmware|platform\\s+engineer|systems?\\s+engineer|devops|site reliability|\\bsre\\b|(?:ai|ml|machine\\s+learning)\\s+engineer)/i;
 const AG_TECH_RE=new RegExp("(?:("+AG_SWE_RE.source+")|("+AG_CYBER_RE.source+"))","i");
-const AG_SENIOR_RE=/(senior|\\bsr\\b|staff|principal|manager|director|\\blead\\b|architect|head of|\\bvp\\b|president|\\b(ii|iii|iv|v|vi)\\b|\\bl\\s?[2-9]\\b)/i;
+const AG_SENIOR_RE=/(senior|\\bsr\\b|staff|principal|manager|director|\\blead\\b|architect|head of|\\bvp\\b|president|supervisor|superintendent|\\b(ii|iii|iv|v|vi)\\b|\\bl\\s?[2-9]\\b|\\b(?:sde|swe|sdet|engineer|developer|analyst|scientist|level)\\s*[- ]?(?:[2-9]|ii|iii|iv|v|vi)\\b)/i;
 const AG_EXCLUDE_RE=/(account executive|\\bsales\\b|business development|\\bmarketing\\b|recruit(er|ing)|customer success|solutions? architect|pre.?sales|partner |executive assistant|secretary|data\\s+center\\s+security|physical\\s+security|power\\s*bi|power\\s+platform|pega|mulesoft|creatio|sfdc|salesforce|\\bsap\\b|workday|servicenow|computerized\\s+system\\s+validation|contact\\s+cent(?:re|er)|compliance\\s+specialist|finance\\s+transformation|supply\\s+chain\\s+analytics|data\\s+science\\s+consultant|consultant\\s+data\\s+science)/i;
 const AG_NUM_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
 const AG_NOT_REQ_RE=/(?:\\b(?:last|past|previous|recent)\\s+|\\bless\\s+than\\s+|\\bunder\\s+)$/i;
+const AG_DEGREE_OR_TIME_RE=/\\b(bachelor|master|degree|diploma|b\\.?\\s*tech|b\\.?\\s*e\\.?|m\\.?\\s*tech|m\\.?\\s*s\\.?|phd|graduate|university|college|school|course|program|last|past|previous|recent|founded|established|history|ago|next|within\\s+(?:the\\s+)?(?:last|past)|less\\s+than|under)\\b/i;
+const AG_EXP_HINT_RE=/(experien|\\bexp\\b|background|track\\s+record|hands[- ]on|professional|industry|relevant|minimum|at\\s+least|qualifications|required|\\bin\\s+(?:sre|software|security|cyber|engineering|development|backend|frontend|devops|cloud|platform|infrastructure|testing|qa|data|ml|ai)|\\b(?:building|developing|designing|architecting|managing|leading|working|coding|programming|deploying)\\b)/i;
 const AG_YEARS_RE=/(?<![\\w.\\-])(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\\s*\\(\\s*\\d{1,2}\\s*\\))?(?:\\s+or\\s+more)?\\s*(?:\\+|plus)?\\s*(?:(?:-|\\u2013|to)\\s*(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s*(?:\\+|plus)?\\s*)?(?:years?|yrs?)\\b/gi;
 function agTooMuchExp(text){
   if(!text)return false;
+  const s=text.slice(0,10000);
   AG_YEARS_RE.lastIndex=0;
   let m;
-  while((m=AG_YEARS_RE.exec(text))!==null){
-    const pre=text.slice(Math.max(0,m.index-24),m.index);
-    if(AG_NOT_REQ_RE.test(pre))continue;
-    const toN=s=>!s?null:(/^\\d+$/.test(s)?parseInt(s,10):AG_NUM_WORDS[s.toLowerCase()]||null);
+  while((m=AG_YEARS_RE.exec(s))!==null){
+    const rb=s.slice(Math.max(0,m.index-100),m.index);
+    const ra=s.slice(m.index+m[0].length,m.index+m[0].length+140);
+    const ctx=(ra.split(/[.;\\n]/)[0]||"")+" "+(rb.split(/[.;\\n]/).slice(-1)[0]||"");
+    if(AG_DEGREE_OR_TIME_RE.test(ctx)||AG_NOT_REQ_RE.test(rb))continue;
+    const toN=v=>!v?null:(/^\\d+$/.test(v)?parseInt(v,10):AG_NUM_WORDS[v.toLowerCase()]||null);
     const lo=toN(m[1]),hi=toN(m[2]);
+    const standalone=(hi!==null)||/^[\\s\\W\\d]*(?:years?|yrs?)[\\s\\W]*$/i.test(ctx);
+    if(!AG_EXP_HINT_RE.test(ctx)&&!standalone)continue;
     if(lo===null)continue;
     if(lo===0&&hi!==null&&hi<=2)continue;
     const req=hi!==null?Math.max(lo,hi):lo;
@@ -1538,15 +1552,17 @@ async function agFetchBoard(entry,signal){
 }
 function agRenderResults(items){
   if(!items.length){
-    $("ag-results").innerHTML=`<div class="empty" style="padding:20px"><h2>No live matches found</h2><p>Try broader keywords, switch Location to "Any / Global", or use the external portal links below.</p></div>`;
+    $("ag-results").innerHTML=`<div class="empty" style="padding:20px"><h2>No matching roles found</h2><p>All filters match the automatic rule (0–2 yr · SWE &amp; Cyber Security · ≤__CUTOFF_DAYS__ days · reputed companies). Try broadening your keyword or location, or check the external portal links below.</p></div>`;
     return;
   }
-  const ordered=[...items].sort((a,b)=>(a.alreadyOnPage?1:0)-(b.alreadyOnPage?1:0)||((a.tier==="watch")-(b.tier==="watch")));
+  const ordered=[...items].sort((a,b)=>(b.emailed?1:0)-(a.emailed?1:0)||(a.alreadyOnPage?1:0)-(b.alreadyOnPage?1:0)||((a.tier==="watch")-(b.tier==="watch")));
   $("ag-results").innerHTML=ordered.slice(0,80).map(j=>{
     const isInt=AG_INTERN_RE.test(j.title||"");
-    const statusBadge=j.alreadyOnPage
-      ?'<span class="badge ag-badge-dup">ALREADY ON PAGE</span>'
-      :'<span class="badge ag-badge-live">NEW · LIVE</span>';
+    const statusBadge=j.emailed
+      ?'<span class="badge ag-badge-mail">NEW · EMAILED</span>'
+      :(j.alreadyOnPage
+        ?'<span class="badge ag-badge-dup">ALREADY ON PAGE</span>'
+        :'<span class="badge ag-badge-live">NEW · LIVE</span>');
     const tierBadge=j.tier==="watch"?'<span class="badge watch">VERIFY LEVEL</span>':"";
     return `<div class="ag-card">
       <div class="ag-card-main">
@@ -1604,9 +1620,71 @@ async function agRunScan(){
   const terms=raw?raw.split(/\\s+/).filter(Boolean):[];
   const trk=$("ag-trk").value;
   const type=$("ag-type").value;
-  const locFn=AG_LOC_MAP[$("ag-loc").value]||AG_LOC_MAP.india;
+  const locVal=$("ag-loc").value;
+  const locFn=AG_LOC_MAP[locVal]||AG_LOC_MAP.india;
+  const sector=document.title.includes("Government")?"gov":"priv";
+  const emailNew=$("ag-email").checked;
   agUpdatePortals();
   $("ag-notify").hidden=true;
+  $("ag-status").hidden=false;
+  $("ag-stop").hidden=false;
+  $("ag-run").disabled=true;
+  $("ag-prog").style.width="12%";
+  const started=Date.now();
+  $("ag-status-txt").textContent="Running backend Python agent across all reputed sources (0–2 yr · SWE & Cyber · ≤__CUTOFF_DAYS__d)…";
+  const timer=setInterval(()=>{
+    const sec=Math.round((Date.now()-started)/1000);
+    const pct=Math.min(92,12+Math.round(sec*0.8));
+    $("ag-prog").style.width=pct+"%";
+    $("ag-status-txt").textContent=`Backend Python agent scanning all sources (${sec}s)…`;
+  },1000);
+  try{
+    const resp=await fetch("/api/agent-scan",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({sector,query:raw,trk,type,loc:locVal,email_new:emailNew}),
+      signal:sig
+    });
+    if(resp.ok){
+      const data=await resp.json();
+      clearInterval(timer);
+      if(data&&data.ok){
+        if(Array.isArray(data.page_jobs)){
+          JOBS.splice(0,JOBS.length,...data.page_jobs);
+          render();
+        }
+        agRenderResults(data.results||[]);
+        $("ag-prog").style.width="100%";
+        $("ag-stop").hidden=true;
+        $("ag-run").disabled=false;
+        const newEmailed=data.new_emailed_count||0;
+        const newAdded=data.new_on_page_count||0;
+        const existing=data.existing_count||0;
+        $("ag-status-txt").textContent=`Backend scan done — scanned ${data.scanned} postings (${data.errors||0} errors) · ${newEmailed+newAdded} new, ${existing} already on page`;
+        if(newEmailed>0&&String(data.mail_status||"").startsWith("email: sent")){
+          agSetNotify("ok",`<span>Backend agent detected <b>${newEmailed}</b> new role(s) and sent mail (${esc(data.mail_status)})${existing?` · <b>${existing}</b> matching role(s) already existed on the page`:""}.</span>`);
+        }else if(newEmailed>0){
+          agSetNotify("warn",`<span>Backend agent detected <b>${newEmailed}</b> new role(s), mail status: ${esc(data.mail_status||"skipped")}${existing?` · <b>${existing}</b> already existed on the page`:""}.</span>`);
+        }else if(newAdded>0){
+          agSetNotify("info",`<span>Backend agent added <b>${newAdded}</b> new verify-level role(s) to the page${existing?` · <b>${existing}</b> matching role(s) already existed on the page`:""} (no new fresher/intern role to mail).</span>`);
+        }else if(existing>0){
+          agSetNotify("info",`<span>All <b>${existing}</b> matching role(s) already exist on this page — no new roles to email.</span>`);
+        }else{
+          agSetNotify("info",`<span>Backend scan completed (${data.scanned} postings checked) — no matching roles for the current filter.</span>`);
+        }
+        return;
+      }
+    }
+  }catch(e){
+    clearInterval(timer);
+    if(sig.aborted){
+      $("ag-stop").hidden=true;
+      $("ag-run").disabled=false;
+      $("ag-status-txt").textContent="Backend scan stopped.";
+      return;
+    }
+  }
+  clearInterval(timer);
   const pageKeys=new Set(JOBS.map(j=>j.key).filter(Boolean));
   const pageSigs=new Set(JOBS.map(agRoleSig));
   const seen=new Set();
@@ -1623,9 +1701,6 @@ async function agRunScan(){
   agRenderResults(results);
   const total=LIVE_BOARDS.length;
   let done=0,okBoards=0;
-  $("ag-status").hidden=false;
-  $("ag-stop").hidden=false;
-  $("ag-run").disabled=true;
   $("ag-prog").style.width="4%";
   $("ag-status-txt").textContent=`Found ${results.length} matching role(s) already on the page · scanning ${total} reputed company boards…`;
   const queue=[...LIVE_BOARDS];
@@ -1782,6 +1857,8 @@ def update_db(db, matched, watch, today, state=None, active_companies=None,
         seen_now = rec.get("last_seen") == stamp
         return (
             _recent(rec) and rec.get("company") in allowed
+            and not SENIOR.search(t)
+            and not wants_experience({"desc": rec.get("reqs", "")})
             and (seen_now or (tech_re.search(hay) and not exclude_re.search(t)))
             and (active_companies is None
                  or rec.get("company") not in active_companies
@@ -2441,7 +2518,8 @@ def tcs_detail(job, opener):
                      "Referer": "https://ibegin.tcsapps.com/candidate/next/"},
             opener=opener)
         pl = (json.loads(raw) or {}).get("payload") or {}
-        parts = [pl.get("experience", ""), pl.get("qualifications", ""),
+        exp_raw = str(pl.get("experience") or "").strip()
+        parts = [f"Experience: {exp_raw}" if exp_raw else "", pl.get("qualifications", ""),
                  pl.get("skilldetail", ""), strip_html(pl.get("description", ""))]
         job["desc"] = "\n".join(x for x in parts if x)
     except Exception:
@@ -3153,22 +3231,37 @@ def is_fresher(job):
     return False
 
 
+_DEGREE_OR_TIME = re.compile(
+    r"\b(bachelor|master|degree|diploma|b\.?\s*tech|b\.?\s*e\.?|m\.?\s*tech|"
+    r"m\.?\s*s\.?|phd|graduate|university|college|school|course|program|"
+    r"last|past|previous|recent|founded|established|history|ago|next|"
+    r"within\s+(?:the\s+)?(?:last|past)|less\s+than|under)\b", re.I)
+_EXP_HINT = re.compile(
+    r"(experien|\bexp\b|background|track\s+record|hands[- ]on|professional|"
+    r"industry|relevant|minimum|at\s+least|qualifications|required|"
+    r"\bin\s+(?:sre|software|security|cyber|engineering|development|backend|"
+    r"frontend|devops|cloud|platform|infrastructure|testing|qa|data|ml|ai)|"
+    r"\b(?:building|developing|designing|architecting|managing|leading|working|coding|programming|deploying)\b)", re.I)
+
+
 def wants_experience(job):
     """True when the JD asks for more than MAX_YEARS of experience. A range is
     read by its bounds: '0-2 years' is entry-level, '1-3 years' is not."""
-    desc = (job.get("desc") or "")[:6000]
+    desc = (job.get("desc") or "")[:12000]
     for m in YEARS_SPAN.finditer(desc):
-        raw_before = desc[max(0, m.start() - 60):m.start()]
-        raw_after = desc[m.end():m.end() + 60]
+        raw_before = desc[max(0, m.start() - 100):m.start()]
+        raw_after = desc[m.end():m.end() + 140]
         context = (re.split(r"[.;\n]", raw_after)[0] + " " +
                    re.split(r"[.;\n]", raw_before)[-1])
-        if not re.search(r"experien|\bexp\b", context, re.I):
-            continue
-        if NOT_A_REQUIREMENT.search(raw_before):
+        if _DEGREE_OR_TIME.search(context) or NOT_A_REQUIREMENT.search(raw_before):
             continue
         low, high = m.group(1), m.group(2)
         low = int(low) if low.isdigit() else _NUM_WORDS[low.lower()]
         high = (int(high) if high.isdigit() else _NUM_WORDS[high.lower()]) if high else low
+        standalone = (m.group(2) is not None
+                      or bool(re.fullmatch(r"[\s\W\d]*(?:years?|yrs?)[\s\W]*", context, re.I)))
+        if not _EXP_HINT.search(context) and not standalone:
+            continue
         if high > MAX_YEARS and low > 0:
             return True
     return False
@@ -3271,22 +3364,132 @@ def build_manual_agent_email(query, new_jobs, existing_count=0):
     return subject, "\n".join(lines), html_body
 
 
+def _filter_agent_records(records, *, query="", trk="all", role_type="all", loc="india"):
+    terms = [w for w in (query or "").strip().lower().split() if w]
+    loc_patterns = {
+        "india": INDIA,
+        "tn": re.compile(r"\b(tamil\s*nadu|chennai|coimbatore|madurai|trichy|salem)\b", re.I),
+        "bengaluru": re.compile(r"\b(bengaluru|bangalore)\b", re.I),
+        "hyderabad": re.compile(r"\bhyderabad\b", re.I),
+        "pune": re.compile(r"\bpune\b", re.I),
+        "ncr": re.compile(r"\b(delhi|ncr|gurugram|gurgaon|noida)\b", re.I),
+        "remote": re.compile(r"\bremote\b", re.I),
+    }
+    loc_re = loc_patterns.get(loc, INDIA)
+    out = []
+    for r in records:
+        t = r.get("title", "")
+        l = r.get("location", "")
+        reqs = r.get("reqs", "")
+        if trk in ("swe", "cyber") and r.get("track") != trk:
+            continue
+        if role_type == "intern" and not INTERN.search(t):
+            continue
+        if role_type == "job" and INTERN.search(t):
+            continue
+        if not loc_re.search(f"{l} {t}"):
+            continue
+        if terms:
+            hay = f"{t} {r.get('company', '')} {l} {reqs}".lower()
+            if not all(w in hay for w in terms):
+                continue
+        out.append(r)
+    return out
+
+
 def serve_site(port=8000):
+    import threading
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    scan_lock = threading.Lock()
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(DOCS), **kwargs)
 
         def _send_json(self, code, payload):
-            raw = json.dumps(payload).encode("utf-8")
+            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
-            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
 
         def do_POST(self):
+            if self.path == "/api/agent-scan":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    data = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                    sector = data.get("sector") or "priv"
+                    email_new = bool(data.get("email_new", True))
+                    with scan_lock:
+                        res = run_screener(
+                            send_mail=email_new,
+                            push_site_flag=False,
+                            force_manual=True,
+                        )
+                    if sector == "gov":
+                        records = list(res["gov_db"].get("jobs", []))
+                        prev_keys = res["prev_gov_keys"]
+                        prev_sigs = res["prev_gov_sigs"]
+                    else:
+                        records = list(res["db"].get("jobs", []))
+                        prev_keys = res["prev_priv_keys"]
+                        prev_sigs = res["prev_priv_sigs"]
+                    emailed_keys = (
+                        {j["key"] for j in res["all_new_mail"]}
+                        if res["mail_status"].startswith("email: sent")
+                        else set()
+                    )
+                    new_mail_keys = {j["key"] for j in res["all_new_mail"]}
+                    annotated = []
+                    for r in records:
+                        sig = _role_sig(r.get("company", ""), r.get("title", ""), r.get("location", ""))
+                        on_page = (r.get("key") in prev_keys) or (sig in prev_sigs)
+                        item = dict(r)
+                        item["alreadyOnPage"] = on_page
+                        item["emailed"] = r.get("key") in emailed_keys
+                        item["isNewMailCandidate"] = r.get("key") in new_mail_keys
+                        annotated.append(item)
+                    filtered = _filter_agent_records(
+                        annotated,
+                        query=data.get("query") or "",
+                        trk=data.get("trk") or "all",
+                        role_type=data.get("type") or "all",
+                        loc=data.get("loc") or "india",
+                    )
+                    filtered.sort(key=lambda r: (
+                        not r.get("emailed"),
+                        bool(r.get("alreadyOnPage")),
+                        r.get("tier") == "watch",
+                        not r.get("priority"),
+                        r.get("company", ""),
+                    ))
+                    new_emailed_count = sum(1 for r in filtered if r.get("emailed") or r.get("isNewMailCandidate"))
+                    new_on_page_count = sum(
+                        1 for r in filtered
+                        if not r.get("alreadyOnPage") and not r.get("emailed") and not r.get("isNewMailCandidate")
+                    )
+                    existing_count = sum(
+                        1 for r in filtered
+                        if r.get("alreadyOnPage") and not r.get("emailed") and not r.get("isNewMailCandidate")
+                    )
+                    self._send_json(200, {
+                        "ok": True,
+                        "mode": "backend",
+                        "scanned": res["scanned"],
+                        "errors": res["errors_count"],
+                        "mail_status": res["mail_status"],
+                        "new_emailed_count": new_emailed_count,
+                        "new_on_page_count": new_on_page_count,
+                        "existing_count": existing_count,
+                        "results": filtered,
+                        "page_jobs": records,
+                    })
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": str(exc)})
+                return
+
             if self.path != "/api/agent-notify":
                 self._send_json(404, {"ok": False, "error": "Not found"})
                 return
@@ -3313,15 +3516,7 @@ def serve_site(port=8000):
     srv.serve_forever()
 
 
-def main():
-    if "--serve" in sys.argv:
-        port = 8000
-        if "--port" in sys.argv:
-            idx = sys.argv.index("--port")
-            if idx + 1 < len(sys.argv):
-                port = int(sys.argv[idx + 1])
-        serve_site(port=port)
-        return 0
+def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     today = date.today().isoformat()
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     all_jobs, errors, failed_companies = [], [], set()
@@ -3576,6 +3771,16 @@ def main():
     # ---- UI: cumulative job logs (docs/index.html + docs/gov.html)
     db = load_db("jobs.json")
     gov_db = load_db("gov.json")
+    prev_priv_keys = {j.get("key") for j in db.get("jobs", []) if j.get("key")}
+    prev_priv_sigs = {
+        _role_sig(j.get("company", ""), j.get("title", ""), j.get("location", ""))
+        for j in db.get("jobs", [])
+    }
+    prev_gov_keys = {j.get("key") for j in gov_db.get("jobs", []) if j.get("key")}
+    prev_gov_sigs = {
+        _role_sig(j.get("company", ""), j.get("title", ""), j.get("location", ""))
+        for j in gov_db.get("jobs", [])
+    }
     try:
         active = set(monitored_companies()) - failed_companies
         db, db_changed = update_db(db, matched, watch, today, state, active)
@@ -3600,8 +3805,11 @@ def main():
     # ---- deliver: NEW jobs only; explicit "no new jobs" mail otherwise
     mailed = state.get("mailed") if isinstance(state.get("mailed"), dict) else {}
     mailed_sigs = state.get("mailed_sigs") if isinstance(state.get("mailed_sigs"), dict) else {}
-    db_mailed_sigs = {_role_sig(r["company"], r["title"], r.get("location", ""))
-                      for r in db.get("jobs", []) if r.get("key") in mailed}
+    db_mailed_sigs = {
+        _role_sig(r["company"], r["title"], r.get("location", ""))
+        for r in (db.get("jobs", []) + gov_db.get("jobs", []))
+        if r.get("key") in mailed
+    }
     # mail-worthy = never mailed (by key or role signature) AND first seen within 3 days
     _recent = date.today().toordinal() - 3
 
@@ -3621,14 +3829,21 @@ def main():
     all_new_mail = new_jobs + gov_new
     subject, body, html_body = build_digest_email(
         today, new_jobs, gov_new, len(matched), len(gov_matched))
-    if "--no-mail" in sys.argv:
-        print("[screener] mail skipped (--no-mail)")
+    mail_status = "skipped"
+    if not send_mail:
+        mail_status = "mail skipped (--no-mail)"
+        print("[screener]", mail_status)
+    elif force_manual and not all_new_mail:
+        mail_status = "no new roles (all matching roles already exist on the page)"
+        print("[screener]", mail_status)
     elif not all_new_mail and state.get("last_mail") == today:
         # already notified today and nothing unmailed — stay quiet
-        print("[screener] email: sent earlier today (skipping duplicate)")
+        mail_status = "email: sent earlier today (skipping duplicate)"
+        print("[screener]", mail_status)
     else:
         try:
             result = send_email(subject, body, html_body=html_body)
+            mail_status = result
             print("[screener]", result)
             if result.startswith("email: sent"):
                 state["last_mail"] = today
@@ -3644,12 +3859,13 @@ def main():
                 STATE_FILE.write_text(json.dumps(state, indent=1),
                                       encoding="utf-8")
         except Exception as e:
-            print(f"[screener] email failed: {e}")
+            mail_status = f"email failed: {e}"
+            print(f"[screener] {mail_status}")
         try:
             print("[screener]", send_telegram(body))
         except Exception as e:
             print(f"[screener] telegram failed: {e}")
-    if "--no-push" in sys.argv:
+    if not push_site_flag:
         print("[screener] site push skipped (--no-push)")
     else:
         try:
@@ -3664,6 +3880,38 @@ def main():
     for j in matched:
         mark = "*" if j["is_new"] else " "
         print(f" {mark} [{j['track']:5}] {j['company']:12} {j['title'][:60]} | {j['location'][:40]}")
+    return {
+        "scanned": len(all_jobs),
+        "errors_count": len(errors),
+        "matched": matched,
+        "watch": watch,
+        "gov_matched": gov_matched,
+        "gov_watch": gov_watch,
+        "all_new_mail": all_new_mail,
+        "mail_status": mail_status,
+        "db": db,
+        "gov_db": gov_db,
+        "prev_priv_keys": prev_priv_keys,
+        "prev_priv_sigs": prev_priv_sigs,
+        "prev_gov_keys": prev_gov_keys,
+        "prev_gov_sigs": prev_gov_sigs,
+    }
+
+
+def main():
+    if "--serve" in sys.argv:
+        port = 8000
+        if "--port" in sys.argv:
+            idx = sys.argv.index("--port")
+            if idx + 1 < len(sys.argv):
+                port = int(sys.argv[idx + 1])
+        serve_site(port=port)
+        return 0
+    run_screener(
+        send_mail="--no-mail" not in sys.argv,
+        push_site_flag="--no-push" not in sys.argv,
+        force_manual=False,
+    )
     return 0
 
 

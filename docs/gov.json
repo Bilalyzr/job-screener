@@ -24,7 +24,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
+   "last_seen": "2026-12-10 12:39:43",
    "priority": true,
    "reqs": "    - Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis"
   },
@@ -52,37 +52,9 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
+   "last_seen": "2026-12-10 12:39:43",
    "priority": true,
    "reqs": "    - Create and optimize database schema, tables, views, and indexes for performance and scalability.\n    - Implement data models, data dictionaries, and database documentation.\n    - Install, configure, and maintain database management systems (DBMS) and related software\n    - Monitor database performance, troubleshoot issues, and optimize SQL queries.\n    - Implement backup and recovery procedures to ensure data availability and integrity.\n    - Develop and implement data integration solutions to transfer data between systems.\n    - Manage data migration projects, including data cleansing, transformation, and validation.\n    - Ensure compatibility and data consistency between different databases and platforms.\n    - Collaborate with software developers, data analysts, and other stakeholders to understand requirements and ensure database solutions meet business needs.\n    - Communicate"
-  },
-  {
-   "key": "dic:lead-developer-2",
-   "company": "DIC / Digital India",
-   "title": "Lead Developer",
-   "location": "Delhi/NCR",
-   "url": "https://dic.gov.in/jobs/lead-developer-2/",
-   "posted": "2026-12-02",
-   "track": "cyber",
-   "tier": "watch",
-   "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
-   "priority": true,
-   "reqs": "    - requirements into scalable technical solutions.\n    - Provide technical guidance, mentorship, and support to the development team.\n    - Conduct code reviews, enforce coding standards, and ensure high-quality deliverables.\n    - Oversee troubleshooting, debugging, performance tuning, and optimization processes.\n    - Collaborate with product managers, designers, QA teams, and stakeholders for seamless delivery.\n    - Drive the adoption of modern development practices, tools, and technologies.\n    - Manage sprint planning, task allocation, timeline tracking, and overall project coordination.\n    - Participate in architectural design discussions and contribute to technology roadmaps.\n    - Ensure documentation of system architecture, workflows, and technical solutions.\n    - Identify technical risks, propose mitigation strategies, and ensure system reliability and security."
-  },
-  {
-   "key": "cdac:88e2e9fc392d",
-   "company": "C-DAC",
-   "title": "Walk-In Interview for the positions of Project Manager, Senior Project Engineer, Project Engineer, Project Associate and Project Support Staff to be posted in G",
-   "location": "Guwahati, India",
-   "url": "https://cdac.in/index.aspx?id=pdf_hrd_sil&dynamicId=walkin-CINE-REC-2026-01.pdf",
-   "posted": "",
-   "track": "swe",
-   "tier": "watch",
-   "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
-   "priority": true,
-   "reqs": "    - Walk-In Interview for the positions of Project Manager, Senior Project Engineer, Project Engineer, Project Associate and Project Support Staff to be posted in Guwahati, Assam"
   },
   {
    "key": "dic:interns-30-positions",
@@ -94,7 +66,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
+   "last_seen": "2026-12-10 12:39:43",
    "priority": true,
    "reqs": "    - Indian students enrolled at recognized universities in India who have attained a minimum of 60% marks in their most recently completed degree, or who are currently pursuing a degree program and have completed at least two years of study, are invited to apply for DIGITAL INDIA BHASHINI DIVISION (DIBD) Internship programme. The last date of application would be 15th December 2026. NUMBER OF INTERNS REQUIRED: S.NO CATEGORY/DOMAIN NO. OF INTERNS 1. Emerging Technologies (AI/ML frameworks/ Product development/ Application architecture/ Software development/Cloud services/UI/UX design/ MLOps/ DevOps/Data Analytics/Visualization/ Cloud computing/ OCR/ speech recognition/ Enterprise IT support, etc."
   },
@@ -108,7 +80,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
+   "last_seen": "2026-12-10 12:39:43",
    "priority": true,
    "reqs": "    - Recruitment of Junior Research Fellow (JRF) at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 31st December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/09/Website-Advertisement-JRF-2.pdf"
   },
@@ -122,7 +94,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
+   "last_seen": "2026-12-10 12:39:43",
    "priority": true,
    "reqs": "    - Recruitment of Project Scientist at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 11th December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/11/Webite-Advertisement.pdf"
   },
@@ -136,10 +108,10 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-09 12:17:54",
+   "last_seen": "2026-12-10 12:39:43",
    "priority": true,
    "reqs": "    - SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security."
   }
  ],
- "updated": "2026-12-09 12:17"
+ "updated": "2026-12-10 12:39"
 }

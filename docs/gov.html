@@ -163,6 +163,7 @@ header{
 .ag-notify.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:#fde68a}
 .ag-notify a{color:inherit;font-weight:700;text-decoration:underline}
 .ag-badge-dup{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
+.ag-badge-mail{background:rgba(52,211,153,.16);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
 .ag-results{display:grid;gap:var(--sp-2)}
 .ag-card{
   display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);flex-wrap:wrap;
@@ -458,7 +459,7 @@ footer a:hover{text-decoration:underline}
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
       <span>Job Agent</span>
     </button>
-    <div class="updated">Updated 2026-12-09 12:17</div>
+    <div class="updated">Updated 2026-12-10 12:39</div>
   </div>
 </header>
 <section class="stats" id="stats" aria-label="Summary statistics"></section>
@@ -516,7 +517,7 @@ footer a:hover{text-decoration:underline}
         </div>
         <div>
           <h2 id="ag-title">HirePulse Manual Job Agent</h2>
-          <p>Strict 0–2 yr · SWE &amp; Cyber Security · Posted within 45 days · Reputed companies only</p>
+          <p>Backend automatic rules: 0–2 yr · SWE &amp; Cyber Security · Posted within 45 days · Reputed companies</p>
         </div>
       </div>
       <button type="button" class="ag-close" id="ag-close" aria-label="Close Job Agent">&times;</button>
@@ -572,14 +573,14 @@ footer a:hover{text-decoration:underline}
       </div>
     </div>
     <div class="ag-foot">
-      <span>Live scan queries Greenhouse, Lever, Ashby &amp; SmartRecruiters directly in your browser.</span>
+      <span>Runs the backend Python agent when served locally (<code>--serve</code>), or scans live ATS boards directly in browser.</span>
       <a href="https://github.com/Bilalyzr/job-screener/actions/workflows/daily.yml" target="_blank" rel="noopener">Run full 59-source cloud agent on GitHub Actions →</a>
     </div>
   </div>
 </div>
 <script>
 const CUTOFF=Date.now()-45*864e5;
-const JOBS=[{"key": "nicsi:internship-programme", "company": "NIC / NICSI", "title": "NICSI Internship Programme (Software / Cyber Security / Cloud)", "location": "New Delhi, India", "url": "https://nicsi.nic.in/nicsi/internship/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 09:49:43", "priority": true, "reqs": "    - MeitY / NICSI technical internship for engineering & MCA students in Cyber Security, SOC, Cloud, and Software Engineering."}, {"key": "certin:57583db4027c", "company": "CERT-In", "title": "Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis", "location": "New Delhi, India", "url": "https://www.cert-in.org.in/PDF/Advance_Notice_CERT-In_SCB_2026_1.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis"}, {"key": "drdo:eccb4dbd35de", "company": "DRDO RAC", "title": "Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO", "location": "India", "url": "https://rac.gov.in/download/GATEpublicNotice2027.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 09:49:43", "priority": false, "reqs": "    - Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO"}, {"key": "dic:database-admin-4", "company": "DIC / Digital India", "title": "Database Admin", "location": "Delhi/NCR", "url": "https://dic.gov.in/jobs/database-admin-4/", "posted": "2026-12-02", "track": "swe", "tier": "watch", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - Create and optimize database schema, tables, views, and indexes for performance and scalability.\n    - Implement data models, data dictionaries, and database documentation.\n    - Install, configure, and maintain database management systems (DBMS) and related software\n    - Monitor database performance, troubleshoot issues, and optimize SQL queries.\n    - Implement backup and recovery procedures to ensure data availability and integrity.\n    - Develop and implement data integration solutions to transfer data between systems.\n    - Manage data migration projects, including data cleansing, transformation, and validation.\n    - Ensure compatibility and data consistency between different databases and platforms.\n    - Collaborate with software developers, data analysts, and other stakeholders to understand requirements and ensure database solutions meet business needs.\n    - Communicate"}, {"key": "dic:lead-developer-2", "company": "DIC / Digital India", "title": "Lead Developer", "location": "Delhi/NCR", "url": "https://dic.gov.in/jobs/lead-developer-2/", "posted": "2026-12-02", "track": "cyber", "tier": "watch", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - requirements into scalable technical solutions.\n    - Provide technical guidance, mentorship, and support to the development team.\n    - Conduct code reviews, enforce coding standards, and ensure high-quality deliverables.\n    - Oversee troubleshooting, debugging, performance tuning, and optimization processes.\n    - Collaborate with product managers, designers, QA teams, and stakeholders for seamless delivery.\n    - Drive the adoption of modern development practices, tools, and technologies.\n    - Manage sprint planning, task allocation, timeline tracking, and overall project coordination.\n    - Participate in architectural design discussions and contribute to technology roadmaps.\n    - Ensure documentation of system architecture, workflows, and technical solutions.\n    - Identify technical risks, propose mitigation strategies, and ensure system reliability and security."}, {"key": "cdac:88e2e9fc392d", "company": "C-DAC", "title": "Walk-In Interview for the positions of Project Manager, Senior Project Engineer, Project Engineer, Project Associate and Project Support Staff to be posted in G", "location": "Guwahati, India", "url": "https://cdac.in/index.aspx?id=pdf_hrd_sil&dynamicId=walkin-CINE-REC-2026-01.pdf", "posted": "", "track": "swe", "tier": "watch", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - Walk-In Interview for the positions of Project Manager, Senior Project Engineer, Project Engineer, Project Associate and Project Support Staff to be posted in Guwahati, Assam"}, {"key": "dic:interns-30-positions", "company": "DIC / Digital India", "title": "Interns (30 Positions)", "location": "Noida", "url": "https://dic.gov.in/jobs/interns-30-positions/", "posted": "2026-12-01", "track": "swe", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - Indian students enrolled at recognized universities in India who have attained a minimum of 60% marks in their most recently completed degree, or who are currently pursuing a degree program and have completed at least two years of study, are invited to apply for DIGITAL INDIA BHASHINI DIVISION (DIBD) Internship programme. The last date of application would be 15th December 2026. NUMBER OF INTERNS REQUIRED: S.NO CATEGORY/DOMAIN NO. OF INTERNS 1. Emerging Technologies (AI/ML frameworks/ Product development/ Application architecture/ Software development/Cloud services/UI/UX design/ MLOps/ DevOps/Data Analytics/Visualization/ Cloud computing/ OCR/ speech recognition/ Enterprise IT support, etc."}, {"key": "sets:b7a038b38e28", "company": "SETS Chennai", "title": "Recruitment of Junior Research Fellow (JRF)", "location": "Chennai, Tamil Nadu, India", "url": "https://forms.gle/ngy5NpUsG7fA6mQJ7", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - Recruitment of Junior Research Fellow (JRF) at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 31st December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/09/Website-Advertisement-JRF-2.pdf"}, {"key": "sets:5ad9ba51ae8c", "company": "SETS Chennai", "title": "Recruitment of Project Scientist", "location": "Chennai, Tamil Nadu, India", "url": "https://forms.gle/S2xMiYCQ2fZxCy9z6", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - Recruitment of Project Scientist at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 11th December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/11/Webite-Advertisement.pdf"}, {"key": "sets:stars-internship", "company": "SETS Chennai", "title": "SETS STARS Internship (Cyber Security / Cryptology / Network & Hardware Security)", "location": "Chennai, Tamil Nadu, India", "url": "https://setsindia.in/internships/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 12:17:54", "priority": true, "reqs": "    - SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security."}].filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=["BECIL", "C-DAC", "CERT-In", "CMRL (Chennai Metro)", "DIC / Digital India", "DRDO RAC", "ELCOT (TN Govt)", "ISRO", "NIC / NICSI", "SETS Chennai", "TNeGA (TN e-Gov)"],TODAY="2026-12-10",LIVE_BOARDS=[["gh", "stripe", "Stripe"], ["gh", "cloudflare", "Cloudflare"], ["gh", "elastic", "Elastic"], ["gh", "twilio", "Twilio"], ["gh", "dropbox", "Dropbox"], ["gh", "discord", "Discord"], ["gh", "netskope", "Netskope"], ["gh", "okta", "Okta"], ["gh", "pagerduty", "PagerDuty"], ["gh", "zscaler", "Zscaler"], ["gh", "datadog", "Datadog"], ["gh", "zoominfo", "ZoomInfo"], ["gh", "rubrik", "Rubrik"], ["gh", "cloudsek", "CloudSEK"], ["gh", "hackerrank", "HackerRank"], ["gh", "groww", "Groww"], ["gh", "databricks", "Databricks"], ["gh", "mongodb", "MongoDB"], ["gh", "gitlab", "GitLab"], ["gh", "airbnb", "Airbnb"], ["gh", "coinbase", "Coinbase"], ["gh", "druva", "Druva"], ["gh", "recordedfuture", "Recorded Future"], ["gh", "figma", "Figma"], ["gh", "grafanalabs", "Grafana Labs"], ["gh", "anthropic", "Anthropic"], ["gh", "roblox", "Roblox"], ["gh", "toast", "Toast"], ["gh", "adyen", "Adyen"], ["gh", "coursera", "Coursera"], ["gh", "pingidentity", "Ping Identity"], ["gh", "waymo", "Waymo"], ["gh", "fastly", "Fastly"], ["lv", "palantir", "Palantir"], ["lv", "paytm", "Paytm"], ["lv", "meesho", "Meesho"], ["lv", "cred", "CRED"], ["ab", "openai", "OpenAI"], ["ab", "snowflake", "Snowflake"], ["ab", "notion", "Notion"], ["sr", "Freshworks", "Freshworks"]];
+const JOBS=[{"key": "nicsi:internship-programme", "company": "NIC / NICSI", "title": "NICSI Internship Programme (Software / Cyber Security / Cloud)", "location": "New Delhi, India", "url": "https://nicsi.nic.in/nicsi/internship/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 09:49:43", "priority": true, "reqs": "    - MeitY / NICSI technical internship for engineering & MCA students in Cyber Security, SOC, Cloud, and Software Engineering."}, {"key": "certin:57583db4027c", "company": "CERT-In", "title": "Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis", "location": "New Delhi, India", "url": "https://www.cert-in.org.in/PDF/Advance_Notice_CERT-In_SCB_2026_1.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-10 12:39:43", "priority": true, "reqs": "    - Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis"}, {"key": "drdo:eccb4dbd35de", "company": "DRDO RAC", "title": "Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO", "location": "India", "url": "https://rac.gov.in/download/GATEpublicNotice2027.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-09 09:49:43", "priority": false, "reqs": "    - Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO"}, {"key": "dic:database-admin-4", "company": "DIC / Digital India", "title": "Database Admin", "location": "Delhi/NCR", "url": "https://dic.gov.in/jobs/database-admin-4/", "posted": "2026-12-02", "track": "swe", "tier": "watch", "first_seen": "2026-12-09", "last_seen": "2026-12-10 12:39:43", "priority": true, "reqs": "    - Create and optimize database schema, tables, views, and indexes for performance and scalability.\n    - Implement data models, data dictionaries, and database documentation.\n    - Install, configure, and maintain database management systems (DBMS) and related software\n    - Monitor database performance, troubleshoot issues, and optimize SQL queries.\n    - Implement backup and recovery procedures to ensure data availability and integrity.\n    - Develop and implement data integration solutions to transfer data between systems.\n    - Manage data migration projects, including data cleansing, transformation, and validation.\n    - Ensure compatibility and data consistency between different databases and platforms.\n    - Collaborate with software developers, data analysts, and other stakeholders to understand requirements and ensure database solutions meet business needs.\n    - Communicate"}, {"key": "dic:interns-30-positions", "company": "DIC / Digital India", "title": "Interns (30 Positions)", "location": "Noida", "url": "https://dic.gov.in/jobs/interns-30-positions/", "posted": "2026-12-01", "track": "swe", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-10 12:39:43", "priority": true, "reqs": "    - Indian students enrolled at recognized universities in India who have attained a minimum of 60% marks in their most recently completed degree, or who are currently pursuing a degree program and have completed at least two years of study, are invited to apply for DIGITAL INDIA BHASHINI DIVISION (DIBD) Internship programme. The last date of application would be 15th December 2026. NUMBER OF INTERNS REQUIRED: S.NO CATEGORY/DOMAIN NO. OF INTERNS 1. Emerging Technologies (AI/ML frameworks/ Product development/ Application architecture/ Software development/Cloud services/UI/UX design/ MLOps/ DevOps/Data Analytics/Visualization/ Cloud computing/ OCR/ speech recognition/ Enterprise IT support, etc."}, {"key": "sets:b7a038b38e28", "company": "SETS Chennai", "title": "Recruitment of Junior Research Fellow (JRF)", "location": "Chennai, Tamil Nadu, India", "url": "https://forms.gle/ngy5NpUsG7fA6mQJ7", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-10 12:39:43", "priority": true, "reqs": "    - Recruitment of Junior Research Fellow (JRF) at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 31st December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/09/Website-Advertisement-JRF-2.pdf"}, {"key": "sets:5ad9ba51ae8c", "company": "SETS Chennai", "title": "Recruitment of Project Scientist", "location": "Chennai, Tamil Nadu, India", "url": "https://forms.gle/S2xMiYCQ2fZxCy9z6", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-10 12:39:43", "priority": true, "reqs": "    - Recruitment of Project Scientist at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 11th December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/11/Webite-Advertisement.pdf"}, {"key": "sets:stars-internship", "company": "SETS Chennai", "title": "SETS STARS Internship (Cyber Security / Cryptology / Network & Hardware Security)", "location": "Chennai, Tamil Nadu, India", "url": "https://setsindia.in/internships/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-09", "last_seen": "2026-12-10 12:39:43", "priority": true, "reqs": "    - SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security."}].filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=["BECIL", "C-DAC", "CERT-In", "CMRL (Chennai Metro)", "DIC / Digital India", "DRDO RAC", "ELCOT (TN Govt)", "ISRO", "NIC / NICSI", "SETS Chennai", "TNeGA (TN e-Gov)"],TODAY="2026-12-10",LIVE_BOARDS=[["gh", "stripe", "Stripe"], ["gh", "cloudflare", "Cloudflare"], ["gh", "elastic", "Elastic"], ["gh", "twilio", "Twilio"], ["gh", "dropbox", "Dropbox"], ["gh", "discord", "Discord"], ["gh", "netskope", "Netskope"], ["gh", "okta", "Okta"], ["gh", "pagerduty", "PagerDuty"], ["gh", "zscaler", "Zscaler"], ["gh", "datadog", "Datadog"], ["gh", "zoominfo", "ZoomInfo"], ["gh", "rubrik", "Rubrik"], ["gh", "cloudsek", "CloudSEK"], ["gh", "hackerrank", "HackerRank"], ["gh", "groww", "Groww"], ["gh", "databricks", "Databricks"], ["gh", "mongodb", "MongoDB"], ["gh", "gitlab", "GitLab"], ["gh", "airbnb", "Airbnb"], ["gh", "coinbase", "Coinbase"], ["gh", "druva", "Druva"], ["gh", "recordedfuture", "Recorded Future"], ["gh", "figma", "Figma"], ["gh", "grafanalabs", "Grafana Labs"], ["gh", "anthropic", "Anthropic"], ["gh", "roblox", "Roblox"], ["gh", "toast", "Toast"], ["gh", "adyen", "Adyen"], ["gh", "coursera", "Coursera"], ["gh", "pingidentity", "Ping Identity"], ["gh", "waymo", "Waymo"], ["gh", "fastly", "Fastly"], ["lv", "palantir", "Palantir"], ["lv", "paytm", "Paytm"], ["lv", "meesho", "Meesho"], ["lv", "cred", "CRED"], ["ab", "openai", "OpenAI"], ["ab", "snowflake", "Snowflake"], ["ab", "notion", "Notion"], ["sr", "Freshworks", "Freshworks"]];
 const $=id=>document.getElementById(id);
 const ICO_STAR='<svg class="ico ico-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>';
 const ICO_PIN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
@@ -793,24 +794,31 @@ const AG_LOC_MAP={
 };
 const AG_INTERN_RE=/\b(intern|internship|interns)\b/i;
 const AG_FRESHER_RE=/(\bintern(ship|s)?\b|graduate|trainee|campus|fresher|new grad|university|entry[ -]level|apprentice|\bjunior\b|\bjr\.?\b|early\s+career|\bco-?op\b|(sde|swe|sdet|engineer|developer|analyst|scientist)\s*[- ]?(i|1|l1)\b|associate\s+(?:software\s+|security\s+|cyber\s+|qa\s+|cloud\s+|systems?\s+|data\s+|platform\s+|backend\s+|frontend\s+|full.?stack\s+)?(analyst|engineer|developer|consultant))/i;
-const AG_ENTRY_DESC_RE=/(entry[ -]level|fresher|recent graduate|new graduate|0\s*[-\u2013to]+\s*[12]\s+years?|currently\s+(pursuing|enrolled)|final year|penultimate|graduat(?:e|ing)\s+(?:in\s+)?202[5-8]|class\s+of\s+202[5-8]|no\s+prior\s+experience)/i;
+const AG_ENTRY_DESC_RE=/(entry[ -]level|fresher|recent graduate|new graduate|(?:0|1)\s*[-\u2013to]+\s*[12]\s+(?:years?|yrs?)|(?:up\s*to|max(?:imum)?(?:\s+of)?)\s*[12]\s+(?:years?|yrs?)|\b1\s*\+?\s*(?:year|yr)s?\s+(?:of\s+)?(?:[\w-]+\s+){0,4}experien|\bminimum\s+(?:of\s+)?[01]\s*\+?\s*(?:year|yr)s?\s+(?:of\s+)?experien|currently\s+(pursuing|enrolled)|final year|penultimate|graduat(?:e|ing)\s+(?:in\s+)?202[5-8]|class\s+of\s+202[5-8]|no\s+prior\s+experience)/i;
 const AG_CYBER_RE=/(security|cyber|\bsoc\b|appsec|devsecops|grc|vulnerab|threat|penetration|identity|infosec|red team|blue team|incident response|malware|\biam\b)/i;
 const AG_SWE_RE=/(software|sde|swe|backend|frontend|full.?stack|developer|programmer|application developer|android|ios|mobile|react\s+native|embedded|firmware|platform\s+engineer|systems?\s+engineer|devops|site reliability|\bsre\b|(?:ai|ml|machine\s+learning)\s+engineer)/i;
 const AG_TECH_RE=new RegExp("(?:("+AG_SWE_RE.source+")|("+AG_CYBER_RE.source+"))","i");
-const AG_SENIOR_RE=/(senior|\bsr\b|staff|principal|manager|director|\blead\b|architect|head of|\bvp\b|president|\b(ii|iii|iv|v|vi)\b|\bl\s?[2-9]\b)/i;
+const AG_SENIOR_RE=/(senior|\bsr\b|staff|principal|manager|director|\blead\b|architect|head of|\bvp\b|president|supervisor|superintendent|\b(ii|iii|iv|v|vi)\b|\bl\s?[2-9]\b|\b(?:sde|swe|sdet|engineer|developer|analyst|scientist|level)\s*[- ]?(?:[2-9]|ii|iii|iv|v|vi)\b)/i;
 const AG_EXCLUDE_RE=/(account executive|\bsales\b|business development|\bmarketing\b|recruit(er|ing)|customer success|solutions? architect|pre.?sales|partner |executive assistant|secretary|data\s+center\s+security|physical\s+security|power\s*bi|power\s+platform|pega|mulesoft|creatio|sfdc|salesforce|\bsap\b|workday|servicenow|computerized\s+system\s+validation|contact\s+cent(?:re|er)|compliance\s+specialist|finance\s+transformation|supply\s+chain\s+analytics|data\s+science\s+consultant|consultant\s+data\s+science)/i;
 const AG_NUM_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
 const AG_NOT_REQ_RE=/(?:\b(?:last|past|previous|recent)\s+|\bless\s+than\s+|\bunder\s+)$/i;
+const AG_DEGREE_OR_TIME_RE=/\b(bachelor|master|degree|diploma|b\.?\s*tech|b\.?\s*e\.?|m\.?\s*tech|m\.?\s*s\.?|phd|graduate|university|college|school|course|program|last|past|previous|recent|founded|established|history|ago|next|within\s+(?:the\s+)?(?:last|past)|less\s+than|under)\b/i;
+const AG_EXP_HINT_RE=/(experien|\bexp\b|background|track\s+record|hands[- ]on|professional|industry|relevant|minimum|at\s+least|qualifications|required|\bin\s+(?:sre|software|security|cyber|engineering|development|backend|frontend|devops|cloud|platform|infrastructure|testing|qa|data|ml|ai)|\b(?:building|developing|designing|architecting|managing|leading|working|coding|programming|deploying)\b)/i;
 const AG_YEARS_RE=/(?<![\w.\-])(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s*\(\s*\d{1,2}\s*\))?(?:\s+or\s+more)?\s*(?:\+|plus)?\s*(?:(?:-|\u2013|to)\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:\+|plus)?\s*)?(?:years?|yrs?)\b/gi;
 function agTooMuchExp(text){
   if(!text)return false;
+  const s=text.slice(0,10000);
   AG_YEARS_RE.lastIndex=0;
   let m;
-  while((m=AG_YEARS_RE.exec(text))!==null){
-    const pre=text.slice(Math.max(0,m.index-24),m.index);
-    if(AG_NOT_REQ_RE.test(pre))continue;
-    const toN=s=>!s?null:(/^\d+$/.test(s)?parseInt(s,10):AG_NUM_WORDS[s.toLowerCase()]||null);
+  while((m=AG_YEARS_RE.exec(s))!==null){
+    const rb=s.slice(Math.max(0,m.index-100),m.index);
+    const ra=s.slice(m.index+m[0].length,m.index+m[0].length+140);
+    const ctx=(ra.split(/[.;\n]/)[0]||"")+" "+(rb.split(/[.;\n]/).slice(-1)[0]||"");
+    if(AG_DEGREE_OR_TIME_RE.test(ctx)||AG_NOT_REQ_RE.test(rb))continue;
+    const toN=v=>!v?null:(/^\d+$/.test(v)?parseInt(v,10):AG_NUM_WORDS[v.toLowerCase()]||null);
     const lo=toN(m[1]),hi=toN(m[2]);
+    const standalone=(hi!==null)||/^[\s\W\d]*(?:years?|yrs?)[\s\W]*$/i.test(ctx);
+    if(!AG_EXP_HINT_RE.test(ctx)&&!standalone)continue;
     if(lo===null)continue;
     if(lo===0&&hi!==null&&hi<=2)continue;
     const req=hi!==null?Math.max(lo,hi):lo;
@@ -934,15 +942,17 @@ async function agFetchBoard(entry,signal){
 }
 function agRenderResults(items){
   if(!items.length){
-    $("ag-results").innerHTML=`<div class="empty" style="padding:20px"><h2>No live matches found</h2><p>Try broader keywords, switch Location to "Any / Global", or use the external portal links below.</p></div>`;
+    $("ag-results").innerHTML=`<div class="empty" style="padding:20px"><h2>No matching roles found</h2><p>All filters match the automatic rule (0–2 yr · SWE &amp; Cyber Security · ≤45 days · reputed companies). Try broadening your keyword or location, or check the external portal links below.</p></div>`;
     return;
   }
-  const ordered=[...items].sort((a,b)=>(a.alreadyOnPage?1:0)-(b.alreadyOnPage?1:0)||((a.tier==="watch")-(b.tier==="watch")));
+  const ordered=[...items].sort((a,b)=>(b.emailed?1:0)-(a.emailed?1:0)||(a.alreadyOnPage?1:0)-(b.alreadyOnPage?1:0)||((a.tier==="watch")-(b.tier==="watch")));
   $("ag-results").innerHTML=ordered.slice(0,80).map(j=>{
     const isInt=AG_INTERN_RE.test(j.title||"");
-    const statusBadge=j.alreadyOnPage
-      ?'<span class="badge ag-badge-dup">ALREADY ON PAGE</span>'
-      :'<span class="badge ag-badge-live">NEW · LIVE</span>';
+    const statusBadge=j.emailed
+      ?'<span class="badge ag-badge-mail">NEW · EMAILED</span>'
+      :(j.alreadyOnPage
+        ?'<span class="badge ag-badge-dup">ALREADY ON PAGE</span>'
+        :'<span class="badge ag-badge-live">NEW · LIVE</span>');
     const tierBadge=j.tier==="watch"?'<span class="badge watch">VERIFY LEVEL</span>':"";
     return `<div class="ag-card">
       <div class="ag-card-main">
@@ -1000,9 +1010,71 @@ async function agRunScan(){
   const terms=raw?raw.split(/\s+/).filter(Boolean):[];
   const trk=$("ag-trk").value;
   const type=$("ag-type").value;
-  const locFn=AG_LOC_MAP[$("ag-loc").value]||AG_LOC_MAP.india;
+  const locVal=$("ag-loc").value;
+  const locFn=AG_LOC_MAP[locVal]||AG_LOC_MAP.india;
+  const sector=document.title.includes("Government")?"gov":"priv";
+  const emailNew=$("ag-email").checked;
   agUpdatePortals();
   $("ag-notify").hidden=true;
+  $("ag-status").hidden=false;
+  $("ag-stop").hidden=false;
+  $("ag-run").disabled=true;
+  $("ag-prog").style.width="12%";
+  const started=Date.now();
+  $("ag-status-txt").textContent="Running backend Python agent across all reputed sources (0–2 yr · SWE & Cyber · ≤45d)…";
+  const timer=setInterval(()=>{
+    const sec=Math.round((Date.now()-started)/1000);
+    const pct=Math.min(92,12+Math.round(sec*0.8));
+    $("ag-prog").style.width=pct+"%";
+    $("ag-status-txt").textContent=`Backend Python agent scanning all sources (${sec}s)…`;
+  },1000);
+  try{
+    const resp=await fetch("/api/agent-scan",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({sector,query:raw,trk,type,loc:locVal,email_new:emailNew}),
+      signal:sig
+    });
+    if(resp.ok){
+      const data=await resp.json();
+      clearInterval(timer);
+      if(data&&data.ok){
+        if(Array.isArray(data.page_jobs)){
+          JOBS.splice(0,JOBS.length,...data.page_jobs);
+          render();
+        }
+        agRenderResults(data.results||[]);
+        $("ag-prog").style.width="100%";
+        $("ag-stop").hidden=true;
+        $("ag-run").disabled=false;
+        const newEmailed=data.new_emailed_count||0;
+        const newAdded=data.new_on_page_count||0;
+        const existing=data.existing_count||0;
+        $("ag-status-txt").textContent=`Backend scan done — scanned ${data.scanned} postings (${data.errors||0} errors) · ${newEmailed+newAdded} new, ${existing} already on page`;
+        if(newEmailed>0&&String(data.mail_status||"").startsWith("email: sent")){
+          agSetNotify("ok",`<span>Backend agent detected <b>${newEmailed}</b> new role(s) and sent mail (${esc(data.mail_status)})${existing?` · <b>${existing}</b> matching role(s) already existed on the page`:""}.</span>`);
+        }else if(newEmailed>0){
+          agSetNotify("warn",`<span>Backend agent detected <b>${newEmailed}</b> new role(s), mail status: ${esc(data.mail_status||"skipped")}${existing?` · <b>${existing}</b> already existed on the page`:""}.</span>`);
+        }else if(newAdded>0){
+          agSetNotify("info",`<span>Backend agent added <b>${newAdded}</b> new verify-level role(s) to the page${existing?` · <b>${existing}</b> matching role(s) already existed on the page`:""} (no new fresher/intern role to mail).</span>`);
+        }else if(existing>0){
+          agSetNotify("info",`<span>All <b>${existing}</b> matching role(s) already exist on this page — no new roles to email.</span>`);
+        }else{
+          agSetNotify("info",`<span>Backend scan completed (${data.scanned} postings checked) — no matching roles for the current filter.</span>`);
+        }
+        return;
+      }
+    }
+  }catch(e){
+    clearInterval(timer);
+    if(sig.aborted){
+      $("ag-stop").hidden=true;
+      $("ag-run").disabled=false;
+      $("ag-status-txt").textContent="Backend scan stopped.";
+      return;
+    }
+  }
+  clearInterval(timer);
   const pageKeys=new Set(JOBS.map(j=>j.key).filter(Boolean));
   const pageSigs=new Set(JOBS.map(agRoleSig));
   const seen=new Set();
@@ -1019,9 +1091,6 @@ async function agRunScan(){
   agRenderResults(results);
   const total=LIVE_BOARDS.length;
   let done=0,okBoards=0;
-  $("ag-status").hidden=false;
-  $("ag-stop").hidden=false;
-  $("ag-run").disabled=true;
   $("ag-prog").style.width="4%";
   $("ag-status-txt").textContent=`Found ${results.length} matching role(s) already on the page · scanning ${total} reputed company boards…`;
   const queue=[...LIVE_BOARDS];
