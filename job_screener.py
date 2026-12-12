@@ -1981,21 +1981,50 @@ def write_site(db, today, gov_db=None):
     return DOCS / "index.html"
 
 
+def _subproc_kw():
+    import subprocess
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    return {"creationflags": flags} if flags else {}
+
+
+def _abort_rebase_if_active():
+    import subprocess
+    if (ROOT / ".git" / "rebase-merge").exists() or (ROOT / ".git" / "rebase-apply").exists():
+        subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT),
+                       capture_output=True, text=True, timeout=30, **_subproc_kw())
+
+
+def _sync_repo():
+    import subprocess
+    _abort_rebase_if_active()
+    r = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"],
+                       cwd=str(ROOT), capture_output=True, text=True, timeout=60,
+                       **_subproc_kw())
+    out = ((r.stdout or "") + (r.stderr or "")).strip()
+    if r.returncode != 0:
+        _abort_rebase_if_active()
+        return f"sync failed: {out[:160]}"
+    return "sync ok" if "Already up to date" not in out else "already up to date"
+
+
 def push_site(today):
     import subprocess
     if not load_notify().get("site", {}).get("push"):
         return "site push: disabled (set site.push=true in mailer.json)"
+    kw = _subproc_kw()
     for args in (["git", "add", "docs"],
                  ["git", "add", "-f", "screener-state.json"],
                  ["git", "commit", "-m", f"daily log {today}"],
                  ["git", "pull", "--rebase", "--autostash", "origin", "main"],
                  ["git", "push"]):
         r = subprocess.run(args, cwd=str(ROOT), capture_output=True,
-                           text=True, timeout=120)
+                           text=True, timeout=120, **kw)
         out = (r.stdout or "") + (r.stderr or "")
         if r.returncode != 0 and "nothing to commit" not in out \
                 and "nothing added to commit" not in out \
                 and "no changes added" not in out:
+            if "pull" in args:
+                _abort_rebase_if_active()
             return f"site push: FAILED - {out.strip()[:140]}"
     return "site push: ok"
 
@@ -4003,6 +4032,64 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     }
 
 
+def _acquire_lock(lock_path):
+    """Acquire an exclusive non-blocking lock file; return handle or None."""
+    import os
+    fh = open(lock_path, "a+b")
+    try:
+        fh.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            fh.write(b"1")
+            fh.flush()
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return fh
+    except OSError:
+        fh.close()
+        return None
+
+
+def _open_scheduler_log(log_path, max_bytes=250_000, keep_bytes=100_000):
+    if log_path.exists() and log_path.stat().st_size > max_bytes:
+        tail = log_path.read_bytes()[-keep_bytes:]
+        nl = tail.find(b"\n")
+        if nl != -1:
+            tail = tail[nl + 1:]
+        log_path.write_bytes(tail)
+    return open(log_path, "a", encoding="utf-8", errors="replace", buffering=1)
+
+
+def run_scheduled():
+    import os, traceback
+    lock_fh = _acquire_lock(REPORTS / ".screener.lock")
+    if lock_fh is None:
+        return 0
+    log_fh = _open_scheduler_log(REPORTS / "scheduler.log")
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = log_fh
+    try:
+        print(f"\n=== [{now_ist().strftime('%Y-%m-%d %H:%M:%S IST')}] scheduled run started (pid={os.getpid()}) ===")
+        print("[scheduled]", _sync_repo())
+        run_screener(
+            send_mail="--no-mail" not in sys.argv,
+            push_site_flag="--no-push" not in sys.argv,
+            force_manual=False,
+        )
+        print(f"=== [{now_ist().strftime('%Y-%m-%d %H:%M:%S IST')}] scheduled run finished ===")
+        return 0
+    except Exception:
+        traceback.print_exc()
+        return 1
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+        log_fh.close()
+        lock_fh.close()
+
+
 def main():
     if "--serve" in sys.argv:
         port = 8000
@@ -4012,6 +4099,8 @@ def main():
                 port = int(sys.argv[idx + 1])
         serve_site(port=port)
         return 0
+    if "--scheduled" in sys.argv:
+        return run_scheduled()
     run_screener(
         send_mail="--no-mail" not in sys.argv,
         push_site_flag="--no-push" not in sys.argv,
