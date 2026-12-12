@@ -9,7 +9,7 @@
   "title": "Software Engineer (CPD) - Winter Intern",
   "last": "2026-11-25"
  },
- "last_mail": "2026-12-11",
+ "last_mail": "2026-12-12",
  "mailed": {
   "gh:8258201": "2026-11-12",
   "ph:R-294428": "2026-11-17",
@@ -37,7 +37,8 @@
   "del:60590944": "2026-12-10",
   "del:62024244": "2026-12-10",
   "amz:10616535": "2026-12-10",
-  "dic:interns-30-positions": "2026-12-10"
+  "dic:interns-30-positions": "2026-12-10",
+  "goog:142947946210435782": "2026-12-12"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -62,7 +63,7 @@
  "gh:6272366004": {
   "first": "2026-12-04",
   "title": "Customer Threat Advisor - Intern (Offensive)",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "gh:6200261004": {
   "first": "2026-12-04",
@@ -137,7 +138,8 @@
   "deloitte|t&t | cyber - dtp | consultant | data privacy | delhi|delhi, india": "2026-12-10",
   "deloitte|consultant | iso:27001 | delhi | cyber strategy & transformation|delhi, india": "2026-12-10",
   "amazon|software development engineer - contractor, row sc tech|gurugram, haryana, ind": "2026-12-10",
-  "dic / digital india|interns (30 positions)|noida": "2026-12-10"
+  "dic / digital india|interns (30 positions)|noida": "2026-12-10",
+  "google|software engineer, security/privacy|hyderabad, telangana, india": "2026-12-12"
  },
  "del:60941544": {
   "first": "2026-12-06",
@@ -167,22 +169,22 @@
  "wip:1378732055": {
   "first": "2026-12-06",
   "title": "SYSTEM ENGINEER L1",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "ubr:303669": {
   "first": "2026-12-08",
   "title": "Applications Developer I",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "wip:1379373655": {
   "first": "2026-12-08",
   "title": "DEVELOPER L1",
-  "last": "2026-12-08"
+  "last": "2026-12-12"
  },
  "amz:10623018": {
   "first": "2026-12-08",
   "title": "Software Dev Engineer I, Amazon University Talent Acquisition",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "del:62197844": {
   "first": "2026-12-08",
@@ -192,26 +194,31 @@
  "del:58550744": {
   "first": "2026-12-10",
   "title": "T&T- Customer - M&C - Consultant | Android Developer | Pune",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "del:60590944": {
   "first": "2026-12-10",
   "title": "T&T | Cyber - DTP | Consultant | Data Privacy | Delhi",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "del:62024244": {
   "first": "2026-12-10",
   "title": "Consultant | ISO:27001 | Delhi | Cyber Strategy & Transformation",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "amz:10616535": {
   "first": "2026-12-10",
   "title": "Software Development Engineer - Contractor, RoW SC Tech",
-  "last": "2026-12-11"
+  "last": "2026-12-12"
  },
  "wip:1379342355": {
   "first": "2026-12-11",
   "title": "DEVELOPER L1",
   "last": "2026-12-11"
+ },
+ "goog:142947946210435782": {
+  "first": "2026-12-12",
+  "title": "Software Engineer, Security/Privacy",
+  "last": "2026-12-12"
  }
 }
