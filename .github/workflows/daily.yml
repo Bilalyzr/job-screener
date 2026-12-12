@@ -2,8 +2,20 @@ name: daily-job-screener
 
 on:
   schedule:
-    # Run every 30 minutes 24/7 (offset from :00/:30 to avoid GitHub scheduler spikes)
-    - cron: "17,47 * * * *"
+    # Staggered explicit slots avoid GitHub throttling on */30 crons while
+    # covering morning IST (~08:30-10:00 even with scheduler delay) + daytime sweeps.
+    - cron: "13 22 * * *"   # 03:43 IST (with typical delay lands ~08:45 IST)
+    - cron: "41 23 * * *"   # 05:11 IST (delay backup for ~09:00 IST)
+    - cron: "19 1 * * *"    # 06:49 IST (early catch-up)
+    - cron: "37 2 * * *"    # 08:07 IST (pre-window new-job check)
+    - cron: "07 3 * * *"    # 08:37 IST (morning daily digest primary)
+    - cron: "43 3 * * *"    # 09:13 IST (morning daily digest backup)
+    - cron: "23 4 * * *"    # 09:53 IST (late-morning safety slot)
+    - cron: "17 6 * * *"    # 11:47 IST (midday sweep)
+    - cron: "47 8 * * *"    # 14:17 IST (afternoon sweep)
+    - cron: "23 11 * * *"   # 16:53 IST (evening sweep)
+    - cron: "19 14 * * *"   # 19:49 IST (late-evening sweep)
+    - cron: "41 17 * * *"   # 23:11 IST (night sweep)
   workflow_dispatch: {}     # manual/API trigger — most reliable path
 
 permissions:
@@ -24,7 +36,9 @@ jobs:
           python-version: "3.12"
 
       - name: Restore mailer config from secret
-        run: echo '${{ secrets.MAILER_JSON }}' > mailer.json
+        env:
+          MAILER_JSON: ${{ secrets.MAILER_JSON }}
+        run: python -c "import os, pathlib; pathlib.Path('mailer.json').write_text(os.environ['MAILER_JSON'], encoding='utf-8')"
 
       - name: Run the screener
         run: |
@@ -33,15 +47,23 @@ jobs:
 
       - name: Verify the mail went out
         run: |
-          grep -q "email: sent" run.log || { echo "::error::mail was not sent"; exit 1; }
+          grep -Eq "email: (sent|deferred)" run.log || { echo "::error::mail was not sent"; exit 1; }
 
       - name: Commit job log and UI updates
         run: |
           git config user.name "job-screener-bot"
           git config user.email "actions@github.com"
           git add -f screener-state.json docs/
-          git commit -m "daily log $(date -u +%F)" || echo "nothing new to commit"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "daily log $(TZ=Asia/Kolkata date +%F)"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              sleep 5
+            done
+            exit 1
+          else
+            echo "nothing new to commit"
+          fi
 
       - name: Alert on failure
         if: failure()

@@ -22,11 +22,26 @@ import sys
 import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from http.cookiejar import CookieJar
 from pathlib import Path
 import urllib.parse
+
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+DAILY_HEARTBEAT_IST = (8, 30)  # earliest IST time for "No new jobs" digest
+
+
+def now_ist():
+    return datetime.now(IST)
+
+
+def today_ist():
+    return now_ist().date()
+
+
+def ts_to_ist_date(ts):
+    return datetime.fromtimestamp(ts, tz=IST).date().isoformat()
 
 ROOT = Path(__file__).resolve().parent
 REPORTS = ROOT / "daily-reports"
@@ -299,7 +314,7 @@ def fetch_lever(site, company):
             "title": p.get("text", ""),
             "location": cats.get("location", ""),
             "url": p.get("hostedUrl", ""),
-            "posted": (datetime.fromtimestamp(created / 1000).date().isoformat()
+            "posted": (ts_to_ist_date(created / 1000)
                        if isinstance(created, (int, float)) else ""),
             "desc": "\n".join(x for x in parts if x),
         })
@@ -1806,7 +1821,7 @@ def update_db(db, matched, watch, today, state=None, active_companies=None,
               for r in by_key.values()}
     # one timestamp per run: a role's last_seen is the scan that saw it, so the
     # UI's "Latest jobs" is exactly the latest scan
-    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    stamp = now_ist().strftime("%Y-%m-%d %H:%M:%S")
     # the state file starts a fresh 'first' when a role is re-listed after its
     # old entry expired (30 days) — keep the log's recency in step with it
     for k, rec in by_key.items():
@@ -1973,6 +1988,7 @@ def push_site(today):
     for args in (["git", "add", "docs"],
                  ["git", "add", "-f", "screener-state.json"],
                  ["git", "commit", "-m", f"daily log {today}"],
+                 ["git", "pull", "--rebase", "--autostash", "origin", "main"],
                  ["git", "push"]):
         r = subprocess.run(args, cwd=str(ROOT), capture_output=True,
                            text=True, timeout=120)
@@ -2016,23 +2032,34 @@ def _parse_date(val):
     s = re.sub(r"\s+", " ", (val or "").strip())
     if not s:
         return ""
+    if re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", s):
+        try:
+            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            if dt.tzinfo is not None:
+                return dt.astimezone(IST).date().isoformat()
+        except ValueError:
+            pass
     if re.match(r"^\d{4}-\d{2}-\d{2}", s):
         return s[:10]
     low = s.lower()
+    today_d = today_ist()
     if "today" in low:
-        return date.today().isoformat()
+        return today_d.isoformat()
     if "yesterday" in low:
-        return (date.today() - timedelta(days=1)).isoformat()
+        return (today_d - timedelta(days=1)).isoformat()
     m = re.search(r"(\d+)\+?\s+days?\s+ago", low)
     if m:
-        return (date.today() - timedelta(days=int(m.group(1)))).isoformat()
+        return (today_d - timedelta(days=int(m.group(1)))).isoformat()
     for fmt in ("%B %d, %Y", "%b %d, %Y", "%d-%b-%Y", "%m/%d/%Y", "%m/%d/%y"):
         try:
             return datetime.strptime(s, fmt).date().isoformat()
         except ValueError:
             pass
     try:
-        return parsedate_to_datetime(s).date().isoformat()
+        dt = parsedate_to_datetime(s)
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(IST)
+        return dt.date().isoformat()
     except Exception:
         return ""
 
@@ -2095,7 +2122,7 @@ def fetch_google():
                     "title": it[1] or "",
                     "location": locs,
                     "url": f"https://www.google.com/about/careers/applications/jobs/results/{jid}",
-                    "posted": (datetime.fromtimestamp(ts).date().isoformat()
+                    "posted": (ts_to_ist_date(ts)
                                if isinstance(ts, (int, float)) else ""),
                     "desc": strip_html("\n".join(parts)),
                 })
@@ -2133,7 +2160,7 @@ def fetch_microsoft():
                 "title": p.get("name", ""),
                 "location": "; ".join(p.get("locations") or []),
                 "url": f"https://apply.careers.microsoft.com{p.get('positionUrl', '')}",
-                "posted": (datetime.fromtimestamp(ts).date().isoformat()
+                "posted": (ts_to_ist_date(ts)
                            if isinstance(ts, (int, float)) else ""),
                 "desc": "",
             })
@@ -2166,7 +2193,7 @@ def fetch_amazon():
         ("category[]=operations-it-support-engineering", 100),
     ]
     seen, out = set(), []
-    cutoff = date.today().toordinal() - MAX_POST_AGE_DAYS
+    cutoff = today_ist().toordinal() - MAX_POST_AGE_DAYS
     for q, cap in queries:
         for offset in range(0, cap, 100):
             raw = fetch(
@@ -2313,36 +2340,75 @@ def fetch_uber():
 
 
 def fetch_capgemini():
-    """Capgemini India public jobs JSON API."""
+    """Capgemini India public jobs via WordPress LLM jobs index API."""
+    base = "https://www.capgemini.com/wp-json/llm/v1/jobs?country_code=en-in&size=50"
+    hdrs = {"Accept": "application/json"}
+    non_exp_ids = set()
+    try:
+        non_exp = json.loads(fetch(
+            f"{base}&experience_level=Students/Graduates,Professionals&page=1",
+            headers=hdrs))
+        for j in non_exp.get("items") or []:
+            if j.get("id"):
+                non_exp_ids.add(str(j["id"]))
+        for p in range(2, min(int(non_exp.get("total_pages") or 1), 10) + 1):
+            for j in json.loads(fetch(
+                    f"{base}&experience_level=Students/Graduates,Professionals&page={p}",
+                    headers=hdrs)).get("items") or []:
+                if j.get("id"):
+                    non_exp_ids.add(str(j["id"]))
+    except Exception:
+        pass
+    first = json.loads(fetch(f"{base}&page=1", headers=hdrs))
+    total_pages = min(int(first.get("total_pages") or 1), 25)
+    pages_items = [first.get("items") or []]
+    if total_pages > 1:
+        def _page(p):
+            return json.loads(fetch(f"{base}&page={p}", headers=hdrs)).get("items") or []
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            pages_items.extend(ex.map(_page, range(2, total_pages + 1)))
     seen, out = set(), []
-    for page in range(1, 6):
-        data = json.loads(fetch(
-            f"https://www.capgemini.com/wp-json/macs/v1/jobs?country=en-in&size=200&page={page}",
-            headers={"Accept": "application/json"}))
-        items = data.get("data") or []
-        if not items:
-            break
+    for items in pages_items:
         for j in items:
             jid = str(j.get("id") or "")
             if not jid or jid in seen:
                 continue
             seen.add(jid)
-            exp_lvl = j.get("experience_level") or ""
-            desc = j.get("description_stripped") or strip_html(j.get("description", ""))
-            if exp_lvl and "experienced" in exp_lvl.lower() and not FRESHER_TITLE.search(j.get("title", "")):
+            title = j.get("title", "")
+            if jid not in non_exp_ids and not FRESHER_TITLE.search(title):
                 continue
             out.append({
                 "key": f"cap:{jid}",
                 "company": "Capgemini",
-                "title": j.get("title", ""),
+                "title": title,
                 "location": j.get("location") or "India",
-                "url": j.get("apply_job_url") or j.get("wp_url") or "",
-                "posted": (j.get("indexed_at") or j.get("updated_at") or "")[:10],
-                "desc": desc,
+                "url": j.get("html_url") or "",
+                "posted": "",
+                "desc": "",
+                "_llm": j.get("llm_url") or "",
             })
-        if len(seen) >= (data.get("count") or 0) or len(items) < 200:
-            break
     return out
+
+
+def capgemini_detail(job):
+    """Fetch full JD, canonical apply URL, and date for a Capgemini role."""
+    llm_url = job.pop("_llm", None)
+    if not llm_url:
+        return job
+    try:
+        det = json.loads(fetch(llm_url, headers={"Accept": "application/json"}, retries=1))
+        if det.get("apply_url") or det.get("canonical_url"):
+            job["url"] = det.get("apply_url") or det.get("canonical_url")
+        posted = _parse_date(det.get("date_published") or det.get("last_updated") or "")
+        if posted:
+            job["posted"] = posted
+        job["desc"] = strip_html(det.get("content") or det.get("summary") or "")
+        exp_lvl = (det.get("experience_level") or "").lower()
+        if "experienced" in exp_lvl and not FRESHER_TITLE.search(job.get("title", "")):
+            job["_experienced"] = True
+    except Exception:
+        pass
+    return job
 
 
 def fetch_zoho():
@@ -2727,7 +2793,7 @@ def fetch_infosys():
                 "title": (doc.get("title") or [""])[0] if isinstance(doc.get("title"), list) else (doc.get("title") or ""),
                 "location": loc,
                 "url": f"https://digitalcareers.infosys.com/infosys/global-careers/{slug}",
-                "posted": (datetime.fromtimestamp(ts_sec).date().isoformat()
+                "posted": (ts_to_ist_date(ts_sec)
                            if isinstance(ts_sec, (int, float)) else ""),
                 "desc": strip_html("\n".join(doc.get("summary") or [])),
             })
@@ -3068,7 +3134,7 @@ def fetch_sets():
     """SETS Chennai (Taramani) cybersecurity & software research jobs + STARS internship."""
     out = []
     html = fetch("https://setsindia.in/careers/", timeout=12, retries=1).decode("utf-8", "replace")
-    today_d = date.today()
+    today_d = today_ist()
     for card in html.split('<div class="career_box row">')[1:]:
         h4 = re.search(r"<h4>(.*?)</h4>", card, re.S | re.I)
         if not h4:
@@ -3162,7 +3228,7 @@ def fetch_cmrl():
     """Chennai Metro Rail Limited (CMRL) job notifications."""
     out, seen = [], set()
     html = fetch("https://chennaimetrorail.org/job-notifications/", timeout=12, retries=1).decode("utf-8", "replace")
-    today_d = date.today()
+    today_d = today_ist()
     for href in re.findall(r'href=["\']([^"\']*(?:Employment|Notification)[^"\']*\.pdf)["\']', html, re.I):
         if re.search(r"cancellation|addendum|final|result|selected", href, re.I):
             continue
@@ -3273,7 +3339,7 @@ def is_recent(job, max_age_days=MAX_POST_AGE_DAYS):
     if not posted:
         return True
     try:
-        return (date.today() - date.fromisoformat(posted)).days <= max_age_days
+        return (today_ist() - date.fromisoformat(posted)).days <= max_age_days
     except ValueError:
         return True
 
@@ -3516,9 +3582,38 @@ def serve_site(port=8000):
     srv.serve_forever()
 
 
+def _keep_recent_dates(mapping, min_ord):
+    out = {}
+    for k, v in (mapping or {}).items():
+        try:
+            if date.fromisoformat(str(v)[:10]).toordinal() >= min_ord:
+                out[k] = v
+        except ValueError:
+            pass
+    return out
+
+
+def _mail_action(all_new_mail, state, now_dt, *, send_mail=True, force_manual=False):
+    """Decide whether to send digest/alert mail or skip cleanly."""
+    if not send_mail:
+        return "skip", "mail skipped (--no-mail)"
+    if force_manual and not all_new_mail:
+        return "skip", "no new roles (all matching roles already exist on the page)"
+    if all_new_mail:
+        return "send", ""
+    today = now_dt.date().isoformat()
+    if state.get("last_mail") == today:
+        return "skip", "email: sent earlier today (skipping duplicate)"
+    if (now_dt.hour, now_dt.minute) < DAILY_HEARTBEAT_IST:
+        return "skip", "email: deferred (before 08:30 IST morning digest window; no new jobs)"
+    return "send", ""
+
+
 def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
-    today = date.today().isoformat()
-    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    now_dt = now_ist()
+    today_d = now_dt.date()
+    today = today_d.isoformat()
+    now = now_dt.strftime("%Y-%m-%d %H:%M")
     all_jobs, errors, failed_companies = [], [], set()
 
     with ThreadPoolExecutor(max_workers=6) as ex:
@@ -3609,6 +3704,8 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                     detail_futs.append(ex.submit(publicis_sapient_detail, j))
                 elif k.startswith("tcs:") and tcs_op:
                     detail_futs.append(ex.submit(tcs_detail, j, tcs_op))
+                elif k.startswith("cap:"):
+                    detail_futs.append(ex.submit(capgemini_detail, j))
             for fu in as_completed(detail_futs):
                 fu.result()
         for j in items:
@@ -3617,8 +3714,10 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
 
     _enrich_details(matched)
 
-    # drop roles whose full JD turns out to ask for more than MAX_YEARS
-    matched = [j for j in matched if not wants_experience(j)]
+    # drop roles whose full JD is stale or asks for more than MAX_YEARS
+    for j in matched:
+        j.pop("_experienced", None)
+    matched = [j for j in matched if is_recent(j) and not wants_experience(j)]
 
     # watch tier: India tech roles without an explicit fresher marker.
     # Logged in the UI (never mailed); the JD check drops roles asking for
@@ -3630,7 +3729,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     # Cap watch detail fetches per company so one large board doesn't starve others
     per_cmp, watch_to_enrich = {}, []
     for j in watch:
-        if j["key"].startswith(("gh:", "sr:", "ms:", "ps:", "tcs:", "acc:")):
+        if j["key"].startswith(("gh:", "sr:", "ms:", "ps:", "tcs:", "acc:", "cap:")):
             cnt = per_cmp.get(j["company"], 0)
             if cnt < 10:
                 per_cmp[j["company"]] = cnt + 1
@@ -3640,9 +3739,13 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     _enrich_details(watch_to_enrich)
     promoted, kept = [], []
     for j in watch:
-        if wants_experience(j):
+        exp_tagged = j.pop("_experienced", False)
+        if not is_recent(j) or wants_experience(j):
             continue
-        (promoted if is_fresher(j) else kept).append(j)
+        if is_fresher(j):
+            promoted.append(j)
+        elif not exp_tagged:
+            kept.append(j)
     matched = _dedupe_jobs(matched + promoted)
     watch = _dedupe_jobs(kept, {_role_sig(j["company"], j["title"], j.get("location", ""))
                                for j in matched})
@@ -3678,7 +3781,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
             state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             state = {}
-    for j in matched:
+    for j in matched + gov_matched:
         k = j["key"]
         if k not in state:
             state[k] = {"first": today, "title": j["title"]}
@@ -3686,10 +3789,18 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
         else:
             j["is_new"] = False
         state[k]["last"] = today
-    horizon = date.today().toordinal() - 30
-    state = {k: v for k, v in state.items()
-             if not (isinstance(v, dict) and "last" in v)   # keep markers (last_mail, mailed)
-             or date.fromisoformat(v["last"]).toordinal() >= horizon}
+    horizon = today_d.toordinal() - max(30, GOV_MAX_POST_AGE_DAYS)
+    kept_state = {}
+    for k, v in state.items():
+        if not (isinstance(v, dict) and "last" in v):
+            kept_state[k] = v
+            continue
+        try:
+            if date.fromisoformat(str(v["last"])[:10]).toordinal() >= horizon:
+                kept_state[k] = v
+        except ValueError:
+            pass
+    state = kept_state
     STATE_FILE.write_text(json.dumps(state, indent=1), encoding="utf-8")
 
     # skill radar over matched JD text
@@ -3729,8 +3840,8 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
            f"**Total postings scanned:** {len(all_jobs)}  |  "
            f"**India fresher-tech matches:** {len(matched)} "
            f"({len(new_cyber)+len(new_swe)+len(new_other)} new)\n"]
-    if errors:
-        rep.append(f"> ⚠️ Source errors today: {'; '.join(errors)}\n")
+    if errors or gov_errors:
+        rep.append(f"> ⚠️ Source errors today: {'; '.join(errors + gov_errors)}\n")
     rep.append("---\n## 🛡️ Cyber Security — NEW\n" + (block(new_cyber) or "_None today._\n"))
     rep.append("\n## 💻 Software Engineering — NEW\n" + (block(new_swe) or "_None today._\n"))
     if new_other:
@@ -3811,7 +3922,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
         if r.get("key") in mailed
     }
     # mail-worthy = never mailed (by key or role signature) AND first seen within 3 days
-    _recent = date.today().toordinal() - 3
+    _recent = today_d.toordinal() - 3
 
     def _mailworthy(j):
         sig = _role_sig(j["company"], j["title"], j.get("location", ""))
@@ -3829,16 +3940,10 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     all_new_mail = new_jobs + gov_new
     subject, body, html_body = build_digest_email(
         today, new_jobs, gov_new, len(matched), len(gov_matched))
-    mail_status = "skipped"
-    if not send_mail:
-        mail_status = "mail skipped (--no-mail)"
-        print("[screener]", mail_status)
-    elif force_manual and not all_new_mail:
-        mail_status = "no new roles (all matching roles already exist on the page)"
-        print("[screener]", mail_status)
-    elif not all_new_mail and state.get("last_mail") == today:
-        # already notified today and nothing unmailed — stay quiet
-        mail_status = "email: sent earlier today (skipping duplicate)"
+    action, mail_status = _mail_action(
+        all_new_mail, state, now_dt, send_mail=send_mail, force_manual=force_manual
+    )
+    if action == "skip":
         print("[screener]", mail_status)
     else:
         try:
@@ -3847,12 +3952,9 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
             print("[screener]", result)
             if result.startswith("email: sent"):
                 state["last_mail"] = today
-                horizon = date.today().toordinal() - 30
-                state["mailed"] = {k: v for k, v in mailed.items()
-                                   if date.fromisoformat(v).toordinal() >= horizon}
-                sig_horizon = date.today().toordinal() - MAX_POST_AGE_DAYS
-                state["mailed_sigs"] = {k: v for k, v in mailed_sigs.items()
-                                        if date.fromisoformat(v).toordinal() >= sig_horizon}
+                mail_horizon = today_d.toordinal() - max(30, GOV_MAX_POST_AGE_DAYS + 15)
+                state["mailed"] = _keep_recent_dates(mailed, mail_horizon)
+                state["mailed_sigs"] = _keep_recent_dates(mailed_sigs, mail_horizon)
                 for j in all_new_mail:
                     state["mailed"][j["key"]] = today
                     state["mailed_sigs"][_role_sig(j["company"], j["title"], j.get("location", ""))] = today
@@ -3875,7 +3977,10 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
 
     print(f"[screener] scanned={len(all_jobs)} matched={len(matched)} "
           f"new={len(new_cyber)+len(new_swe)+len(new_other)} "
-          f"errors={len(errors)}")
+          f"mail_new={len(all_new_mail)} "
+          f"errors={len(errors)} gov_errors={len(gov_errors)}")
+    if errors or gov_errors:
+        print("[screener] source_errors:", "; ".join(errors + gov_errors))
     print(f"[screener] report: {out}")
     for j in matched:
         mark = "*" if j["is_new"] else " "
