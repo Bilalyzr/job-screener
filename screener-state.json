@@ -38,7 +38,8 @@
   "del:62024244": "2026-12-10",
   "amz:10616535": "2026-12-10",
   "dic:interns-30-positions": "2026-12-10",
-  "goog:142947946210435782": "2026-12-12"
+  "goog:142947946210435782": "2026-12-12",
+  "drdo:eccb4dbd35de": "2026-12-12"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -139,7 +140,8 @@
   "deloitte|consultant | iso:27001 | delhi | cyber strategy & transformation|delhi, india": "2026-12-10",
   "amazon|software development engineer - contractor, row sc tech|gurugram, haryana, ind": "2026-12-10",
   "dic / digital india|interns (30 positions)|noida": "2026-12-10",
-  "google|software engineer, security/privacy|hyderabad, telangana, india": "2026-12-12"
+  "google|software engineer, security/privacy|hyderabad, telangana, india": "2026-12-12",
+  "drdo rac|requirement of valid gate score for direct recruitment of scientist 'b' (group a gazetted) post in defence research & development service (drds) cadre of drdo|india": "2026-12-12"
  },
  "del:60941544": {
   "first": "2026-12-06",
@@ -244,6 +246,11 @@
  "sets:stars-internship": {
   "first": "2026-12-12",
   "title": "SETS STARS Internship (Cyber Security / Cryptology / Network & Hardware Security)",
+  "last": "2026-12-12"
+ },
+ "drdo:eccb4dbd35de": {
+  "first": "2026-12-12",
+  "title": "Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO",
   "last": "2026-12-12"
  }
 }
