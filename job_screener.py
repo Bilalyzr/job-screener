@@ -29,7 +29,7 @@ from pathlib import Path
 import urllib.parse
 
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
-DAILY_HEARTBEAT_IST = (8, 30)  # earliest IST time for "No new jobs" digest
+DAILY_HEARTBEAT_IST = (5, 50)  # earliest IST time for "No new jobs" digest (6:00 AM window)
 
 
 def now_ist():
@@ -1995,16 +1995,20 @@ def _abort_rebase_if_active():
 
 
 def _sync_repo():
-    import subprocess
-    _abort_rebase_if_active()
-    r = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"],
-                       cwd=str(ROOT), capture_output=True, text=True, timeout=60,
-                       **_subproc_kw())
-    out = ((r.stdout or "") + (r.stderr or "")).strip()
-    if r.returncode != 0:
+    import subprocess, time
+    out = ""
+    for attempt in range(2):
         _abort_rebase_if_active()
-        return f"sync failed: {out[:160]}"
-    return "sync ok" if "Already up to date" not in out else "already up to date"
+        r = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"],
+                           cwd=str(ROOT), capture_output=True, text=True, timeout=60,
+                           **_subproc_kw())
+        out = ((r.stdout or "") + (r.stderr or "")).strip()
+        if r.returncode == 0:
+            return "sync ok" if "Already up to date" not in out else "already up to date"
+        _abort_rebase_if_active()
+        if attempt == 0:
+            time.sleep(5)
+    return f"sync failed: {out[:160]}"
 
 
 def push_site(today):
@@ -3634,7 +3638,7 @@ def _mail_action(all_new_mail, state, now_dt, *, send_mail=True, force_manual=Fa
     if state.get("last_mail") == today:
         return "skip", "email: sent earlier today (skipping duplicate)"
     if (now_dt.hour, now_dt.minute) < DAILY_HEARTBEAT_IST:
-        return "skip", "email: deferred (before 08:30 IST morning digest window; no new jobs)"
+        return "skip", "email: deferred (before 05:50 IST morning digest window; no new jobs)"
     return "send", ""
 
 

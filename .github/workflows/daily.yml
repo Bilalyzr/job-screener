@@ -3,19 +3,19 @@ name: daily-job-screener
 on:
   schedule:
     # Staggered explicit slots avoid GitHub throttling on */30 crons while
-    # covering morning IST (~08:30-10:00 even with scheduler delay) + daytime sweeps.
-    - cron: "13 22 * * *"   # 03:43 IST (with typical delay lands ~08:45 IST)
-    - cron: "41 23 * * *"   # 05:11 IST (delay backup for ~09:00 IST)
-    - cron: "19 1 * * *"    # 06:49 IST (early catch-up)
-    - cron: "37 2 * * *"    # 08:07 IST (pre-window new-job check)
-    - cron: "07 3 * * *"    # 08:37 IST (morning daily digest primary)
-    - cron: "43 3 * * *"    # 09:13 IST (morning daily digest backup)
-    - cron: "23 4 * * *"    # 09:53 IST (late-morning safety slot)
+    # targeting early morning 06:00 IST (00:30 UTC, even with scheduler delay) + daytime sweeps.
+    - cron: "13 20 * * *"   # 01:43 IST (with typical delay lands ~05:45 IST)
+    - cron: "41 21 * * *"   # 03:11 IST (delay backup for ~06:00 IST)
+    - cron: "19 22 * * *"   # 03:49 IST (delay backup for ~06:00 IST)
+    - cron: "43 23 * * *"   # 05:13 IST (early morning / delay lands ~06:00 IST)
+    - cron: "23 0 * * *"    # 05:53 IST (06:00 AM IST primary)
+    - cron: "47 0 * * *"    # 06:17 IST (06:00 AM IST backup)
+    - cron: "19 1 * * *"    # 06:49 IST (early morning safety)
+    - cron: "13 3 * * *"    # 08:43 IST (mid-morning check)
     - cron: "17 6 * * *"    # 11:47 IST (midday sweep)
     - cron: "47 8 * * *"    # 14:17 IST (afternoon sweep)
     - cron: "23 11 * * *"   # 16:53 IST (evening sweep)
-    - cron: "19 14 * * *"   # 19:49 IST (late-evening sweep)
-    - cron: "41 17 * * *"   # 23:11 IST (night sweep)
+    - cron: "19 14 * * *"   # 19:49 IST (night sweep)
   workflow_dispatch: {}     # manual/API trigger — most reliable path
 
 permissions:
