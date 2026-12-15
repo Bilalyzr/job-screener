@@ -41,7 +41,8 @@
   "goog:142947946210435782": "2026-12-12",
   "drdo:eccb4dbd35de": "2026-12-12",
   "amz:10627794": "2026-12-14",
-  "cap:586560-en_GB+sap_btp": "2026-12-15"
+  "cap:586560-en_GB+sap_btp": "2026-12-15",
+  "isro:ce4230c121c2": "2026-12-15"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -145,7 +146,8 @@
   "google|software engineer, security/privacy|hyderabad, telangana, india": "2026-12-12",
   "drdo rac|requirement of valid gate score for direct recruitment of scientist 'b' (group a gazetted) post in defence research & development service (drds) cadre of drdo|india": "2026-12-12",
   "amazon|sde i intern, amazon university talent acquisition|bengaluru, karnataka, ind": "2026-12-14",
-  "capgemini|layer 1 developer i 8 to 12 years i bengaluru|bangalore": "2026-12-15"
+  "capgemini|layer 1 developer i 8 to 12 years i bengaluru|bangalore": "2026-12-15",
+  "isro|advt no. nesac/rmt-temp/wi-03/2026 dated: 15.12.2026: recruitment to the temporary positions of project scientist-c, research scientist, junior research fellow,|india": "2026-12-15"
  },
  "del:60941544": {
   "first": "2026-12-06",
@@ -265,6 +267,11 @@
  "cap:586560-en_GB+sap_btp": {
   "first": "2026-12-15",
   "title": "LAYER 1 DEVELOPER I 8 TO 12 YEARS I BENGALURU",
+  "last": "2026-12-15"
+ },
+ "isro:ce4230c121c2": {
+  "first": "2026-12-15",
+  "title": "Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow,",
   "last": "2026-12-15"
  }
 }
