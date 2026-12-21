@@ -43,7 +43,8 @@
   "amz:10627794": "2026-12-14",
   "cap:586560-en_GB+sap_btp": "2026-12-15",
   "isro:ce4230c121c2": "2026-12-15",
-  "ab:41d2a8ca-5bcc-4e83-9076-f5cf7473da67": "2026-12-16"
+  "ab:41d2a8ca-5bcc-4e83-9076-f5cf7473da67": "2026-12-16",
+  "gh:6251277004": "2026-12-21"
  },
  "gh:8130876": {
   "first": "2026-10-28",
@@ -149,7 +150,8 @@
   "amazon|sde i intern, amazon university talent acquisition|bengaluru, karnataka, ind": "2026-12-14",
   "capgemini|layer 1 developer i 8 to 12 years i bengaluru|bangalore": "2026-12-15",
   "isro|advt no. nesac/rmt-temp/wi-03/2026 dated: 15.12.2026: recruitment to the temporary positions of project scientist-c, research scientist, junior research fellow,|india": "2026-12-15",
-  "snowflake|cloud devops engineer|in-pune": "2026-12-16"
+  "snowflake|cloud devops engineer|in-pune": "2026-12-16",
+  "cloudsek|security researcher - intern|bengaluru, karnataka, india": "2026-12-21"
  },
  "del:60941544": {
   "first": "2026-12-06",
@@ -285,5 +287,10 @@
   "first": "2026-12-17",
   "title": "Consultant | ISO:27001 | Delhi | Cyber Strategy & Transformation",
   "last": "2026-12-17"
+ },
+ "gh:6251277004": {
+  "first": "2026-12-21",
+  "title": "Security Researcher - Intern",
+  "last": "2026-12-21"
  }
 }
