@@ -10,7 +10,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": true,
    "reqs": "    - MeitY / NICSI technical internship for engineering & MCA students in Cyber Security, SOC, Cloud, and Software Engineering."
   },
@@ -24,7 +24,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": true,
    "reqs": "    - Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis"
   },
@@ -52,7 +52,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": true,
    "reqs": "    - Recruitment of Junior Research Fellow (JRF) at SETS Chennai (Society for Electronic Transactions and Security, Taramani, Chennai — Cyber Security, Cryptology & Software R&D). Last date: 31st December 2026 till 6 PM. Notification PDF: https://setsindia.in/wp-content/uploads/2026/09/Website-Advertisement-JRF-2.pdf"
   },
@@ -66,7 +66,7 @@
    "track": "cyber",
    "tier": "fresher",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": true,
    "reqs": "    - SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security."
   },
@@ -80,7 +80,7 @@
    "track": "swe",
    "tier": "fresher",
    "first_seen": "2026-12-15",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": false,
    "reqs": "    - Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow, Project Assocaite-II and Project Associate-I."
   },
@@ -94,7 +94,7 @@
    "track": "cyber",
    "tier": "watch",
    "first_seen": "2026-12-19",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": true,
    "reqs": "    - Application Security/ VAPT Engineer\n    - Conduct VAPT of Web Applications, REST APIs, Android and iOS applications.- Identify and exploit vulnerabilities such as IDOR/BOLA, XSS, SQLi, SSRF, CSRF, RCE, authentication bypass, privilege escalation, and business lo…\n    -  Perform Android and iOS security assessments, including reverse engineering and static/dynamic analysis.\n    -  Assess and bypass mobile security controls, including root/jailbreak detection, emulator detection, SSL pinning, anti-tampering, and RASP.\n    -  Perform authentication, authorization, session management and API security assessments.\n    - Utilize AI-assisted tools for source code analysis, vulnerability identification, secure code review, and security testing.\n    - Perform SAST and DAST assessments and validate identified vulnerabilities manually.\n    - Prepare detailed VAPT reports with PoCs, risk ratings, business impact, and remediation recommendations."
   },
@@ -108,10 +108,24 @@
    "track": "swe",
    "tier": "watch",
    "first_seen": "2026-12-19",
-   "last_seen": "2026-12-19 00:32:36",
+   "last_seen": "2026-12-23 23:28:03",
    "priority": true,
    "reqs": "    - The last date for receipt of applications is 27.12.26.\n    - Senior Full Stack Developer – React, Python & Node.js\n    - Full Stack Developer – React, Python & Node.js\n    - NeGD is looking for a hands-on Full Stack Developer to join its AIDLC Commons Team and contribute to developing reusable software components, application frameworks, common services, and AI-enabled development solutions.\n    - The candidate will work closely with senior developers, architects, and AI engineers to build standardised components that can be reused across multiple government application development projects.\n    - Download Detailed Notification\n    - Click Here (255 KB PDF)\n    - About National e-Governance Division (NeGD)"
+  },
+  {
+   "key": "dic:cloud-cum-devops-engineer",
+   "company": "DIC / Digital India",
+   "title": "Cloud cum DevOps Engineer",
+   "location": "Delhi/NCR",
+   "url": "https://dic.gov.in/jobs/cloud-cum-devops-engineer/",
+   "posted": "2026-12-23",
+   "track": "swe",
+   "tier": "fresher",
+   "first_seen": "2026-12-23",
+   "last_seen": "2026-12-23 23:28:03",
+   "priority": true,
+   "reqs": "    - Bachelor’s degree in Computer Science, Information Technology, or a related field.\n    - Approximately 1 year of relevant experience in cloud infrastructure, AWS\n    - administration, DevOps, system administration, or a related technical role.\n    - Basic understanding of AWS cloud services and cloud infrastructure concepts.\n    - Familiarity with Git, CI/CD concepts, Linux commands, and application deployment processes.\n    - Basic knowledge of Docker, scripting, and Infrastructure as Code concepts is desirable.\n    - AWS certification, such as AWS Certified Cloud Practitioner or AWS Certified Solutions Architect – Associate, will be an added advantage.\n    - Experience supporting government projects, citizen-facing digital platforms, or publicsector applications will be an added advantage."
   }
  ],
- "updated": "2026-12-19 00:32"
+ "updated": "2026-12-23 23:28"
 }
