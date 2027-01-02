@@ -18,7 +18,11 @@ import hashlib
 import json
 import re
 import html as htmllib
+import shutil
+import socket
+import subprocess
 import sys
+import time
 import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -65,7 +69,7 @@ GREENHOUSE_BOARDS = {
     "druva": "Druva", "recordedfuture": "Recorded Future", "figma": "Figma",
     "grafanalabs": "Grafana Labs", "anthropic": "Anthropic",
     "roblox": "Roblox", "toast": "Toast", "adyen": "Adyen",
-    "coursera": "Coursera", "pingidentity": "Ping Identity",
+    "pingidentity": "Ping Identity",
     "waymo": "Waymo", "fastly": "Fastly",
 }
 PHENOM_SITES = {
@@ -94,11 +98,11 @@ DOCS = ROOT / "docs"
 PWC_RSS = "https://careers.pwc.com/sitemap-index.xml"
 
 # ------------------------------------------------------------- filters -----
-INDIA = re.compile(r"(india|bangalore|bengaluru|hyderabad|chennai|pune|mumbai|"
+INDIA = re.compile(r"\b(india|bangalore|bengaluru|hyderabad|chennai|pune|mumbai|"
                    r"gurugram|gurgaon|noida|mohali|ahmedabad|kolkata|delhi|"
                    r"kochi|trivandrum|thiruvananthapuram|coimbatore|jaipur|indore|"
                    r"nagpur|bhubanesh?war|mysor?e|mysuru|chandigarh|mangalor?e|"
-                   r"mangaluru|visakhapatnam|vadodara)", re.I)
+                   r"mangaluru|visakhapatnam|vadodara)\b", re.I)
 FRESHER_TITLE = re.compile(
     r"(\bintern(ship|s)?\b|graduate|trainee|campus|fresher|new grad|university|"
     r"entry[ -]level|apprentice|\bjunior\b|\bjr\.?\b|early\s+career|\bco-?op\b|"
@@ -193,11 +197,17 @@ def fetch(url, rng=None, timeout=25, retries=2, data=None, headers=None, opener=
         hdrs["Range"] = f"bytes=0-{rng}"
     req = urllib.request.Request(url, data=data, headers=hdrs)
     last: Exception = RuntimeError(f"failed to fetch {url}")
-    for _ in range(retries + 1):
+    for attempt in range(retries + 1):
         try:
             open_fn = opener.open if opener else urllib.request.urlopen
             with open_fn(req, timeout=timeout) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 401, 403, 404, 410):
+                raise
+            if e.code == 429 and attempt < retries:
+                time.sleep(1.5 * (attempt + 1))
         except Exception as e:  # noqa: BLE001 - one bad source must not kill run
             last = e
     raise last
@@ -392,7 +402,7 @@ def smartrecruiters_detail(site, job):
 
 # ------------------------------------------------------------ phenom -------
 def fetch_phenom(site_name, base):
-    jobs = []
+    jobs, seen_ids = [], set()
     idx = fetch(f"{base}/sitemap_index.xml").decode("utf-8", "replace")
     maps = re.findall(r"<loc>([^<]+sitemap\d+\.xml)</loc>", idx)
     urls = re.findall(r"<loc>([^<]+/job/[^<]+)</loc>", idx) if not maps else []
@@ -401,16 +411,54 @@ def fetch_phenom(site_name, base):
         urls += re.findall(r"<loc>([^<]+/job/[^<]+)</loc>", xml)
     # pre-filter on URL slug to avoid fetching all pages
     for u in urls:
+        jid = u.split("/job/")[1].split("/")[0]
         slug = u.rsplit("/job/", 1)[1].split("/", 1)[1] if "/job/" in u else ""
         norm = slug.replace("-", " ").lower()
-        if TECH.search(norm) and not SENIOR.search(norm):
-            jobs.append({"key": f"ph:{u.split('/job/')[1].split('/')[0]}",
+        if jid not in seen_ids and TECH.search(norm) and not SENIOR.search(norm):
+            seen_ids.add(jid)
+            jobs.append({"key": f"ph:{jid}",
                          "company": site_name.title(), "title": "",
                          "location": "", "url": u, "posted": "",
                          "desc": "", "_fetch": True})
+    if site_name.lower() == "mastercard":
+        for frm in range(0, 60, 10):
+            try:
+                sr_html = fetch(
+                    f"{base}/search-results?keywords=&p=ChIJkbeSa_BfYzARphNChaFPjNc&location=India&from={frm}&s=1",
+                    timeout=20, retries=1,
+                ).decode("utf-8", "replace")
+                m = re.search(r"phApp\.ddo\s*=\s*(\{.*?\});", sr_html, re.S)
+                if not m:
+                    break
+                batch = ((json.loads(m.group(1)).get("eagerLoadRefineSearch") or {}).get("data") or {}).get("jobs") or []
+                if not batch:
+                    break
+                for item in batch:
+                    jid = str(item.get("reqId") or item.get("jobId") or "")
+                    title = item.get("title") or ""
+                    if not jid or jid in seen_ids or not title:
+                        continue
+                    if not (TECH.search(title) and not SENIOR.search(title) and not EXCLUDE.search(title)):
+                        continue
+                    seen_ids.add(jid)
+                    slug = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-")
+                    loc = item.get("cityStateCountry") or item.get("location") or ""
+                    if isinstance(item.get("multi_location"), list) and item["multi_location"]:
+                        loc = "; ".join(dict.fromkeys([loc, *item["multi_location"]])) if loc else "; ".join(item["multi_location"])
+                    jobs.append({
+                        "key": f"ph:{jid}",
+                        "company": site_name.title(),
+                        "title": title,
+                        "location": loc,
+                        "url": f"{base}/job/{jid}/{slug}",
+                        "posted": (item.get("postedDate") or "")[:10],
+                        "desc": strip_html(item.get("descriptionTeaser") or ""),
+                    })
+            except Exception:
+                break
     def detail(j):
         try:
-            raw = fetch(j["url"], rng=90000).decode("utf-8", "replace")
+            raw = fetch(j["url"], rng=180000).decode("utf-8", "replace")
             for b in re.findall(
                     r'<script type="application/ld\+json">(.*?)</script>', raw, re.S):
                 try:
@@ -418,15 +466,19 @@ def fetch_phenom(site_name, base):
                 except Exception:
                     continue
                 if isinstance(d, dict) and d.get("@type") == "JobPosting":
-                    j["title"] = d.get("title", "")
+                    j["title"] = d.get("title", "") or j["title"]
                     jl = d.get("jobLocation", [])
                     jl = jl if isinstance(jl, list) else [jl]
-                    j["location"] = "; ".join(
+                    loc = "; ".join(
                         f"{l.get('address', {}).get('addressLocality','')}, "
                         f"{l.get('address', {}).get('addressCountry','')}".strip(", ")
                         for l in jl if isinstance(l, dict))
-                    j["posted"] = (d.get("datePosted") or "")[:10]
-                    j["desc"] = strip_html(d.get("description", ""))
+                    if loc:
+                        j["location"] = loc
+                    if d.get("datePosted"):
+                        j["posted"] = d["datePosted"][:10]
+                    if d.get("description"):
+                        j["desc"] = strip_html(d.get("description", ""))
                     break
         except Exception:
             pass
@@ -1178,7 +1230,7 @@ footer a:hover{text-decoration:underline}
           <button type="button" class="ag-chip" data-q="cyber security" data-t="all">Cyber Security</button>
           <button type="button" class="ag-chip" data-q="python backend" data-t="all">Backend / Python</button>
           <button type="button" class="ag-chip" data-q="frontend react" data-t="all">Frontend / React</button>
-          <button type="button" class="ag-chip" data-q="data analyst ml" data-t="all">Data / ML</button>
+          <button type="button" class="ag-chip" data-q="machine learning" data-t="all">Data / ML</button>
         </div>
         <div class="ag-actions">
           <button type="submit" class="btn" id="ag-run">Run Live Agent Search</button>
@@ -1204,6 +1256,7 @@ footer a:hover{text-decoration:underline}
   </div>
 </div>
 <script>
+const SECTOR="__SECTOR__";
 const CUTOFF=Date.now()-__CUTOFF_DAYS__*864e5;
 const JOBS=__DATA__.filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=__SOURCES__,TODAY="__TODAY__",LIVE_BOARDS=__LIVE_BOARDS__;
 const $=id=>document.getElementById(id);
@@ -1415,7 +1468,7 @@ const AG_LOC_MAP={
   hyderabad:l=>/\\bhyderabad\\b/i.test(l),
   pune:l=>/\\bpune\\b/i.test(l),
   ncr:l=>/\\b(delhi|ncr|gurugram|gurgaon|noida)\\b/i.test(l),
-  remote:l=>/\\bremote\\b/i.test(l)
+  remote:l=>/\\bremote\\b/i.test(l)&&(AG_INDIA_RE.test(l)||/\\b(anywhere|global|worldwide|apac)\\b/i.test(l))
 };
 const AG_INTERN_RE=/\\b(intern|internship|interns)\\b/i;
 const AG_FRESHER_RE=/(\\bintern(ship|s)?\\b|graduate|trainee|campus|fresher|new grad|university|entry[ -]level|apprentice|\\bjunior\\b|\\bjr\\.?\\b|early\\s+career|\\bco-?op\\b|(sde|swe|sdet|engineer|developer|analyst|scientist)\\s*[- ]?(i|1|l1)\\b|associate\\s+(?:software\\s+|security\\s+|cyber\\s+|qa\\s+|cloud\\s+|systems?\\s+|data\\s+|platform\\s+|backend\\s+|frontend\\s+|full.?stack\\s+)?(analyst|engineer|developer|consultant))/i;
@@ -1451,13 +1504,17 @@ function agTooMuchExp(text){
   }
   return false;
 }
+function agDayOrd(s){
+  const m=/^(\\d{4})-(\\d{2})-(\\d{2})/.exec(s||"");
+  return m?Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):null;
+}
+const TODAY_ORD=agDayOrd(TODAY);
 function agIsRecent(j){
-  const d=(j.posted||j.first_seen||"").slice(0,10);
-  if(!d)return true;
-  const ts=Date.parse(d);
-  return Number.isNaN(ts)||ts>=CUTOFF;
+  const d=agDayOrd(j.posted||j.first_seen||"");
+  return d===null||TODAY_ORD===null||(TODAY_ORD-d)<=__CUTOFF_DAYS__;
 }
 let agCtrl=null;
+let agBackendActive=false;
 function agUpdatePortals(){
   const raw=($("ag-q").value||"").trim()||($("ag-trk").value==="cyber"?"cyber security":"software engineer");
   const type=$("ag-type").value;
@@ -1485,10 +1542,15 @@ function agMatches(job,terms,trk,type,locFn){
   const t=job.title||"",l=job.location||"",d=job.desc||job.reqs||"";
   if(!agIsRecent(job))return false;
   if(!locFn(l+" "+t))return false;
-  if(AG_EXCLUDE_RE.test(t)||AG_SENIOR_RE.test(t))return false;
-  if(trk==="swe"&&!AG_SWE_RE.test(t))return false;
-  else if(trk==="cyber"&&!AG_CYBER_RE.test(t))return false;
-  else if(trk==="all"&&!AG_TECH_RE.test(t))return false;
+  if(SECTOR==="gov"){
+    if(trk==="swe"&&job.track&&job.track!=="swe")return false;
+    else if(trk==="cyber"&&job.track&&job.track!=="cyber")return false;
+  }else{
+    if(AG_EXCLUDE_RE.test(t)||AG_SENIOR_RE.test(t))return false;
+    if(trk==="swe"&&!AG_SWE_RE.test(t))return false;
+    else if(trk==="cyber"&&!AG_CYBER_RE.test(t))return false;
+    else if(trk==="all"&&!AG_TECH_RE.test(t))return false;
+  }
   if(type==="intern"&&!AG_INTERN_RE.test(t))return false;
   if(type==="job"&&AG_INTERN_RE.test(t))return false;
   if(agTooMuchExp(t)||agTooMuchExp(d))return false;
@@ -1550,7 +1612,10 @@ async function agFetchBoard(entry,signal){
       const r=await fetch(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(site)}`,{signal:ctrl.signal});
       if(!r.ok)return[];
       const data=await r.json();
-      return (data.jobs||[]).map(p=>({key:"ab:"+p.id,company,title:p.title||"",location:p.location||"",url:p.jobUrl||"",posted:(p.publishedAt||"").slice(0,10),desc:p.descriptionPlain||"",live:true}));
+      return (data.jobs||[]).map(p=>{
+        const locs=[p.location||"",...((p.secondaryLocations||[]).map(s=>s&&s.location||""))].filter(Boolean);
+        return{key:"ab:"+p.id,company,title:p.title||"",location:locs.join(", "),url:p.jobUrl||"",posted:(p.publishedAt||"").slice(0,10),desc:p.descriptionPlain||"",live:true};
+      });
     }
     if(kind==="sr"){
       const r=await fetch(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(site)}/postings?limit=100`,{signal:ctrl.signal});
@@ -1637,7 +1702,7 @@ async function agRunScan(){
   const type=$("ag-type").value;
   const locVal=$("ag-loc").value;
   const locFn=AG_LOC_MAP[locVal]||AG_LOC_MAP.india;
-  const sector=document.title.includes("Government")?"gov":"priv";
+  const sector=SECTOR;
   const emailNew=$("ag-email").checked;
   agUpdatePortals();
   $("ag-notify").hidden=true;
@@ -1653,6 +1718,7 @@ async function agRunScan(){
     $("ag-prog").style.width=pct+"%";
     $("ag-status-txt").textContent=`Backend Python agent scanning all sources (${sec}s)…`;
   },1000);
+  agBackendActive=true;
   try{
     const resp=await fetch("/api/agent-scan",{
       method:"POST",
@@ -1660,9 +1726,10 @@ async function agRunScan(){
       body:JSON.stringify({sector,query:raw,trk,type,loc:locVal,email_new:emailNew}),
       signal:sig
     });
+    clearInterval(timer);
+    agBackendActive=false;
     if(resp.ok){
       const data=await resp.json();
-      clearInterval(timer);
       if(data&&data.ok){
         if(Array.isArray(data.page_jobs)){
           JOBS.splice(0,JOBS.length,...data.page_jobs);
@@ -1689,9 +1756,18 @@ async function agRunScan(){
         }
         return;
       }
+    }else if(resp.status===409||resp.status>=500){
+      const errData=await resp.json().catch(()=>({}));
+      $("ag-stop").hidden=true;
+      $("ag-run").disabled=false;
+      $("ag-prog").style.width="0%";
+      $("ag-status-txt").textContent=errData.error||`Backend error (HTTP ${resp.status}).`;
+      agSetNotify("warn",`<span>${esc(errData.error||`Backend scan failed (HTTP ${resp.status}).`)}</span>`);
+      return;
     }
   }catch(e){
     clearInterval(timer);
+    agBackendActive=false;
     if(sig.aborted){
       $("ag-stop").hidden=true;
       $("ag-run").disabled=false;
@@ -1700,6 +1776,7 @@ async function agRunScan(){
     }
   }
   clearInterval(timer);
+  agBackendActive=false;
   const pageKeys=new Set(JOBS.map(j=>j.key).filter(Boolean));
   const pageSigs=new Set(JOBS.map(agRoleSig));
   const seen=new Set();
@@ -1715,6 +1792,16 @@ async function agRunScan(){
   JOBS.filter(j=>agMatches(j,terms,trk,type,locFn)).forEach(j=>addItem({...j,live:false}));
   agRenderResults(results);
   const total=LIVE_BOARDS.length;
+  if(!total){
+    $("ag-prog").style.width="100%";
+    $("ag-stop").hidden=true;
+    $("ag-run").disabled=false;
+    $("ag-status-txt").textContent=`Filtered ${results.length} tracked role(s) on this page (run locally via --serve for live ${SECTOR==="gov"?"government portal":"full-source"} refresh).`;
+    if(results.length){
+      agSetNotify("info",`<span>Showing <b>${results.length}</b> tracked role(s) matching your query. Run <code>python job_screener.py --serve</code> to scan live portals directly.</span>`);
+    }
+    return;
+  }
   let done=0,okBoards=0;
   $("ag-prog").style.width="4%";
   $("ag-status-txt").textContent=`Found ${results.length} matching role(s) already on the page · scanning ${total} reputed company boards…`;
@@ -1726,11 +1813,11 @@ async function agRunScan(){
       const batch=await agFetchBoard(entry,sig);
       done++;
       if(batch.length)okBoards++;
-      let candidates=batch.filter(j=>agMatches(j,terms,trk,type,locFn));
+      let candidates=batch.filter(j=>agMatches(j,[],trk,type,locFn));
       if((kind==="gh"||kind==="sr")&&candidates.length){
         await Promise.all(candidates.map(j=>agFetchDetail(kind,site,j,sig)));
-        candidates=candidates.filter(j=>!agTooMuchExp(j.desc));
       }
+      candidates=candidates.filter(j=>agMatches(j,terms,trk,type,locFn));
       let added=false;
       candidates.forEach(j=>{
         if(addItem(j))added=true;
@@ -1761,8 +1848,15 @@ function agOpen(){
   agUpdatePortals();
   setTimeout(()=>$("ag-q").focus(),30);
 }
-function agClose(){
+function agCancelScan(){
   if(agCtrl)agCtrl.abort();
+  if(agBackendActive){
+    agBackendActive=false;
+    fetch("/api/agent-cancel",{method:"POST"}).catch(()=>{});
+  }
+}
+function agClose(){
+  agCancelScan();
   $("agent-modal").hidden=true;
 }
 $("agent-open").addEventListener("click",agOpen);
@@ -1770,7 +1864,7 @@ $("ag-close").addEventListener("click",agClose);
 $("agent-modal").addEventListener("click",e=>{if(e.target===$("agent-modal"))agClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("agent-modal").hidden)agClose();});
 $("ag-form").addEventListener("submit",agRunScan);
-$("ag-stop").addEventListener("click",()=>{if(agCtrl)agCtrl.abort();});
+$("ag-stop").addEventListener("click",agCancelScan);
 ["ag-q","ag-trk","ag-type","ag-loc"].forEach(id=>$(id).addEventListener("input",agUpdatePortals));
 document.querySelectorAll(".ag-chip").forEach(c=>c.addEventListener("click",()=>{
   $("ag-q").value=c.dataset.q||"";
@@ -1919,6 +2013,7 @@ def _render_page(jobs, sources, updated, today, *, title, tagline,
     priv_attr = 'class="sector-tab on" aria-current="page"' if priv_active else 'class="sector-tab"'
     gov_attr = 'class="sector-tab"' if priv_active else 'class="sector-tab on" aria-current="page"'
     return (INDEX_TMPL
+            .replace("__SECTOR__", "priv" if priv_active else "gov")
             .replace("__TITLE__", title)
             .replace("__TAGLINE__", tagline)
             .replace("__PRIV_TAB_ATTR__", priv_attr)
@@ -1934,7 +2029,7 @@ def _render_page(jobs, sources, updated, today, *, title, tagline,
             .replace("__PRIORITY__", json.dumps(priority_list, ensure_ascii=False))
             .replace("__DATA__", json.dumps(jobs, ensure_ascii=False))
             .replace("__SOURCES__", json.dumps(sources, ensure_ascii=False))
-            .replace("__LIVE_BOARDS__", json.dumps(_live_boards(), ensure_ascii=False))
+            .replace("__LIVE_BOARDS__", json.dumps(_live_boards() if priv_active else [], ensure_ascii=False))
             .replace("__UPDATED__", updated)
             .replace("__TODAY__", today))
 
@@ -1982,55 +2077,209 @@ def write_site(db, today, gov_db=None):
 
 
 def _subproc_kw():
-    import subprocess
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     return {"creationflags": flags} if flags else {}
 
 
+def _git(args, timeout=60):
+    try:
+        r = subprocess.run(["git", *args], cwd=str(ROOT),
+                           capture_output=True, text=True, timeout=timeout,
+                           **_subproc_kw())
+        return r.returncode, ((r.stdout or "") + (r.stderr or "")).strip()
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return 1, str(exc)
+
+
 def _abort_rebase_if_active():
-    import subprocess
-    if (ROOT / ".git" / "rebase-merge").exists() or (ROOT / ".git" / "rebase-apply").exists():
-        subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT),
-                       capture_output=True, text=True, timeout=30, **_subproc_kw())
+    rm = ROOT / ".git" / "rebase-merge"
+    ra = ROOT / ".git" / "rebase-apply"
+    if rm.exists() or ra.exists():
+        _git(["rebase", "--abort"], timeout=30)
+        # Corrupted rebase directories (e.g. missing head-name) leave rebase-merge behind
+        if rm.exists() or ra.exists():
+            shutil.rmtree(rm, ignore_errors=True)
+            shutil.rmtree(ra, ignore_errors=True)
+            _git(["reset", "--merge"], timeout=30)
+
+
+def _is_generated_path(path):
+    p = path.strip().replace("\\", "/")
+    return p == "screener-state.json" or p.startswith("docs/")
+
+
+def _only_generated_divergence():
+    rc, diff_out = _git(["diff", "--name-only", "origin/main..HEAD"], timeout=30)
+    if rc != 0:
+        return False
+    files = [line for line in diff_out.splitlines() if line.strip()]
+    if files and not all(_is_generated_path(f) for f in files):
+        return False
+    rc2, log_out = _git(["log", "--format=%s", "origin/main..HEAD"], timeout=30)
+    if rc2 != 0:
+        return False
+    msgs = [line for line in log_out.splitlines() if line.strip()]
+    return all(m.startswith("daily log ") for m in msgs)
+
+
+def _working_tree_only_generated():
+    rc, st_out = _git(["status", "--porcelain"], timeout=30)
+    if rc != 0:
+        return False
+    for line in st_out.splitlines():
+        if not line.strip():
+            continue
+        path = line[3:].split(" -> ")[-1].strip().strip('"')
+        if not _is_generated_path(path):
+            return False
+    return True
+
+
+def _merge_state_dicts(base, overlay):
+    merged = dict(base or {})
+    for k, v in (overlay or {}).items():
+        if k in ("mailed", "mailed_sigs") and isinstance(v, dict):
+            cur = dict(merged.get(k) or {})
+            for mk, mv in v.items():
+                if mk not in cur or str(mv) > str(cur[mk]):
+                    cur[mk] = mv
+            merged[k] = cur
+        elif k == "last_mail":
+            if str(v or "") > str(merged.get("last_mail") or ""):
+                merged["last_mail"] = v
+        elif isinstance(v, dict) and isinstance(merged.get(k), dict):
+            c = dict(merged[k])
+            if str(v.get("last", "")) >= str(c.get("last", "")):
+                c["last"] = v.get("last", c.get("last", ""))
+            if str(v.get("first", "")) and (not c.get("first") or str(v["first"]) < str(c["first"])):
+                c["first"] = v["first"]
+            merged[k] = c
+        else:
+            merged[k] = v
+    return merged
+
+
+def _read_origin_state():
+    rc, raw = _git(["show", "origin/main:screener-state.json"], timeout=30)
+    if rc == 0 and raw:
+        try:
+            return json.loads(raw)
+        except Exception:
+            pass
+    return {}
 
 
 def _sync_repo():
-    import subprocess, time
     out = ""
     for attempt in range(2):
         _abort_rebase_if_active()
-        r = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"],
-                           cwd=str(ROOT), capture_output=True, text=True, timeout=60,
-                           **_subproc_kw())
-        out = ((r.stdout or "") + (r.stderr or "")).strip()
-        if r.returncode == 0:
+        local_state = {}
+        cleaned_dirty = False
+        if _working_tree_only_generated():
+            rc_st, st_out = _git(["status", "--porcelain"], timeout=30)
+            if rc_st == 0 and st_out.strip():
+                if STATE_FILE.exists():
+                    try:
+                        local_state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                    except Exception:
+                        local_state = {}
+                _git(["checkout", "--", "docs", "screener-state.json"], timeout=30)
+                cleaned_dirty = True
+        rc, out = _git(["pull", "--rebase", "--autostash", "origin", "main"], timeout=60)
+        if rc == 0:
+            if cleaned_dirty and local_state and STATE_FILE.exists():
+                try:
+                    cur_state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                    merged = _merge_state_dicts(cur_state, local_state)
+                    STATE_FILE.write_text(json.dumps(merged, indent=1), encoding="utf-8")
+                except Exception:
+                    pass
             return "sync ok" if "Already up to date" not in out else "already up to date"
         _abort_rebase_if_active()
+        if "Could not resolve host" not in out and _only_generated_divergence() and _working_tree_only_generated():
+            if not local_state and STATE_FILE.exists():
+                try:
+                    local_state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                except Exception:
+                    local_state = {}
+            rc_f, _ = _git(["fetch", "origin", "main"], timeout=60)
+            if rc_f == 0:
+                rc_r, _ = _git(["reset", "--hard", "origin/main"], timeout=30)
+                if rc_r == 0:
+                    origin_state = {}
+                    if STATE_FILE.exists():
+                        try:
+                            origin_state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                        except Exception:
+                            origin_state = {}
+                    merged = _merge_state_dicts(origin_state, local_state)
+                    if merged:
+                        STATE_FILE.write_text(json.dumps(merged, indent=1), encoding="utf-8")
+                    return "sync ok (reconciled generated logs)"
         if attempt == 0:
             time.sleep(5)
     return f"sync failed: {out[:160]}"
 
 
 def push_site(today):
-    import subprocess
     if not load_notify().get("site", {}).get("push"):
         return "site push: disabled (set site.push=true in mailer.json)"
-    kw = _subproc_kw()
-    for args in (["git", "add", "docs"],
-                 ["git", "add", "-f", "screener-state.json"],
-                 ["git", "commit", "-m", f"daily log {today}"],
-                 ["git", "pull", "--rebase", "--autostash", "origin", "main"],
-                 ["git", "push"]):
-        r = subprocess.run(args, cwd=str(ROOT), capture_output=True,
-                           text=True, timeout=120, **kw)
-        out = (r.stdout or "") + (r.stderr or "")
-        if r.returncode != 0 and "nothing to commit" not in out \
-                and "nothing added to commit" not in out \
-                and "no changes added" not in out:
-            if "pull" in args:
-                _abort_rebase_if_active()
-            return f"site push: FAILED - {out.strip()[:140]}"
-    return "site push: ok"
+    _abort_rebase_if_active()
+    for args in (["add", "docs"], ["add", "-f", "screener-state.json"]):
+        rc, out = _git(args, timeout=120)
+        if rc != 0:
+            return f"site push: FAILED - {out[:140]}"
+    rc_diff, _ = _git(["diff", "--cached", "--quiet"], timeout=30)
+    if rc_diff != 0:
+        rc_c, out_c = _git(["commit", "-m", f"daily log {today}"], timeout=120)
+        if rc_c != 0 and "nothing to commit" not in out_c:
+            return f"site push: FAILED - {out_c[:140]}"
+
+    for attempt in range(2):
+        rc_p, out_p = _git(["pull", "--rebase", "--autostash", "origin", "main"], timeout=120)
+        if rc_p != 0:
+            _abort_rebase_if_active()
+            # Resolve generated-file conflicts by replaying our fresh docs + merged state onto origin/main
+            if _only_generated_divergence() and _working_tree_only_generated():
+                doc_files = {p.name: p.read_bytes() for p in DOCS.iterdir() if p.is_file()} if DOCS.exists() else {}
+                local_state = {}
+                if STATE_FILE.exists():
+                    try:
+                        local_state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                    except Exception:
+                        local_state = {}
+                rc_f, out_f = _git(["fetch", "origin", "main"], timeout=60)
+                if rc_f != 0:
+                    return f"site push: FAILED - {out_f[:140]}"
+                origin_state = _read_origin_state()
+                rc_r, out_r = _git(["reset", "--hard", "origin/main"], timeout=30)
+                if rc_r != 0:
+                    return f"site push: FAILED - {out_r[:140]}"
+                DOCS.mkdir(exist_ok=True)
+                for name, raw in doc_files.items():
+                    (DOCS / name).write_bytes(raw)
+                merged = _merge_state_dicts(origin_state, local_state)
+                STATE_FILE.write_text(json.dumps(merged, indent=1), encoding="utf-8")
+                _git(["add", "docs"], timeout=60)
+                _git(["add", "-f", "screener-state.json"], timeout=60)
+                rc_d2, _ = _git(["diff", "--cached", "--quiet"], timeout=30)
+                if rc_d2 != 0:
+                    rc_c2, out_c2 = _git(["commit", "-m", f"daily log {today}"], timeout=60)
+                    if rc_c2 != 0:
+                        return f"site push: FAILED - {out_c2[:140]}"
+            else:
+                return f"site push: FAILED - {out_p[:140]}"
+        rc_ahead, ahead_out = _git(["rev-list", "--count", "origin/main..HEAD"], timeout=30)
+        if rc_ahead == 0 and ahead_out.strip() == "0":
+            return "site push: nothing new to commit"
+        rc_push, out_push = _git(["push"], timeout=120)
+        if rc_push == 0:
+            return "site push: ok"
+        if attempt == 0 and ("rejected" in out_push or "non-fast-forward" in out_push or "fetch first" in out_push):
+            time.sleep(3)
+            continue
+        return f"site push: FAILED - {out_push[:140]}"
+    return "site push: FAILED - retry limit exceeded"
 
 
 # ------------------------------------------------------------------ pwc -----
@@ -2261,25 +2510,73 @@ def fetch_amazon():
     return out
 
 
+def _find_atlassian_jobs(obj):
+    if isinstance(obj, list) and obj and isinstance(obj[0], dict) and "title" in (obj[0].get("fields") or {}):
+        return obj
+    if isinstance(obj, dict):
+        for v in obj.values():
+            r = _find_atlassian_jobs(v)
+            if r:
+                return r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = _find_atlassian_jobs(v)
+            if r:
+                return r
+    return None
+
+
 def fetch_atlassian():
-    """Atlassian Careers public listings JSON."""
-    items = json.loads(fetch(
-        "https://www.atlassian.com/endpoint/careers/listings",
-        headers={"Accept": "application/json"}))
+    """Atlassian Careers via SSR jobs gallery payload (plus optional iCIMS JD)."""
+    raw_html = fetch("https://www.atlassian.com/company/careers/all-jobs", timeout=25).decode("utf-8", "replace")
+    m = re.search(
+        r"window\._uniformPreloadedComposition\s*=\s*(\{.*?\})\s*(?:;|</script>|\n\s*window\.)",
+        raw_html, re.S,
+    )
+    items = []
+    if m:
+        comp = json.loads(m.group(1))
+        items = _find_atlassian_jobs(comp) or []
     out = []
-    for j in items:
-        pjp = j.get("portalJobPost") or {}
-        parts = [strip_html(j.get(k, "")) for k in (
-            "qualifications", "responsibilities", "overview")]
+    for entry in items:
+        f = entry.get("fields") or {}
+        jid = str(f.get("id") or (entry.get("sys") or {}).get("id") or "")
+        title = f.get("title") or ""
+        if not jid or not title:
+            continue
+        loc = "; ".join(f.get("locations") or [])
+        meta_desc = " ".join(x for x in (f.get("category"), f.get("type")) if x)
         out.append({
-            "key": f"atl:{j['id']}",
+            "key": f"atl:{jid}",
             "company": "Atlassian",
-            "title": j.get("title", ""),
-            "location": "; ".join(j.get("locations") or []),
-            "url": j.get("applyUrl") or pjp.get("portalUrl", ""),
-            "posted": (pjp.get("updatedDate") or "")[:10],
-            "desc": "\n".join(x for x in parts if x),
+            "title": title,
+            "location": loc,
+            "url": f"https://www.atlassian.com/company/careers/details/{jid}",
+            "posted": "",
+            "desc": meta_desc,
+            "_apply": f.get("applyUrl") or "",
         })
+
+    def _enrich(j):
+        ap = j.pop("_apply", "")
+        if not ap or not (INDIA.search(j["location"]) and TECH.search(j["title"]) and not SENIOR.search(j["title"])):
+            return j
+        try:
+            iframe_url = ap.split("?", 1)[0] + "?in_iframe=1"
+            raw_d = fetch(iframe_url, timeout=8, retries=0).decode("utf-8", "replace")
+            d = _extract_jsonld_job(raw_d)
+            if d:
+                if d.get("datePosted"):
+                    j["posted"] = d["datePosted"][:10]
+                if d.get("description"):
+                    j["desc"] = strip_html(d["description"])
+        except Exception:
+            pass
+        return j
+
+    if out:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            out = list(ex.map(_enrich, out))
     return out
 
 
@@ -2605,6 +2902,9 @@ def fetch_tcs():
                 "desc": ", ".join(j.get("skills") or []),
             })
         page += 1
+    if out:
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            out = list(ex.map(lambda j: tcs_detail(j, op), out[:20]))
     return out
 
 
@@ -2742,9 +3042,10 @@ def accenture_detail(job):
     if not ep:
         return job
     try:
+        time.sleep(0.5)
         raw = fetch(
             f"https://accenture.wd103.myworkdayjobs.com/wday/cxs/accenture/AccentureCareers{ep}",
-            headers={"Accept": "application/json"}, retries=0)
+            headers={"Accept": "application/json"}, retries=1)
         ji = (json.loads(raw) or {}).get("jobPostingInfo") or {}
         if ji.get("externalUrl"):
             job["url"] = ji["externalUrl"]
@@ -3038,7 +3339,7 @@ def fetch_nicsi():
 
 def fetch_becil():
     """BECIL (Govt. of India Enterprise) current recruitment notices."""
-    html = fetch("https://www.becil.com/", timeout=12, retries=1).decode("utf-8", "replace")
+    html = fetch("https://www.becil.com/", timeout=30, retries=1).decode("utf-8", "replace")
     seen, out = set(), []
     for href, raw_txt in re.findall(r'<a[^>]+href=["\']([^"\']*sites/default/files/[^"\']+\.pdf)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
         txt = _clean_text(raw_txt)
@@ -3496,11 +3797,20 @@ def _filter_agent_records(records, *, query="", trk="all", role_type="all", loc=
     return out
 
 
+class ScanCancelled(Exception):
+    pass
+
+
 def serve_site(port=8000):
     import threading
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+    class _HTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = True
+
     scan_lock = threading.Lock()
+    cancel_lock = threading.Lock()
+    active_cancel = {"ev": None}
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
@@ -3515,18 +3825,48 @@ def serve_site(port=8000):
             self.wfile.write(raw)
 
         def do_POST(self):
+            if self.path == "/api/agent-cancel":
+                with cancel_lock:
+                    if active_cancel["ev"] is not None:
+                        active_cancel["ev"].set()
+                self._send_json(200, {"ok": True})
+                return
+
             if self.path == "/api/agent-scan":
+                if not scan_lock.acquire(blocking=False):
+                    self._send_json(409, {
+                        "ok": False,
+                        "error": "A backend scan is already running — please wait a moment and try again.",
+                    })
+                    return
+                cancel_ev = threading.Event()
+                with cancel_lock:
+                    active_cancel["ev"] = cancel_ev
                 try:
                     length = int(self.headers.get("Content-Length", "0"))
                     data = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
                     sector = data.get("sector") or "priv"
                     email_new = bool(data.get("email_new", True))
-                    with scan_lock:
-                        res = run_screener(
-                            send_mail=email_new,
-                            push_site_flag=False,
-                            force_manual=True,
-                        )
+                    query = data.get("query") or ""
+                    trk = data.get("trk") or "all"
+                    role_type = data.get("type") or "all"
+                    loc = data.get("loc") or "india"
+
+                    state_before = {}
+                    if STATE_FILE.exists():
+                        try:
+                            state_before = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                        except Exception:
+                            state_before = {}
+                    prev_mailed = state_before.get("mailed") if isinstance(state_before.get("mailed"), dict) else {}
+                    prev_mailed_sigs = state_before.get("mailed_sigs") if isinstance(state_before.get("mailed_sigs"), dict) else {}
+
+                    res = run_screener(
+                        send_mail=False,
+                        push_site_flag=False,
+                        force_manual=True,
+                        cancel_event=cancel_ev,
+                    )
                     if sector == "gov":
                         records = list(res["gov_db"].get("jobs", []))
                         prev_keys = res["prev_gov_keys"]
@@ -3535,28 +3875,64 @@ def serve_site(port=8000):
                         records = list(res["db"].get("jobs", []))
                         prev_keys = res["prev_priv_keys"]
                         prev_sigs = res["prev_priv_sigs"]
-                    emailed_keys = (
-                        {j["key"] for j in res["all_new_mail"]}
-                        if res["mail_status"].startswith("email: sent")
-                        else set()
-                    )
-                    new_mail_keys = {j["key"] for j in res["all_new_mail"]}
+
                     annotated = []
                     for r in records:
                         sig = _role_sig(r.get("company", ""), r.get("title", ""), r.get("location", ""))
                         on_page = (r.get("key") in prev_keys) or (sig in prev_sigs)
                         item = dict(r)
                         item["alreadyOnPage"] = on_page
-                        item["emailed"] = r.get("key") in emailed_keys
-                        item["isNewMailCandidate"] = r.get("key") in new_mail_keys
+                        item["emailed"] = False
+                        item["isNewMailCandidate"] = (
+                            not on_page
+                            and r.get("tier") != "watch"
+                            and r.get("key") not in prev_mailed
+                            and sig not in prev_mailed_sigs
+                        )
                         annotated.append(item)
+
                     filtered = _filter_agent_records(
                         annotated,
-                        query=data.get("query") or "",
-                        trk=data.get("trk") or "all",
-                        role_type=data.get("type") or "all",
-                        loc=data.get("loc") or "india",
+                        query=query,
+                        trk=trk,
+                        role_type=role_type,
+                        loc=loc,
                     )
+                    existing_count = sum(1 for r in filtered if r.get("alreadyOnPage"))
+                    to_email = [r for r in filtered if r.get("isNewMailCandidate")]
+                    mail_status = "no new roles (all matching roles already exist on the page)"
+                    if email_new and to_email:
+                        subject, body, html_body = build_manual_agent_email(
+                            query or "(all)", to_email, existing_count
+                        )
+                        try:
+                            mail_status = send_email(subject, body, html_body=html_body)
+                        except Exception as exc:
+                            mail_status = f"email failed: {exc}"
+                        if mail_status.startswith("email: sent"):
+                            today_str = today_ist().isoformat()
+                            state_now = {}
+                            if STATE_FILE.exists():
+                                try:
+                                    state_now = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+                                except Exception:
+                                    state_now = {}
+                            m_dict = state_now.get("mailed") if isinstance(state_now.get("mailed"), dict) else {}
+                            ms_dict = state_now.get("mailed_sigs") if isinstance(state_now.get("mailed_sigs"), dict) else {}
+                            emailed_set = set()
+                            for j in to_email:
+                                m_dict[j["key"]] = today_str
+                                ms_dict[_role_sig(j.get("company", ""), j.get("title", ""), j.get("location", ""))] = today_str
+                                emailed_set.add(j["key"])
+                            state_now["mailed"] = m_dict
+                            state_now["mailed_sigs"] = ms_dict
+                            STATE_FILE.write_text(json.dumps(state_now, indent=1), encoding="utf-8")
+                            for r in filtered:
+                                if r.get("key") in emailed_set:
+                                    r["emailed"] = True
+                    elif to_email and not email_new:
+                        mail_status = "mail skipped (auto-email unchecked)"
+
                     filtered.sort(key=lambda r: (
                         not r.get("emailed"),
                         bool(r.get("alreadyOnPage")),
@@ -3578,15 +3954,22 @@ def serve_site(port=8000):
                         "mode": "backend",
                         "scanned": res["scanned"],
                         "errors": res["errors_count"],
-                        "mail_status": res["mail_status"],
+                        "mail_status": mail_status,
                         "new_emailed_count": new_emailed_count,
                         "new_on_page_count": new_on_page_count,
                         "existing_count": existing_count,
                         "results": filtered,
                         "page_jobs": records,
                     })
+                except ScanCancelled:
+                    self._send_json(200, {"ok": False, "cancelled": True, "error": "Backend scan stopped."})
                 except Exception as exc:
                     self._send_json(500, {"ok": False, "error": str(exc)})
+                finally:
+                    with cancel_lock:
+                        if active_cancel["ev"] is cancel_ev:
+                            active_cancel["ev"] = None
+                    scan_lock.release()
                 return
 
             if self.path != "/api/agent-notify":
@@ -3610,7 +3993,7 @@ def serve_site(port=8000):
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
 
-    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    srv = _HTTPServer(("127.0.0.1", port), Handler)
     print(f"[screener] serving {DOCS} at http://localhost:{port}/index.html")
     srv.serve_forever()
 
@@ -3626,7 +4009,8 @@ def _keep_recent_dates(mapping, min_ord):
     return out
 
 
-def _mail_action(all_new_mail, state, now_dt, *, send_mail=True, force_manual=False):
+def _mail_action(all_new_mail, state, now_dt, *, send_mail=True, force_manual=False,
+                 degraded_msg=""):
     """Decide whether to send digest/alert mail or skip cleanly."""
     if not send_mail:
         return "skip", "mail skipped (--no-mail)"
@@ -3634,6 +4018,8 @@ def _mail_action(all_new_mail, state, now_dt, *, send_mail=True, force_manual=Fa
         return "skip", "no new roles (all matching roles already exist on the page)"
     if all_new_mail:
         return "send", ""
+    if degraded_msg:
+        return "skip", degraded_msg
     today = now_dt.date().isoformat()
     if state.get("last_mail") == today:
         return "skip", "email: sent earlier today (skipping duplicate)"
@@ -3642,13 +4028,19 @@ def _mail_action(all_new_mail, state, now_dt, *, send_mail=True, force_manual=Fa
     return "send", ""
 
 
-def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
+def _check_cancel(cancel_event):
+    if cancel_event is not None and cancel_event.is_set():
+        raise ScanCancelled("Backend scan stopped.")
+
+
+def run_screener(send_mail=True, push_site_flag=True, force_manual=False, cancel_event=None):
     now_dt = now_ist()
     today_d = now_dt.date()
     today = today_d.isoformat()
     now = now_dt.strftime("%Y-%m-%d %H:%M")
     all_jobs, errors, failed_companies = [], [], set()
 
+    _check_cancel(cancel_event)
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_greenhouse, b, c): (b, c)
                 for b, c in GREENHOUSE_BOARDS.items()}
@@ -3660,6 +4052,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 errors.append(f"greenhouse/{b}: {e}")
                 failed_companies.add(c)
 
+    _check_cancel(cancel_event)
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_lever, site, c): (site, c)
                 for site, c in LEVER_SITES.items()}
@@ -3671,6 +4064,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 errors.append(f"lever/{site}: {e}")
                 failed_companies.add(c)
 
+    _check_cancel(cancel_event)
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_ashby, site, c): (site, c)
                 for site, c in ASHBY_SITES.items()}
@@ -3682,6 +4076,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 errors.append(f"ashby/{site}: {e}")
                 failed_companies.add(c)
 
+    _check_cancel(cancel_event)
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fetch_smartrecruiters, site, c): (site, c)
                 for site, c in SMARTRECRUITERS_SITES.items()}
@@ -3693,6 +4088,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 errors.append(f"smartrecruiters/{site}: {e}")
                 failed_companies.add(c)
 
+    _check_cancel(cancel_event)
     for name, base in PHENOM_SITES.items():
         try:
             all_jobs += fetch_phenom(name, base)
@@ -3700,12 +4096,14 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
             errors.append(f"phenom/{name}: {e}")
             failed_companies.add(name.title())
 
+    _check_cancel(cancel_event)
     try:
         all_jobs += fetch_pwc()
     except Exception as e:
         errors.append(f"pwc: {e}")
         failed_companies.add("PwC")
 
+    _check_cancel(cancel_event)
     with ThreadPoolExecutor(max_workers=6) as ex:
         futs = {ex.submit(fn): company for company, fn in CUSTOM_FETCHERS.items()}
         for fu in as_completed(futs):
@@ -3716,6 +4114,14 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 errors.append(f"{company.lower()}: {e}")
                 failed_companies.add(company)
 
+    _check_cancel(cancel_event)
+    db = load_db("jobs.json")
+    gov_db = load_db("gov.json")
+    cached_reqs = {
+        j["key"]: j["reqs"]
+        for j in db.get("jobs", [])
+        if j.get("key") and j.get("reqs")
+    }
     matched = [j for j in all_jobs if j.get("title") and is_match(j)]
 
     def _enrich_details(items):
@@ -3743,6 +4149,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 fu.result()
         for j in items:
             if j["key"].startswith("acc:"):
+                _check_cancel(cancel_event)
                 accenture_detail(j)
 
     _enrich_details(matched)
@@ -3762,6 +4169,9 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     # Cap watch detail fetches per company so one large board doesn't starve others
     per_cmp, watch_to_enrich = {}, []
     for j in watch:
+        if j["key"].startswith("acc:") and j["key"] in cached_reqs:
+            j["desc"] = cached_reqs[j["key"]]
+            continue
         if j["key"].startswith(("gh:", "sr:", "ms:", "ps:", "tcs:", "acc:", "cap:")):
             cnt = per_cmp.get(j["company"], 0)
             if cnt < 10:
@@ -3769,6 +4179,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
                 watch_to_enrich.append(j)
         if len(watch_to_enrich) >= 80:
             break
+    _check_cancel(cancel_event)
     _enrich_details(watch_to_enrich)
     promoted, kept = [], []
     for j in watch:
@@ -3788,6 +4199,7 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
         j["track"] = classify(j)
 
     # ---- Government Sector (India: MeitY / C-DAC / CERT-In / NICSI / ISRO / DRDO / BECIL)
+    _check_cancel(cancel_event)
     gov_raw, gov_errors, failed_gov = [], [], set()
     with ThreadPoolExecutor(max_workers=5) as ex:
         gfuts = {ex.submit(fn): agency for agency, fn in GOV_FETCHERS.items()}
@@ -3798,6 +4210,41 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
             except Exception as e:
                 gov_errors.append(f"gov/{agency.lower()}: {e}")
                 failed_gov.add(agency)
+    _check_cancel(cancel_event)
+
+    total_priv_sources = (
+        len(GREENHOUSE_BOARDS) + len(LEVER_SITES) + len(ASHBY_SITES)
+        + len(SMARTRECRUITERS_SITES) + len(PHENOM_SITES) + 1 + len(CUSTOM_FETCHERS)
+    )
+    all_offline = (len(all_jobs) == 0 and len(gov_raw) == 0 and len(errors) >= total_priv_sources // 2)
+    degraded_msg = ""
+    if all_offline:
+        degraded_msg = f"email: deferred (offline — {len(errors)}/{total_priv_sources} private sources failed)"
+    elif len(errors) > max(8, total_priv_sources // 3):
+        degraded_msg = f"email: deferred (degraded scan — {len(errors)}/{total_priv_sources} private sources failed)"
+
+    if all_offline:
+        print(f"[screener] offline ({len(errors)} errors, 0 postings) — preserving dashboard and state")
+        print(f"[screener] {degraded_msg}")
+        prev_priv_keys = {j.get("key") for j in db.get("jobs", []) if j.get("key")}
+        prev_priv_sigs = {
+            _role_sig(j.get("company", ""), j.get("title", ""), j.get("location", ""))
+            for j in db.get("jobs", [])
+        }
+        prev_gov_keys = {j.get("key") for j in gov_db.get("jobs", []) if j.get("key")}
+        prev_gov_sigs = {
+            _role_sig(j.get("company", ""), j.get("title", ""), j.get("location", ""))
+            for j in gov_db.get("jobs", [])
+        }
+        return {
+            "scanned": 0, "errors_count": len(errors),
+            "matched": [], "watch": [], "gov_matched": [], "gov_watch": [],
+            "all_new_mail": [], "mail_status": degraded_msg,
+            "db": db, "gov_db": gov_db,
+            "prev_priv_keys": prev_priv_keys, "prev_priv_sigs": prev_priv_sigs,
+            "prev_gov_keys": prev_gov_keys, "prev_gov_sigs": prev_gov_sigs,
+        }
+
     gov_matched = _dedupe_jobs([j for j in gov_raw if j.get("title") and is_gov_match(j)])
     gov_m_sigs = {_role_sig(j["company"], j["title"], j.get("location", "")) for j in gov_matched}
     gov_watch = _dedupe_jobs(
@@ -3913,8 +4360,6 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
             pass
 
     # ---- UI: cumulative job logs (docs/index.html + docs/gov.html)
-    db = load_db("jobs.json")
-    gov_db = load_db("gov.json")
     prev_priv_keys = {j.get("key") for j in db.get("jobs", []) if j.get("key")}
     prev_priv_sigs = {
         _role_sig(j.get("company", ""), j.get("title", ""), j.get("location", ""))
@@ -3974,7 +4419,8 @@ def run_screener(send_mail=True, push_site_flag=True, force_manual=False):
     subject, body, html_body = build_digest_email(
         today, new_jobs, gov_new, len(matched), len(gov_matched))
     action, mail_status = _mail_action(
-        all_new_mail, state, now_dt, send_mail=send_mail, force_manual=force_manual
+        all_new_mail, state, now_dt, send_mail=send_mail, force_manual=force_manual,
+        degraded_msg=degraded_msg,
     )
     if action == "skip":
         print("[screener]", mail_status)
@@ -4067,6 +4513,21 @@ def _open_scheduler_log(log_path, max_bytes=250_000, keep_bytes=100_000):
     return open(log_path, "a", encoding="utf-8", errors="replace", buffering=1)
 
 
+def _wait_for_network(max_wait=45, interval=3):
+    deadline = time.monotonic() + max_wait
+    hosts = ("api.lever.co", "github.com")
+    while True:
+        for host in hosts:
+            try:
+                socket.getaddrinfo(host, 443)
+                return True
+            except OSError:
+                pass
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(interval)
+
+
 def run_scheduled():
     import os, traceback
     lock_fh = _acquire_lock(REPORTS / ".screener.lock")
@@ -4077,6 +4538,8 @@ def run_scheduled():
     sys.stdout = sys.stderr = log_fh
     try:
         print(f"\n=== [{now_ist().strftime('%Y-%m-%d %H:%M:%S IST')}] scheduled run started (pid={os.getpid()}) ===")
+        if not _wait_for_network():
+            print("[scheduled] network/DNS unavailable after wait; running offline-safe check")
         print("[scheduled]", _sync_repo())
         run_screener(
             send_mail="--no-mail" not in sys.argv,
