@@ -553,7 +553,7 @@ footer a:hover{text-decoration:underline}
           <button type="button" class="ag-chip" data-q="cyber security" data-t="all">Cyber Security</button>
           <button type="button" class="ag-chip" data-q="python backend" data-t="all">Backend / Python</button>
           <button type="button" class="ag-chip" data-q="frontend react" data-t="all">Frontend / React</button>
-          <button type="button" class="ag-chip" data-q="data analyst ml" data-t="all">Data / ML</button>
+          <button type="button" class="ag-chip" data-q="machine learning" data-t="all">Data / ML</button>
         </div>
         <div class="ag-actions">
           <button type="submit" class="btn" id="ag-run">Run Live Agent Search</button>
@@ -579,8 +579,9 @@ footer a:hover{text-decoration:underline}
   </div>
 </div>
 <script>
+const SECTOR="gov";
 const CUTOFF=Date.now()-45*864e5;
-const JOBS=[{"key": "nicsi:internship-programme", "company": "NIC / NICSI", "title": "NICSI Internship Programme (Software / Cyber Security / Cloud)", "location": "New Delhi, India", "url": "https://nicsi.nic.in/nicsi/internship/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - MeitY / NICSI technical internship for engineering & MCA students in Cyber Security, SOC, Cloud, and Software Engineering."}, {"key": "certin:57583db4027c", "company": "CERT-In", "title": "Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis", "location": "New Delhi, India", "url": "https://www.cert-in.org.in/PDF/Advance_Notice_CERT-In_SCB_2026_1.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis"}, {"key": "drdo:eccb4dbd35de", "company": "DRDO RAC", "title": "Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO", "location": "India", "url": "https://rac.gov.in/download/GATEpublicNotice2027.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2026-12-12 15:07:34", "priority": false, "reqs": "    - Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO"}, {"key": "sets:stars-internship", "company": "SETS Chennai", "title": "SETS STARS Internship (Cyber Security / Cryptology / Network & Hardware Security)", "location": "Chennai, Tamil Nadu, India", "url": "https://setsindia.in/internships/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security."}, {"key": "isro:ce4230c121c2", "company": "ISRO", "title": "Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow,", "location": "India", "url": "https://www.isro.gov.in/NESACRecruitment25.html", "posted": "2026-12-15", "track": "swe", "tier": "fresher", "first_seen": "2026-12-15", "last_seen": "2027-01-01 00:23:39", "priority": false, "reqs": "    - Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow, Project Assocaite-II and Project Associate-I."}, {"key": "dic:application-security-vapt-engineer", "company": "DIC / Digital India", "title": "Application Security/ VAPT Engineer", "location": "Delhi", "url": "https://dic.gov.in/jobs/application-security-vapt-engineer/", "posted": "2026-12-18", "track": "cyber", "tier": "watch", "first_seen": "2026-12-19", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - Application Security/ VAPT Engineer\n    - Conduct VAPT of Web Applications, REST APIs, Android and iOS applications.- Identify and exploit vulnerabilities such as IDOR/BOLA, XSS, SQLi, SSRF, CSRF, RCE, authentication bypass, privilege escalation, and business lo…\n    -  Perform Android and iOS security assessments, including reverse engineering and static/dynamic analysis.\n    -  Assess and bypass mobile security controls, including root/jailbreak detection, emulator detection, SSL pinning, anti-tampering, and RASP.\n    -  Perform authentication, authorization, session management and API security assessments.\n    - Utilize AI-assisted tools for source code analysis, vulnerability identification, secure code review, and security testing.\n    - Perform SAST and DAST assessments and validate identified vulnerabilities manually.\n    - Prepare detailed VAPT reports with PoCs, risk ratings, business impact, and remediation recommendations."}].filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=["BECIL", "C-DAC", "CERT-In", "CMRL (Chennai Metro)", "DIC / Digital India", "DRDO RAC", "ELCOT (TN Govt)", "ISRO", "NIC / NICSI", "SETS Chennai", "TNeGA (TN e-Gov)"],TODAY="2027-01-02",LIVE_BOARDS=[["gh", "stripe", "Stripe"], ["gh", "cloudflare", "Cloudflare"], ["gh", "elastic", "Elastic"], ["gh", "twilio", "Twilio"], ["gh", "dropbox", "Dropbox"], ["gh", "discord", "Discord"], ["gh", "netskope", "Netskope"], ["gh", "okta", "Okta"], ["gh", "pagerduty", "PagerDuty"], ["gh", "zscaler", "Zscaler"], ["gh", "datadog", "Datadog"], ["gh", "zoominfo", "ZoomInfo"], ["gh", "rubrik", "Rubrik"], ["gh", "cloudsek", "CloudSEK"], ["gh", "hackerrank", "HackerRank"], ["gh", "groww", "Groww"], ["gh", "databricks", "Databricks"], ["gh", "mongodb", "MongoDB"], ["gh", "gitlab", "GitLab"], ["gh", "airbnb", "Airbnb"], ["gh", "coinbase", "Coinbase"], ["gh", "druva", "Druva"], ["gh", "recordedfuture", "Recorded Future"], ["gh", "figma", "Figma"], ["gh", "grafanalabs", "Grafana Labs"], ["gh", "anthropic", "Anthropic"], ["gh", "roblox", "Roblox"], ["gh", "toast", "Toast"], ["gh", "adyen", "Adyen"], ["gh", "coursera", "Coursera"], ["gh", "pingidentity", "Ping Identity"], ["gh", "waymo", "Waymo"], ["gh", "fastly", "Fastly"], ["lv", "palantir", "Palantir"], ["lv", "paytm", "Paytm"], ["lv", "meesho", "Meesho"], ["lv", "cred", "CRED"], ["ab", "openai", "OpenAI"], ["ab", "snowflake", "Snowflake"], ["ab", "notion", "Notion"], ["sr", "Freshworks", "Freshworks"]];
+const JOBS=[{"key": "nicsi:internship-programme", "company": "NIC / NICSI", "title": "NICSI Internship Programme (Software / Cyber Security / Cloud)", "location": "New Delhi, India", "url": "https://nicsi.nic.in/nicsi/internship/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - MeitY / NICSI technical internship for engineering & MCA students in Cyber Security, SOC, Cloud, and Software Engineering."}, {"key": "certin:57583db4027c", "company": "CERT-In", "title": "Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis", "location": "New Delhi, India", "url": "https://www.cert-in.org.in/PDF/Advance_Notice_CERT-In_SCB_2026_1.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - Advance Notice for Recruitment to the post of Scientist 'B' on Direct Recruitment Basis"}, {"key": "drdo:eccb4dbd35de", "company": "DRDO RAC", "title": "Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO", "location": "India", "url": "https://rac.gov.in/download/GATEpublicNotice2027.pdf", "posted": "", "track": "swe", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2026-12-12 15:07:34", "priority": false, "reqs": "    - Requirement of Valid GATE Score for Direct Recruitment of Scientist 'B' (Group A Gazetted) post in Defence Research & Development Service (DRDS) cadre of DRDO"}, {"key": "sets:stars-internship", "company": "SETS Chennai", "title": "SETS STARS Internship (Cyber Security / Cryptology / Network & Hardware Security)", "location": "Chennai, Tamil Nadu, India", "url": "https://setsindia.in/internships/", "posted": "", "track": "cyber", "tier": "fresher", "first_seen": "2026-12-12", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - SETS Chennai STARS internship & final-year project programme for B.E./B.Tech/M.E./M.Tech (CSE, IT, Cyber Security) in Cryptology, Network Security, Hardware Security, and Quantum Security."}, {"key": "isro:ce4230c121c2", "company": "ISRO", "title": "Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow,", "location": "India", "url": "https://www.isro.gov.in/NESACRecruitment25.html", "posted": "2026-12-15", "track": "swe", "tier": "fresher", "first_seen": "2026-12-15", "last_seen": "2027-01-01 00:23:39", "priority": false, "reqs": "    - Advt No. NESAC/RMT-TEMP/WI-03/2026 Dated: 15.12.2026: Recruitment to the temporary positions of Project Scientist-C, Research Scientist, Junior Research Fellow, Project Assocaite-II and Project Associate-I."}, {"key": "dic:application-security-vapt-engineer", "company": "DIC / Digital India", "title": "Application Security/ VAPT Engineer", "location": "Delhi", "url": "https://dic.gov.in/jobs/application-security-vapt-engineer/", "posted": "2026-12-18", "track": "cyber", "tier": "watch", "first_seen": "2026-12-19", "last_seen": "2027-01-01 00:23:39", "priority": true, "reqs": "    - Application Security/ VAPT Engineer\n    - Conduct VAPT of Web Applications, REST APIs, Android and iOS applications.- Identify and exploit vulnerabilities such as IDOR/BOLA, XSS, SQLi, SSRF, CSRF, RCE, authentication bypass, privilege escalation, and business lo…\n    -  Perform Android and iOS security assessments, including reverse engineering and static/dynamic analysis.\n    -  Assess and bypass mobile security controls, including root/jailbreak detection, emulator detection, SSL pinning, anti-tampering, and RASP.\n    -  Perform authentication, authorization, session management and API security assessments.\n    - Utilize AI-assisted tools for source code analysis, vulnerability identification, secure code review, and security testing.\n    - Perform SAST and DAST assessments and validate identified vulnerabilities manually.\n    - Prepare detailed VAPT reports with PoCs, risk ratings, business impact, and remediation recommendations."}].filter(j=>{const d=(j.posted||j.first_seen||"").slice(0,10);return !d||Date.parse(d)>=CUTOFF;}),SOURCES=["BECIL", "C-DAC", "CERT-In", "CMRL (Chennai Metro)", "DIC / Digital India", "DRDO RAC", "ELCOT (TN Govt)", "ISRO", "NIC / NICSI", "SETS Chennai", "TNeGA (TN e-Gov)"],TODAY="2027-01-02",LIVE_BOARDS=[];
 const $=id=>document.getElementById(id);
 const ICO_STAR='<svg class="ico ico-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94z"/></svg>';
 const ICO_PIN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
@@ -790,7 +791,7 @@ const AG_LOC_MAP={
   hyderabad:l=>/\bhyderabad\b/i.test(l),
   pune:l=>/\bpune\b/i.test(l),
   ncr:l=>/\b(delhi|ncr|gurugram|gurgaon|noida)\b/i.test(l),
-  remote:l=>/\bremote\b/i.test(l)
+  remote:l=>/\bremote\b/i.test(l)&&(AG_INDIA_RE.test(l)||/\b(anywhere|global|worldwide|apac)\b/i.test(l))
 };
 const AG_INTERN_RE=/\b(intern|internship|interns)\b/i;
 const AG_FRESHER_RE=/(\bintern(ship|s)?\b|graduate|trainee|campus|fresher|new grad|university|entry[ -]level|apprentice|\bjunior\b|\bjr\.?\b|early\s+career|\bco-?op\b|(sde|swe|sdet|engineer|developer|analyst|scientist)\s*[- ]?(i|1|l1)\b|associate\s+(?:software\s+|security\s+|cyber\s+|qa\s+|cloud\s+|systems?\s+|data\s+|platform\s+|backend\s+|frontend\s+|full.?stack\s+)?(analyst|engineer|developer|consultant))/i;
@@ -826,13 +827,17 @@ function agTooMuchExp(text){
   }
   return false;
 }
+function agDayOrd(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");
+  return m?Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):null;
+}
+const TODAY_ORD=agDayOrd(TODAY);
 function agIsRecent(j){
-  const d=(j.posted||j.first_seen||"").slice(0,10);
-  if(!d)return true;
-  const ts=Date.parse(d);
-  return Number.isNaN(ts)||ts>=CUTOFF;
+  const d=agDayOrd(j.posted||j.first_seen||"");
+  return d===null||TODAY_ORD===null||(TODAY_ORD-d)<=45;
 }
 let agCtrl=null;
+let agBackendActive=false;
 function agUpdatePortals(){
   const raw=($("ag-q").value||"").trim()||($("ag-trk").value==="cyber"?"cyber security":"software engineer");
   const type=$("ag-type").value;
@@ -860,10 +865,15 @@ function agMatches(job,terms,trk,type,locFn){
   const t=job.title||"",l=job.location||"",d=job.desc||job.reqs||"";
   if(!agIsRecent(job))return false;
   if(!locFn(l+" "+t))return false;
-  if(AG_EXCLUDE_RE.test(t)||AG_SENIOR_RE.test(t))return false;
-  if(trk==="swe"&&!AG_SWE_RE.test(t))return false;
-  else if(trk==="cyber"&&!AG_CYBER_RE.test(t))return false;
-  else if(trk==="all"&&!AG_TECH_RE.test(t))return false;
+  if(SECTOR==="gov"){
+    if(trk==="swe"&&job.track&&job.track!=="swe")return false;
+    else if(trk==="cyber"&&job.track&&job.track!=="cyber")return false;
+  }else{
+    if(AG_EXCLUDE_RE.test(t)||AG_SENIOR_RE.test(t))return false;
+    if(trk==="swe"&&!AG_SWE_RE.test(t))return false;
+    else if(trk==="cyber"&&!AG_CYBER_RE.test(t))return false;
+    else if(trk==="all"&&!AG_TECH_RE.test(t))return false;
+  }
   if(type==="intern"&&!AG_INTERN_RE.test(t))return false;
   if(type==="job"&&AG_INTERN_RE.test(t))return false;
   if(agTooMuchExp(t)||agTooMuchExp(d))return false;
@@ -925,7 +935,10 @@ async function agFetchBoard(entry,signal){
       const r=await fetch(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(site)}`,{signal:ctrl.signal});
       if(!r.ok)return[];
       const data=await r.json();
-      return (data.jobs||[]).map(p=>({key:"ab:"+p.id,company,title:p.title||"",location:p.location||"",url:p.jobUrl||"",posted:(p.publishedAt||"").slice(0,10),desc:p.descriptionPlain||"",live:true}));
+      return (data.jobs||[]).map(p=>{
+        const locs=[p.location||"",...((p.secondaryLocations||[]).map(s=>s&&s.location||""))].filter(Boolean);
+        return{key:"ab:"+p.id,company,title:p.title||"",location:locs.join(", "),url:p.jobUrl||"",posted:(p.publishedAt||"").slice(0,10),desc:p.descriptionPlain||"",live:true};
+      });
     }
     if(kind==="sr"){
       const r=await fetch(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(site)}/postings?limit=100`,{signal:ctrl.signal});
@@ -1012,7 +1025,7 @@ async function agRunScan(){
   const type=$("ag-type").value;
   const locVal=$("ag-loc").value;
   const locFn=AG_LOC_MAP[locVal]||AG_LOC_MAP.india;
-  const sector=document.title.includes("Government")?"gov":"priv";
+  const sector=SECTOR;
   const emailNew=$("ag-email").checked;
   agUpdatePortals();
   $("ag-notify").hidden=true;
@@ -1028,6 +1041,7 @@ async function agRunScan(){
     $("ag-prog").style.width=pct+"%";
     $("ag-status-txt").textContent=`Backend Python agent scanning all sources (${sec}s)…`;
   },1000);
+  agBackendActive=true;
   try{
     const resp=await fetch("/api/agent-scan",{
       method:"POST",
@@ -1035,9 +1049,10 @@ async function agRunScan(){
       body:JSON.stringify({sector,query:raw,trk,type,loc:locVal,email_new:emailNew}),
       signal:sig
     });
+    clearInterval(timer);
+    agBackendActive=false;
     if(resp.ok){
       const data=await resp.json();
-      clearInterval(timer);
       if(data&&data.ok){
         if(Array.isArray(data.page_jobs)){
           JOBS.splice(0,JOBS.length,...data.page_jobs);
@@ -1064,9 +1079,18 @@ async function agRunScan(){
         }
         return;
       }
+    }else if(resp.status===409||resp.status>=500){
+      const errData=await resp.json().catch(()=>({}));
+      $("ag-stop").hidden=true;
+      $("ag-run").disabled=false;
+      $("ag-prog").style.width="0%";
+      $("ag-status-txt").textContent=errData.error||`Backend error (HTTP ${resp.status}).`;
+      agSetNotify("warn",`<span>${esc(errData.error||`Backend scan failed (HTTP ${resp.status}).`)}</span>`);
+      return;
     }
   }catch(e){
     clearInterval(timer);
+    agBackendActive=false;
     if(sig.aborted){
       $("ag-stop").hidden=true;
       $("ag-run").disabled=false;
@@ -1075,6 +1099,7 @@ async function agRunScan(){
     }
   }
   clearInterval(timer);
+  agBackendActive=false;
   const pageKeys=new Set(JOBS.map(j=>j.key).filter(Boolean));
   const pageSigs=new Set(JOBS.map(agRoleSig));
   const seen=new Set();
@@ -1090,6 +1115,16 @@ async function agRunScan(){
   JOBS.filter(j=>agMatches(j,terms,trk,type,locFn)).forEach(j=>addItem({...j,live:false}));
   agRenderResults(results);
   const total=LIVE_BOARDS.length;
+  if(!total){
+    $("ag-prog").style.width="100%";
+    $("ag-stop").hidden=true;
+    $("ag-run").disabled=false;
+    $("ag-status-txt").textContent=`Filtered ${results.length} tracked role(s) on this page (run locally via --serve for live ${SECTOR==="gov"?"government portal":"full-source"} refresh).`;
+    if(results.length){
+      agSetNotify("info",`<span>Showing <b>${results.length}</b> tracked role(s) matching your query. Run <code>python job_screener.py --serve</code> to scan live portals directly.</span>`);
+    }
+    return;
+  }
   let done=0,okBoards=0;
   $("ag-prog").style.width="4%";
   $("ag-status-txt").textContent=`Found ${results.length} matching role(s) already on the page · scanning ${total} reputed company boards…`;
@@ -1101,11 +1136,11 @@ async function agRunScan(){
       const batch=await agFetchBoard(entry,sig);
       done++;
       if(batch.length)okBoards++;
-      let candidates=batch.filter(j=>agMatches(j,terms,trk,type,locFn));
+      let candidates=batch.filter(j=>agMatches(j,[],trk,type,locFn));
       if((kind==="gh"||kind==="sr")&&candidates.length){
         await Promise.all(candidates.map(j=>agFetchDetail(kind,site,j,sig)));
-        candidates=candidates.filter(j=>!agTooMuchExp(j.desc));
       }
+      candidates=candidates.filter(j=>agMatches(j,terms,trk,type,locFn));
       let added=false;
       candidates.forEach(j=>{
         if(addItem(j))added=true;
@@ -1136,8 +1171,15 @@ function agOpen(){
   agUpdatePortals();
   setTimeout(()=>$("ag-q").focus(),30);
 }
-function agClose(){
+function agCancelScan(){
   if(agCtrl)agCtrl.abort();
+  if(agBackendActive){
+    agBackendActive=false;
+    fetch("/api/agent-cancel",{method:"POST"}).catch(()=>{});
+  }
+}
+function agClose(){
+  agCancelScan();
   $("agent-modal").hidden=true;
 }
 $("agent-open").addEventListener("click",agOpen);
@@ -1145,7 +1187,7 @@ $("ag-close").addEventListener("click",agClose);
 $("agent-modal").addEventListener("click",e=>{if(e.target===$("agent-modal"))agClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("agent-modal").hidden)agClose();});
 $("ag-form").addEventListener("submit",agRunScan);
-$("ag-stop").addEventListener("click",()=>{if(agCtrl)agCtrl.abort();});
+$("ag-stop").addEventListener("click",agCancelScan);
 ["ag-q","ag-trk","ag-type","ag-loc"].forEach(id=>$(id).addEventListener("input",agUpdatePortals));
 document.querySelectorAll(".ag-chip").forEach(c=>c.addEventListener("click",()=>{
   $("ag-q").value=c.dataset.q||"";
